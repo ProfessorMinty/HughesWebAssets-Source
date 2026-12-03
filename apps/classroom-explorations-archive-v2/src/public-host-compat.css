@@ -1,0 +1,22 @@
+/* Only ancestors of the verified native archive receive these temporary markers. */
+[data-hrv-year-archive-host] {
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  border-inline: 0 !important;
+  float: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+[data-hrv-year-archive-hidden] { display: none !important; }
+.hrv-year-archive-native.year-archive {
+  position: relative !important;
+  left: 50% !important;
+  width: var(--hrv-year-viewport, 100%) !important;
+  max-width: none !important;
+  margin-inline: calc(var(--hrv-year-viewport, 100%) / -2) !important;
+  box-sizing: border-box !important;
+  overflow-x: clip !important;
+}

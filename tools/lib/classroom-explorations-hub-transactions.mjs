@@ -227,6 +227,27 @@ function registerOptionalRoute(registry, route) {
   return route ? addRoute(registry, route) : registry;
 }
 
+// Archive registration is deliberately narrower than ordinary destination registration.
+// The caller must verify the native Page/publication before proposing this source-only command.
+function registerArchiveRoute(registry, payload, control) {
+  if (payload.route === undefined) return registry; // Existing v1 link-only commands remain compatible.
+  const definition = commandDefinitions(control).get("hub.publish-archive");
+  if (!definition.payloadFields.includes("route"))
+    throw new HubTransactionError("HUB_ARCHIVE_ROUTE_UNSUPPORTED", "This reviewed control manifest does not allow archive route registration.");
+  const route = ensureObject(payload.route, "HUB_ARCHIVE_ROUTE_INVALID", "Archive route must be an object.");
+  const year = payload.schoolYear, slug = `archive-${year}`;
+  const validYear = /^\d{4}-\d{4}$/.test(year) && Number(year.slice(0, 4)) >= 2026 && Number(year.slice(5)) === Number(year.slice(0, 4)) + 1;
+  if (!validYear || payload.archiveId !== `hub-archive:${year}` || payload.routeRef !== `hrv-route:${slug}` ||
+      route.ref !== payload.routeRef || route.slug !== slug || route.path !== `/hub/${slug}/` ||
+      route.kind !== "archive" || route.state !== "published" || route.wordpressParentPageId !== 17 ||
+      !Number.isSafeInteger(route.wordpressPageId) || route.wordpressPageId < 1 || [17, 2589, 2627, 2680, 2689, 2691].includes(route.wordpressPageId) ||
+      Object.keys(route).some(key => !["ref", "slug", "path", "kind", "state", "wordpressParentPageId", "wordpressPageId"].includes(key)))
+    throw new HubTransactionError("HUB_ARCHIVE_ROUTE_INVALID", "A successor archive needs its exact year route and a distinct Full Width Page under Hub 17.");
+  if (registry.routes.some(item => item.path === route.path))
+    throw new HubTransactionError("HUB_ARCHIVE_ROUTE_COLLISION", "The archive address is already registered. Reuse its verified existing route without a registration payload.");
+  return addRoute(registry, route);
+}
+
 function registerOptionalExploration(source, registry, exploration) {
   if (!exploration) return source;
   if (source.data.explorations.some((item) => item.id === exploration.id)) return source;
@@ -385,6 +406,7 @@ export function applyHubCommand({ source, routes, control, command }) {
     }
 
     case "hub.publish-archive": {
+      nextRoutes = registerArchiveRoute(nextRoutes, payload, control);
       const archive = {
         id: ensureString(
           payload.archiveId,
