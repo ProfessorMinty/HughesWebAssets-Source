@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "builtFrom": {
+    "repository": "ProfessorMinty/lanternworks-hrv-studio",
+    "commit": "9014f83c96c77b6f664f9b27e0d1624535265a31"
+  },
+  "command": "node tools/build-creator-host-helper.mjs OUTPUT_DIRECTORY [FULL_SOURCE_COMMIT]",
+  "deterministicRebuild": true,
+  "maintainedInputsRemoteVerified": true,
+  "nodeVersion": "v24.22.3",
+  "buildTool": {
+    "esbuild": "0.27.3",
+    "target": "es2022",
+    "format": "iife",
+    "minified": true
+  },
+  "dependencyLockSha256": "6424b23c31844832d824f1e185f3222f7eeee67ab87977e65aead88e01866192",
+  "maintainedInputs": [
+    {
+      "path": "src/modules/hub-destinations/doorway.ts",
+      "bytes": 1437,
+      "sha256": "3dc43b313a4837a0c6a8cf526dde43f8f569ae21b304e0350b546c80192202c2",
+      "gitBlobSha": "049ce9c2a46d6515941c20267200385a411e7d13"
+    },
+    {
+      "path": "src/modules/hub-destinations/host-edublogs.ts",
+      "bytes": 4595,
+      "sha256": "6a26bfc1a8f76aae0043901a1d34d81a71d8358ca8a0d88e33d33ec80aea3db7",
+      "gitBlobSha": "b35f467a304c7829c8a3e568d08af580f2ec1495"
+    },
+    {
+      "path": "src/modules/hub-destinations/host-protocol.ts",
+      "bytes": 1474,
+      "sha256": "c090d3e72b2015f7edf0eab26c1e9804d49c8b9e25c03049da01eadcba7e270b",
+      "gitBlobSha": "b063cc3946a0bb08386b42830f999a9457db9565"
+    },
+    {
+      "path": "src/modules/hub-destinations/model.ts",
+      "bytes": 2200,
+      "sha256": "8fc050e7e26a08bd3adcb2cfb8b6a69768f1a773e9fce04f46f8cf3d34bb54ea",
+      "gitBlobSha": "a40b5a19433a0efc577eb6331eebd4df855de2a9"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-host-app.ts",
+      "bytes": 5532,
+      "sha256": "bf21c30de77361f7dbf8fff39b574a35970143dca771ad370a9461298c56d5fc",
+      "gitBlobSha": "466b09c767fbca2390d7e5c2a16c0603ca1cdfcc"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-host-native.ts",
+      "bytes": 5424,
+      "sha256": "e21a24f56c1629ca3e218735714dd083f8c2bad3ee2d26fd40e54f0e65a677ed",
+      "gitBlobSha": "b25f262716cbd272cac9c0efaa2ddcdff03b7d40"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-host-protocol.ts",
+      "bytes": 3396,
+      "sha256": "d673ba4583fe616aec0a2823b6b052bd00cd7182e66d95b5968557f0b334d339",
+      "gitBlobSha": "07460a34c7d1d4898a3936beadb0a965cd9c9dd1"
+    },
+    {
+      "path": "src/modules/page-drafts/doorway-markup.ts",
+      "bytes": 1598,
+      "sha256": "6e0d9d15e287f269c5643c5c865101b1955fc358c126544e9ec9690ffa02fe5b",
+      "gitBlobSha": "0a9289463e02041174057391cf76df2a0978a305"
+    },
+    {
+      "path": "src/platform/errors.ts",
+      "bytes": 989,
+      "sha256": "cf42164bc2a6e31d7f2a2e84ddfb131cd957809f34c9a18240f8c0cf4dadc152",
+      "gitBlobSha": "dc291ea7869f6791a7888b55cd945a47a9136d83"
+    }
+  ],
+  "bundledDependencies": [
+    "zod"
+  ],
+  "operatorState": {
+    "installed": false,
+    "sourceCommitContainingArtifact": null,
+    "previousKnownGoodRelease": "not-yet-observed"
+  },
+  "notes": [
+    "This records the prepared source artifact. It does not establish CDN delivery, helper installation, edge routing or native Page/Post acceptance.",
+    "The final installer must be generated after the exact artifact commit exists; COMMIT_REQUIRED is not an installable pin."
+  ]
+}
