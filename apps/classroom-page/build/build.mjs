@@ -27786,6 +27786,35 @@ function classroomNativeVideo(value) {
   return url2.origin === "https://upload.wikimedia.org" && !url2.search && !url2.hash && /^\/wikipedia\/commons\/[a-f0-9]\/[a-f0-9]{2}\/[^/]+\.(webm|ogv|mp4)$/i.test(url2.pathname) && !/%(?:2f|5c)/i.test(url2.pathname);
 }
 var sourceCitation = external_exports.object({ title: external_exports.string().trim().min(1).max(250), url: classroomUrl, attribution: external_exports.string().max(750).optional() }).strict();
+var classroomRasterMedia = external_exports.object({
+  url: classroomUrl.refine((value) => !/\.(?:svg|svgz)(?:$|[?#])/i.test(value), "Choose a raster image of the original visual."),
+  alt: external_exports.string().trim().min(1).max(500),
+  width: external_exports.number().int().min(120).max(16e3),
+  height: external_exports.number().int().min(120).max(16e3),
+  mimeType: external_exports.enum(["image/png", "image/jpeg", "image/webp"]),
+  sha256: external_exports.string().regex(/^[a-f0-9]{64}$/),
+  retrievedAt: external_exports.string().datetime(),
+  credit: exhibitCredit,
+  reuseEvidence: external_exports.object({
+    kind: external_exports.enum(["published-license", "documented-permission", "school-approved-use"]),
+    note: external_exports.string().trim().min(1).max(1e3),
+    url: classroomUrl.optional()
+  }).strict()
+}).strict().refine((media) => media.width * media.height <= 4e7, "Choose an image with no more than 40 million pixels.");
+var visualAnnotation = external_exports.object({
+  id: external_exports.string().uuid(),
+  title: external_exports.string().trim().min(1).max(150),
+  description: external_exports.string().trim().min(1).max(1500),
+  x: external_exports.number().min(0).max(100),
+  y: external_exports.number().min(0).max(100)
+}).strict();
+var learningPanel = external_exports.object({
+  id: external_exports.string().uuid(),
+  label: external_exports.string().trim().min(1).max(150),
+  body: external_exports.string().trim().min(1).max(4e3),
+  media: classroomRasterMedia.optional(),
+  citations: external_exports.array(sourceCitation).max(8).optional()
+}).strict();
 var exhibitStage = external_exports.object({
   label: external_exports.string().trim().min(1).max(150),
   description: external_exports.string().trim().min(1).max(1200),
@@ -27797,6 +27826,27 @@ var exhibitStage = external_exports.object({
 var base = { id: external_exports.string().uuid(), text: external_exports.string().max(8e3) };
 var credited = { ...base, credit: exhibitCredit.optional() };
 var classroomBlock = external_exports.discriminatedUnion("type", [
+  external_exports.object({
+    ...base,
+    type: external_exports.literal("visual"),
+    role: external_exports.enum(["educational-diagram", "subject-photograph"]),
+    media: classroomRasterMedia,
+    annotations: external_exports.array(visualAnnotation).max(16).optional()
+  }).strict().refine(
+    (block) => new Set(block.annotations?.map((item) => item.id)).size === (block.annotations?.length ?? 0),
+    "Each image label needs its own identity."
+  ),
+  external_exports.object({
+    ...base,
+    text: external_exports.string().trim().min(1).max(8e3),
+    type: external_exports.literal("panels"),
+    mode: external_exports.enum(["tabs", "reveals", "comparison"]),
+    prompt: external_exports.string().max(800).optional(),
+    panels: external_exports.array(learningPanel).min(2).max(8)
+  }).strict().refine(
+    (block) => new Set(block.panels.map((panel) => panel.id)).size === block.panels.length,
+    "Each learning panel needs its own identity."
+  ),
   external_exports.object({ ...credited, type: external_exports.literal("interactive"), code: interactiveCode, citations: external_exports.array(sourceCitation).min(1).max(6) }).strict(),
   external_exports.object({ ...base, type: external_exports.literal("heading") }).strict(),
   external_exports.object({ ...credited, type: external_exports.literal("paragraph"), citation: sourceCitation.optional() }).strict(),
@@ -27815,7 +27865,7 @@ var classroomBlock = external_exports.discriminatedUnion("type", [
 
 // src/modules/page-drafts/creator-experience.ts
 var stationLayouts = ["spotlight", "gallery", "workbench", "story"];
-var creatorExperience = external_exports.object({
+var originalExperience = external_exports.object({
   version: external_exports.literal(1),
   // Plain decorative symbols only. They never stand in for educational illustrations.
   tokens: external_exports.array(external_exports.string().trim().min(1).max(16).refine((value) => !/[<>\u0000-\u001f\u007f]/.test(value))).min(1).max(6),
@@ -27825,11 +27875,117 @@ var creatorExperience = external_exports.object({
   (value) => new Set(value.stations.map((station) => station.headingId)).size === value.stations.length,
   "Choose one presentation for each station."
 );
+var compositionLayouts = [...stationLayouts, "composition"];
+var blockPlacement = external_exports.object({
+  blockId: external_exports.string().uuid(),
+  span: external_exports.number().int().min(1).max(12),
+  emphasis: external_exports.enum(["standard", "feature", "inset"]),
+  align: external_exports.enum(["start", "center", "end"])
+}).strict();
+var museumStation = external_exports.object({
+  headingId: external_exports.string().uuid(),
+  layout: external_exports.enum(compositionLayouts),
+  placements: external_exports.array(blockPlacement).max(64).optional(),
+  surface: external_exports.enum(["paper", "tinted", "dark"]).optional(),
+  motif: external_exports.enum(["none", "field-lines", "constellation", "grid", "ripples"]).optional()
+}).strict().refine(
+  (station) => new Set(station.placements?.map((item) => item.blockId)).size === (station.placements?.length ?? 0),
+  "Place each content block only once within its station."
+);
+var hexColor = external_exports.string().regex(/^#[a-fA-F0-9]{6}$/);
+function colorContrast(first, second) {
+  const luminance = (hex3) => {
+    const channels = [1, 3, 5].map((offset) => parseInt(hex3.slice(offset, offset + 2), 16) / 255).map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  };
+  const a = luminance(first), b = luminance(second);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+var compositionExperience = external_exports.object({
+  version: external_exports.literal(2),
+  tokens: originalExperience.shape.tokens,
+  opener: external_exports.boolean(),
+  stations: external_exports.array(museumStation).max(64),
+  typography: external_exports.enum(["editorial", "field-notes", "rounded", "modern"]),
+  density: external_exports.enum(["airy", "comfortable", "compact"]),
+  colors: external_exports.object({ ink: hexColor, paper: hexColor, tint: hexColor, accent: hexColor }).strict().refine(
+    (colors) => colorContrast(colors.ink, colors.paper) >= 4.5 && colorContrast(colors.ink, colors.tint) >= 4.5 && colorContrast(colors.ink, colors.accent) >= 4.5,
+    "Choose text and reading surfaces with at least 4.5:1 contrast."
+  ).optional(),
+  decorations: external_exports.array(external_exports.object({
+    id: external_exports.string().uuid(),
+    media: classroomRasterMedia,
+    placement: external_exports.enum(["station", "divider", "parade", "atmosphere"]),
+    motion: external_exports.enum(["still", "float", "sway", "orbit", "drift"]),
+    size: external_exports.enum(["small", "medium", "large"])
+  }).strict()).max(12)
+}).strict().refine(
+  (value) => new Set(value.stations.map((station) => station.headingId)).size === value.stations.length,
+  "Choose one presentation for each station."
+).refine(
+  (value) => new Set(value.decorations.map((decoration) => decoration.id)).size === value.decorations.length,
+  "Each decorative asset needs its own identity."
+);
+var creatorExperience = external_exports.union([originalExperience, compositionExperience]);
+
+// src/modules/page-drafts/creator-rich-render.ts
+var escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+function rasterImage(media, decorative = false) {
+  return '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + escape(media.url) + '" alt="' + (decorative ? "" : escape(media.alt)) + '" width="' + media.width + '" height="' + media.height + '" data-asset-sha256="' + media.sha256 + '">';
+}
+function renderSourcedVisual(block, marker) {
+  const labels = block.annotations ?? [];
+  const prefix = "lw-visual-" + block.id;
+  return '<figure class="lw-sourced-visual" data-visual-role="' + block.role + '"' + marker + '><div class="lw-annotated-image">' + rasterImage(block.media) + labels.map((label, index) => '<a class="lw-image-marker" href="#' + prefix + "-" + label.id + '" style="left:' + label.x + "%;top:" + label.y + '%" aria-label="' + escape(label.title) + '">' + (index + 1) + "</a>").join("") + "</div>" + (block.text ? "<figcaption>" + escape(block.text) + "</figcaption>" : "") + (labels.length ? '<ol class="lw-image-labels">' + labels.map((label) => '<li id="' + prefix + "-" + label.id + '"><details><summary>' + escape(label.title) + "</summary><p>" + escape(label.description) + "</p></details></li>").join("") + "</ol>" : "") + "</figure>";
+}
+function renderLearningPanels(block, marker) {
+  const prefix = "lw-panel-" + block.id;
+  const body = (panel) => (panel.media ? rasterImage(panel.media) : "") + "<p>" + escape(panel.body) + "</p>" + (panel.citations?.length ? '<ul class="lw-panel-citations">' + panel.citations.map((citation) => '<li><a target="_blank" rel="noopener noreferrer" href="' + escape(citation.url) + '">' + escape(citation.title) + "</a>" + (citation.attribution ? " \xB7 " + escape(citation.attribution) : "") + "</li>").join("") + "</ul>" : "");
+  const content = block.panels.map((panel, index) => {
+    const id = prefix + "-" + panel.id;
+    if (block.mode === "reveals") return '<details class="lw-reveal"><summary>' + escape(panel.label) + "</summary><div>" + body(panel) + "</div></details>";
+    if (block.mode === "comparison") return '<section class="lw-comparison-panel" aria-labelledby="' + id + '"><h4 id="' + id + '">' + escape(panel.label) + "</h4>" + body(panel) + "</section>";
+    return '<input class="lw-tab-control" type="radio" name="' + prefix + '" id="' + id + '" aria-controls="' + id + '-view"' + (index === 0 ? " checked" : "") + '><label class="lw-tab-label" for="' + id + '">' + escape(panel.label) + '</label><section class="lw-tab-panel" id="' + id + '-view" aria-labelledby="' + id + '-heading"><h4 id="' + id + '-heading">' + escape(panel.label) + "</h4>" + body(panel) + "</section>";
+  }).join("");
+  return '<fieldset class="lw-learning-panels" data-panel-mode="' + block.mode + '"' + marker + "><legend>" + escape(block.text) + "</legend>" + (block.prompt ? "<p>" + escape(block.prompt) + "</p>" : "") + '<div class="lw-panels-' + block.mode + '">' + content + "</div></fieldset>";
+}
+function richContentCss(root) {
+  return [
+    root + " .lw-sourced-visual{margin:1.5em 0;padding:clamp(12px,2vw,24px);background:var(--paper);border:1px solid var(--ink);border-radius:18px;}",
+    root + " .lw-annotated-image{position:relative;max-width:100%;}",
+    root + " .lw-annotated-image img{display:block;width:100%;height:auto;object-fit:contain;}",
+    root + " .lw-image-marker{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:44px;min-height:44px;padding:4px;border:2px solid var(--paper);border-radius:50%;background:var(--ink);color:var(--paper);font:700 17px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px #0004;}",
+    root + " .lw-image-labels{padding-left:1.6em;margin:1em 0 0;}",
+    root + " .lw-image-labels li{padding:.5em;scroll-margin-top:5em;border-radius:8px;}",
+    root + " .lw-image-labels li:target{outline:3px solid var(--ink);background:var(--tint);}",
+    root + " .lw-image-labels summary{cursor:pointer;font-weight:700;min-height:44px;align-content:center;}",
+    root + " .lw-learning-panels{margin:1.6em 0;padding:clamp(14px,2.5vw,28px);border:2px solid var(--ink);border-radius:20px;background:var(--tint);min-width:0;}",
+    root + " .lw-learning-panels legend{padding:0 .5em;font:700 1.25em/1.3 Georgia,serif;}",
+    root + " .lw-learning-panels h4{margin:0 0 .6em;font-size:1.15em;color:inherit;}",
+    root + " .lw-learning-panels img{display:block;width:100%;height:auto;max-height:38em;object-fit:contain;}",
+    root + " .lw-learning-panels p{white-space:pre-line;}",
+    root + " .lw-panels-tabs{display:flex;position:relative;flex-wrap:wrap;gap:8px;}",
+    root + " .lw-tab-control{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;}",
+    root + " .lw-tab-label{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;border:1px solid var(--ink);padding:.5em .8em;border-radius:8px;background:var(--paper);}",
+    root + " .lw-tab-control:checked+label{background:var(--ink);color:var(--paper);}",
+    root + " .lw-tab-control:focus-visible+label{outline:3px solid var(--ink);outline-offset:3px;}",
+    root + " .lw-tab-panel{display:none;order:1;width:100%;padding:clamp(14px,2vw,24px);background:var(--paper);border-radius:12px;}",
+    root + " .lw-tab-control:checked+label+.lw-tab-panel{display:block;}",
+    root + " .lw-panels-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;align-items:start;}",
+    root + " .lw-comparison-panel{padding:clamp(14px,2vw,24px);background:var(--paper);border-radius:12px;}",
+    root + " .lw-panels-reveals{display:grid;gap:12px;}",
+    root + " .lw-reveal{background:var(--paper);border-radius:12px;border:1px solid var(--ink);}",
+    root + " .lw-reveal summary{padding:14px;cursor:pointer;min-height:44px;font-weight:700;}",
+    root + " .lw-reveal>div{padding:0 18px 18px;}",
+    root + " .lw-panel-citations{font-size:.88em;margin:1em 0 0;padding-left:1.4em;}",
+    "@media(max-width:799px){" + root + " .lw-panels-comparison{grid-template-columns:1fr;}" + root + " .lw-sourced-visual{padding:10px;}}"
+  ].join("\n");
+}
 
 // src/modules/page-drafts/creator-museum-render.ts
 var escaped = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 var layouts = ["spotlight", "gallery", "workbench", "story"];
-function museumCollection(blocks, experience, root, id, magic, render, credits) {
+function originalMuseumCollection(blocks, experience, root, id, magic, render, credits) {
   const groups = [];
   for (const block of blocks) {
     if (!groups.length || block.type === "heading") groups.push([]);
@@ -27917,6 +28073,88 @@ html[data-hrv-effects="reduced"] ${root} .lw-museum-opener,html[data-hrv-effects
 `;
   return { html, css };
 }
+function museumCollection(blocks, experience, root, id, magic, render, credits) {
+  if (experience.version === 1) return originalMuseumCollection(blocks, experience, root, id, magic, render, credits);
+  const original = { version: 1, tokens: experience.tokens, opener: experience.opener, stations: experience.stations.map((station) => ({
+    headingId: station.headingId,
+    layout: station.layout === "composition" ? "spotlight" : station.layout
+  })) };
+  const base2 = originalMuseumCollection(blocks, original, root, id, magic, render, credits);
+  const groups = [];
+  for (const block of blocks) {
+    if (!groups.length || block.type === "heading") groups.push([]);
+    groups[groups.length - 1].push(block);
+  }
+  const token = (className, index) => '<span aria-hidden="true" class="' + className + '">' + escaped(experience.tokens[index % experience.tokens.length]) + "</span>";
+  const ornaments = (placement) => experience.decorations.filter((item) => item.placement === placement).map((item) => '<span aria-hidden="true" class="lw-art-ornament lw-art-' + item.size + '" data-motion="' + item.motion + '">' + rasterImage(item.media, true) + "</span>").join("");
+  const divider = (index) => '<div class="lw-museum-divider" aria-hidden="true"><span class="lw-divider-track"></span>' + token("lw-divider-orbit", index + 1) + token("lw-divider-center", index) + token("lw-divider-satellite", index + 2) + '<div class="lw-divider-art">' + ornaments("divider") + "</div></div>";
+  const stations = groups.map((group, index) => {
+    const heading = group[0]?.type === "heading" && group[0].text.trim() ? group[0] : void 0;
+    const settings = experience.stations.find((station) => station.headingId === heading?.id);
+    const layout = settings?.layout ?? layouts[index % layouts.length];
+    const content = heading ? group.slice(1) : group;
+    const composed = layout === "composition" ? '<div class="lw-arrangement">' + content.map((block) => {
+      const placement = settings?.placements?.find((item) => item.blockId === block.id);
+      return '<div class="lw-arranged-block" data-emphasis="' + (placement?.emphasis ?? "standard") + '" data-align="' + (placement?.align ?? "start") + '" style="--lw-span:' + (placement?.span ?? 12) + '">' + render([block]) + "</div>";
+    }).join("") + "</div>" : render(content);
+    return '<section class="lw-museum-station lw-station-' + layout + '" data-station-layout="' + layout + '" data-surface="' + (settings?.surface ?? "paper") + '" data-motif="' + (settings?.motif ?? "none") + '"' + (heading ? ' aria-labelledby="lw-chapter-' + heading.id + '"' : "") + '><span class="lw-station-glint" aria-hidden="true"></span><span class="lw-station-trace" aria-hidden="true"></span><div class="lw-station-heading">' + token("lw-station-stamp", index) + (heading ? render([heading]) : "") + '</div><div class="lw-station-art" aria-hidden="true">' + ornaments("station") + '</div><div class="lw-station-content">' + (settings?.surface === "dark" ? '<div class="lw-station-sheet">' + composed + "</div>" : composed) + "</div>" + credits(group) + "</section>" + divider(index);
+  }).join("\n");
+  const paradeArt = ornaments("parade");
+  const paradeCount = experience.decorations.filter((item) => item.placement === "parade").length;
+  const parade = '<div class="lw-museum-parade" aria-hidden="true"><div>' + (paradeArt ? paradeArt.repeat(Math.ceil(12 / paradeCount)) : Array.from({ length: 12 }, (_, i) => token("lw-parade-token", i)).join("")) + "</div></div>";
+  const opener = magic === "legendary" && experience.opener ? '<div class="lw-museum-opener" aria-hidden="true">' + token("lw-opener-symbol", 0) + '</div><a class="lw-opener-skip" href="#lw-museum-content-' + id + '">Skip opening</a>' : "";
+  const html = opener + '<div class="lw-museum-world" aria-hidden="true"><i></i><i></i><div class="lw-atmosphere-art">' + ornaments("atmosphere") + "</div></div>" + parade + '<div class="lw-museum-collection" id="lw-museum-content-' + id + '">' + stations + "</div>";
+  const font = { editorial: "Georgia,serif", "field-notes": "ui-serif,Georgia,serif", rounded: "ui-rounded,system-ui,sans-serif", modern: "system-ui,sans-serif" }[experience.typography];
+  const padding = { airy: "clamp(28px,5vw,68px)", comfortable: "clamp(22px,4vw,52px)", compact: "clamp(18px,3vw,32px)" }[experience.density];
+  const colors = experience.colors;
+  const customCss = [
+    colors ? root + "{--ink:" + colors.ink + ";--paper:" + colors.paper + ";--tint:" + colors.tint + ";--accent:" + colors.accent + ";}" : "",
+    root + " .lw-museum-station{padding:" + padding + ";}" + root + " .lw-title h1," + root + " .lw-station-heading h2{font-family:" + font + ";" + (experience.typography === "field-notes" ? "font-style:italic;" : "") + "}",
+    root + " .lw-station-composition{border-radius:24px 48px 24px 12px;}" + root + " .lw-arrangement{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,2.2vw,30px);align-items:start;}",
+    root + " .lw-arranged-block{grid-column:span var(--lw-span);min-width:0;padding:2px;}" + root + " .lw-arranged-block>p:first-child{margin-top:0;}",
+    root + ' .lw-arranged-block[data-emphasis="feature"]{border-block:3px solid var(--accent);padding:clamp(14px,2vw,24px);font-size:1.08em;}',
+    root + ' .lw-arranged-block[data-emphasis="inset"]{padding:clamp(14px,2vw,24px);background:var(--tint);border-radius:18px;color:var(--ink);}',
+    root + ' .lw-arranged-block[data-align="center"]{text-align:center;}' + root + ' .lw-arranged-block[data-align="end"]{text-align:end;}',
+    root + ' .lw-museum-station[data-surface="tinted"]{background-color:var(--tint);}',
+    root + ' .lw-museum-station[data-surface="dark"]{background-color:var(--ink);color:var(--paper);}',
+    root + " .lw-station-sheet{padding:clamp(16px,2vw,28px);background:var(--paper);color:var(--ink);border-radius:16px;}",
+    root + ' .lw-museum-station[data-surface="dark"] .lw-station-content>p,' + root + ' .lw-museum-station[data-surface="dark"] .lw-station-heading h2{color:var(--paper);}',
+    root + ' .lw-museum-station[data-surface="dark"] :is(.lw-prompt,.lw-resource,.lw-diagram,.lw-sourced-visual,.lw-learning-panels,.lw-explorer,.lw-arranged-block){background:var(--paper);color:var(--ink);padding:18px;border-radius:12px;}',
+    root + ' .lw-museum-station[data-surface="dark"]>.lw-sources a,' + root + ' .lw-museum-station[data-surface="dark"]>.lw-sources{color:var(--paper);}',
+    root + ' .lw-museum-station[data-motif="field-lines"]{background-image:repeating-linear-gradient(0deg,transparent 0 39px,#78909118 40px 41px);}',
+    root + ' .lw-museum-station[data-motif="constellation"]{background-image:radial-gradient(circle,#78909122 1px,transparent 2px);background-size:53px 67px;}',
+    root + ' .lw-museum-station[data-motif="grid"]{background-image:linear-gradient(#78909118 1px,transparent 1px),linear-gradient(90deg,#78909118 1px,transparent 1px);background-size:36px 36px;}',
+    root + ' .lw-museum-station[data-motif="ripples"]{background-image:repeating-radial-gradient(ellipse at 100% 110%,transparent 0 34px,#78909118 35px 36px,transparent 37px 68px);}',
+    root + " .lw-art-ornament{display:inline-block;flex:none;vertical-align:middle;line-height:0;width:72px;}" + root + " .lw-art-ornament img{width:100%;height:100%;max-height:120px;object-fit:contain;}",
+    root + " .lw-art-small{width:40px;}" + root + " .lw-art-large{width:112px;}" + root + " .lw-station-art{display:flex;gap:16px;justify-content:flex-end;min-width:0;margin:0 0 12px;pointer-events:none;}",
+    root + " .lw-station-art:empty{display:none;}" + root + " .lw-divider-art{position:absolute;inset:12px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;}",
+    root + " .lw-atmosphere-art{position:absolute;inset:4% 5%;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-between;opacity:.16;}",
+    root + '[data-magic="legendary"] .lw-art-ornament[data-motion="float"],' + root + '[data-magic="joyful"] .lw-art-ornament[data-motion="float"]{animation:lwMuseumFloat 6s ease-in-out infinite;}',
+    root + '[data-magic="legendary"] .lw-art-ornament[data-motion="sway"]{animation:lwMuseumBob 7s ease-in-out infinite;}',
+    root + '[data-magic="legendary"] .lw-art-ornament[data-motion="orbit"]{animation:lwMuseumOrbit 10s ease-in-out infinite;}',
+    root + '[data-magic="legendary"] .lw-art-ornament[data-motion="drift"]{animation:lwMuseumDrift 18s ease-in-out infinite alternate;}',
+    "@media(max-width:799px){" + root + " .lw-arranged-block{grid-column:1/-1;}" + root + " .lw-station-art{justify-content:center;}" + root + " .lw-station-art .lw-art-ornament:nth-child(n+3){display:none;}" + root + " .lw-art-large{width:76px;}" + root + " .lw-divider-art .lw-art-ornament:nth-child(n+3){display:none;}" + root + " .lw-museum-station{padding:22px 18px;}}"
+  ].join("\n");
+  return { html, css: base2.css.replaceAll('[data-experience="museum-v1"]', '[data-experience="museum-v2"]') + customCss };
+}
+
+// src/modules/page-drafts/creator-capabilities.ts
+function needsCreatorV2(document) {
+  return document.creator?.experience?.version === 2 || document.sections.some((block) => block.type === "visual" || block.type === "panels");
+}
+function validateCreatorCompositionRefs(document) {
+  const experience = document.creator?.experience;
+  if (!experience) return true;
+  return experience.stations.every((station) => {
+    const start = document.sections.findIndex((block) => block.id === station.headingId && block.type === "heading");
+    if (start < 0) return false;
+    if (experience.version !== 2 || !("placements" in station) || !station.placements?.length) return true;
+    if (station.layout !== "composition") return false;
+    const end = document.sections.findIndex((block, index) => index > start && block.type === "heading");
+    const members2 = new Set(document.sections.slice(start + 1, end < 0 ? void 0 : end).map((block) => block.id));
+    return station.placements.every((placement) => members2.has(placement.blockId));
+  });
+}
 
 // src/modules/page-drafts/creator-public-render.ts
 var palettes = {
@@ -27938,7 +28176,7 @@ var classroomSource = external_exports.object({
   schemaVersion: external_exports.literal("1.0"),
   page: external_exports.object({ id: external_exports.string(), type: external_exports.literal("classroom-page"), routeRef: external_exports.string(), nativeKind: external_exports.literal("post").optional() }).strict(),
   data: external_exports.object({
-    schemaVersion: external_exports.enum(["2.0", "3.0"]),
+    schemaVersion: external_exports.enum(["2.0", "3.0", "4.0"]),
     title: external_exports.string().max(180),
     kind: external_exports.enum(pageKinds),
     palette: external_exports.enum(packs),
@@ -27947,11 +28185,14 @@ var classroomSource = external_exports.object({
     photoLayout: external_exports.enum(["keep", "grid", "wall", "framed"]),
     sections: external_exports.array(classroomBlock).max(64)
   }).strict().refine(
-    (data) => data.schemaVersion === "3.0" === !!data.experience,
-    "The museum presentation requires the explicit version 3 source format."
+    (data) => data.schemaVersion === "4.0" || !needsCreatorV2({ sections: data.sections, creator: { experience: data.experience } }) && data.schemaVersion === "3.0" === !!data.experience,
+    "Museum presentation needs version 3; sourced visuals, editable panels and custom composition need version 4."
   ).refine(
     (data) => !data.experience || data.experience.stations.every((station) => data.sections.some((block) => block.id === station.headingId && block.type === "heading")),
     "Station presentation must refer to a saved heading."
+  ).refine(
+    (data) => validateCreatorCompositionRefs({ sections: data.sections, creator: { experience: data.experience } }),
+    "Content placements must stay within their own station."
   )
 }).strict().refine((s) => {
   const key = s.page.id.slice("hrv-page:classroom-".length);
@@ -27971,9 +28212,10 @@ function creditHtml(credit) {
 function citedLink(item) {
   return externalLink(item.url, item.title) + (item.attribution ? " \xB7 " + safeText(item.attribution) : "");
 }
-function sourcesFooter(blocks) {
+function sourcesFooter(blocks, decorations = []) {
   const media = /* @__PURE__ */ new Set();
   const references = /* @__PURE__ */ new Set();
+  for (const decoration of decorations) media.add(creditHtml(decoration.credit));
   for (const block of blocks) {
     const group = block.type === "image" || block.type === "video" || block.type === "diagram" || block.type === "explorer" ? media : references;
     if ("credit" in block && block.credit) group.add(creditHtml(block.credit));
@@ -27989,6 +28231,11 @@ function sourcesFooter(blocks) {
       if (stage.credit) media.add(creditHtml(stage.credit));
       else if (stage.imageUrl) media.add(externalLink(stage.imageUrl, stage.label));
       if (stage.citation && stage.citation.url !== stage.credit?.sourceUrl) references.add(citedLink(stage.citation));
+    }
+    if (block.type === "visual") media.add(creditHtml(block.media.credit));
+    if (block.type === "panels") for (const panel of block.panels) {
+      if (panel.media) media.add(creditHtml(panel.media.credit));
+      for (const citation of panel.citations ?? []) references.add(citedLink(citation));
     }
   }
   if (!media.size && !references.size) return "";
@@ -28008,6 +28255,10 @@ function blockHtml(block) {
   const text = safeText(block.text);
   const credit = "attribution" in block && block.attribution ? '<small class="lw-credit">' + safeText(block.attribution) + "</small>" : "";
   switch (block.type) {
+    case "visual":
+      return renderSourcedVisual(block, marker);
+    case "panels":
+      return renderLearningPanels(block, marker);
     case "interactive": {
       const design = renderInteractiveCode(block.code, block.id);
       return '<section class="lw-interactive" id="' + design.id + '"' + marker + "><h3>" + text + "</h3><style>#" + design.id + "{min-inline-size:0;max-inline-size:100%;overflow:auto;contain:inline-size layout paint;}" + design.css + "</style>" + design.html + "</section>";
@@ -28165,7 +28416,7 @@ function renderCreatorSource(input3, revision, hostId2) {
     "@media(max-width:760px){" + root + '[data-kind="guide"] .lw-body:has(.lw-guide-index){display:block;}' + root + " .lw-guide-index{margin-block-end:2em;}}",
     "@media(max-width:600px){" + root + " .lw-body{padding:24px 18px;}" + root + " .lw-diagram ol{display:grid;gap:.6em;}" + root + " .lw-title{padding:34px 20px;}}"
   ].join("\n");
-  return "<style>" + css + (museum?.css ?? "") + '</style><article data-hrv-story="' + mountId + '" data-revision="' + revision + (page.nativeKind === "post" ? '" data-native-kind="post' : "") + (museum ? '" data-experience="museum-v1' : "") + '" data-hrv-classroom-page="' + id + '" data-kind="' + data.kind + '" data-palette="' + data.palette + '" data-magic="' + data.magic + '"><header class="lw-title"><p class="lw-kicker">' + kindLabels[data.kind] + "</p><h1>" + safeText(data.title) + "</h1></header>" + (museum?.html ?? collection(data.sections, data.photoLayout, data.kind)) + sourcesFooter(data.sections) + "</article>";
+  return "<style>" + css + (museum?.css ?? "") + (data.schemaVersion === "4.0" ? richContentCss(root) : "") + '</style><article data-hrv-story="' + mountId + '" data-revision="' + revision + (page.nativeKind === "post" ? '" data-native-kind="post' : "") + (museum ? '" data-experience="museum-v' + data.experience.version : "") + '" data-hrv-classroom-page="' + id + '" data-kind="' + data.kind + '" data-palette="' + data.palette + '" data-magic="' + data.magic + '"><header class="lw-title"><p class="lw-kicker">' + kindLabels[data.kind] + "</p><h1>" + safeText(data.title) + "</h1></header>" + (museum?.html ?? collection(data.sections, data.photoLayout, data.kind)) + sourcesFooter(data.sections, data.experience?.version === 2 ? data.experience.decorations.map((item) => item.media) : []) + "</article>";
 }
 
 // src/modules/page-drafts/creator-source-build.ts
@@ -28182,7 +28433,7 @@ function buildCreatorReleaseFromSource(input3, revision, hostId2) {
   const standalone = '<!doctype html><html lang="en" data-creator-frame="' + pageId + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + "</title><style>html,body{margin:0;min-width:0}</style></head><body><main>" + html + "</main></body></html>\n";
   const content = { "source.json": jsonFile(source), "index.html": standalone, "story.html": html };
   const manifest = {
-    schemaVersion: source.data.experience ? "3.0" : "2.0",
+    schemaVersion: source.data.schemaVersion,
     application: "classroom-page",
     releaseId: "studio-r" + revision,
     revision,

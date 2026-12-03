@@ -12,7 +12,7 @@ node apps/classroom-page/build/build.mjs apps/classroom-page/pages/<page-uuid>/r
 
 Supply the lowercase UUID of the installed host that was reviewed in the private preview. Omit that argument when the host has the same identity as the draft. Repeating a build verifies matching output. A different revision belongs in its own release directory. Open `index.html` to inspect the result without a Studio login. External images and embedded videos use the source addresses in the approved document.
 
-The committed builder includes its validation dependency and runs without package installation. Its maintained source is the Studio release’s `src/modules/page-drafts/creator-source-build.ts`, `creator-public-render.ts` and `creator-content.ts`. Studio packages it with `node tools/classroom-page-builder/package.mjs <destination/build.mjs>`.
+The committed builder includes its validation dependency and runs without package installation. Its maintained source starts at the Studio release’s `src/modules/page-drafts/creator-source-build.ts`, `creator-public-render.ts` and `creator-content.ts`. The complete transitive application input set, packager and dependency lock are recorded with their Git blob and SHA-256 hashes in `build/provenance.json`. Studio packages it with `node tools/classroom-page-builder/package.mjs <destination/build.mjs>`.
 
 ## Explicit native Posts and museum presentation
 
@@ -22,18 +22,30 @@ Version 2 visitor sources without `experience` retain their exact renderer bytes
 
 Museum motion consumes the shared site-shell contract `html[data-hrv-effects="full"|"reduced"]`. Full is the default; the renderer has no local preference, storage or control. The shared shell owns the persistent choice. The matching shell release, actual native host, accessibility, responsive behavior and creative quality must be accepted together before the museum publication gate is opened. Native Post acceptance also includes permalink, index, excerpt, feed, unavailable and restore behavior. These gates are independent of the still-deferred AI provider decision.
 
+## Rich version 4 content
+
+The December 3 candidate is packaged from application checkpoint `9014f83c96c77b6f664f9b27e0d1624535265a31`. Visitor `data.schemaVersion: "4.0"` supports sourced raster visuals with editable numbered annotations, typed tabs/reveals/comparison panels, and optional `experience.version: 2` presentation. Version 2 presentation adds heading-bound twelve-column compositions, explicit reading surfaces and motifs, typography/density choices, validated contrasting colors, and credited raster decorations. Phone layouts recompose the assigned blocks to full-width rows. Content stays structured and is rendered exactly once in its own station.
+
+The renderer places the selected original raster image on the page; annotations refer to that image. It does not generate an SVG, canvas or CSS drawing to satisfy an educational visual requirement. The older `diagram` block is only a preserved ordered process list. It is not a substitute for a researched educational image.
+
+Media metadata in public source is not independent proof of admission. The private handoff importer must verify the actual allowed raster bytes before publication. Public credits retain original creator/source/license information; private permission correspondence is projected out by the application before this builder receives visitor source. The standalone builder validates the visitor contract and immutable artifact output, but does not fetch images, research a subject, inspect accounts or approve rights.
+
+Rich publication remains gated until the compatible Source candidate, actual media delivery, shared shell and distinct native Page/Post host checks have passed. Publishing this builder to a candidate branch does not open those application gates.
+
 Run the offline compatibility verification:
 
 ```sh
 node apps/classroom-page/verify-build.mjs
 ```
 
-It rebuilds the existing approved Page source at revision 2 byte for byte, validates synthetic native Post and museum fixtures, verifies exact artifact hashes, retries unchanged outputs and rejects altered immutable output. The fixture words explicitly identify their synthetic nature. This verifies implementation capability, not live AI research, visual approval, public installation or deployment. Builder provenance is recorded in `build/provenance.json`.
+It rebuilds the existing approved Page source at revision 2 byte for byte, retains the three exact legacy fixture release digests captured before the rich update, and validates rich Page/Post fixtures. It verifies artifact hashes, retries unchanged outputs, rejects altered immutable output, and rejects unsupported versions, SVG substitutions, cross-station placement and duplicate section identities through the standalone binary. The six fixture cases explicitly identify their synthetic nature. This verifies implementation capability, not live AI research, visual approval, public installation or deployment. Builder provenance is recorded in `build/provenance.json`.
 
 ## Synthetic browser verification
 
 The read-only `classroom-page-renderer-ci.yml` workflow runs that byte verification and then `node apps/classroom-page/browser-smoke.mjs` using the existing pinned CI browser. There is no package installation, deployment, public selector change, model request or signed-in browser session. The smoke script uses a new temporary profile and serves only the synthetic fixtures over local HTTP; its content security policy and request interception exclude outside resources.
 
-The browser checks the Page and native Post fixture at desktop and mobile sizes, exercises labelled comparison controls and disclosures, opens source credits, checks readable content for horizontal overflow and verifies explicit Full/Reduced Effects. An operating-system Reduced Motion preference does not silently change the owner-selected Full default. It saves full-page Full and Reduced screenshots, browser version, source commit and artifact hashes in `artifacts/classroom-page-browser`. Set `CLASSROOM_CHROME_PATH` for a local installed Chrome and optionally `CLASSROOM_BROWSER_OUTPUT` for a different evidence directory.
+The prepared browser suite checks legacy and rich Page/native Post fixtures at desktop and mobile sizes: eight cases. It exercises labelled comparison controls and disclosures, opens source credits, checks readable content for horizontal overflow and verifies explicit Full/Reduced Effects. Rich cases also decode a known synthetic PNG, exercise annotations and all three panel types, verify a native radio choice by keyboard, and check that Reduced Effects stops raster ornaments. An operating-system Reduced Motion preference does not silently change the owner-selected Full default. It saves full-page Full and Reduced screenshots, browser version, source commit and artifact hashes in `artifacts/classroom-page-browser`. Set `CLASSROOM_CHROME_PATH` for a local installed Chrome and optionally `CLASSROOM_BROWSER_OUTPUT` for a different evidence directory.
 
-Those screenshots require visual review. Passing synthetic checks does not establish the original prompt's full creative quality, fresh research, real educational image selection, keyboard and assistive-technology acceptance, installation of the shared shell or Edublogs host/feed behavior. The publication gates remain closed until their separate acceptance records exist. A prepared workflow or syntax check is not a claim that the browser run has already passed.
+`fixtures/synthetic-raster.json` contains a small PNG test swatch, its exact hash and dimensions. The smoke server maps only the known fixture image URL to those local bytes; it does not alter canonical release artifacts or contact the example source domain. The swatch proves image transport/decoding and annotation geometry only. It is deliberately not a classroom diagram, a scientific source, an image selection approval or evidence of production media admission.
+
+Those screenshots require visual review. Passing synthetic checks does not establish the original prompt's full creative quality, fresh research, real educational image selection, complete assistive-technology acceptance, installation of the shared shell or Edublogs host/feed behavior. The publication gates remain closed until their separate acceptance records exist. This December 3 update ran the offline compatibility suite and script syntax checks only; the expanded browser suite is prepared but has not been run as part of this update.

@@ -1,51 +1,72 @@
 {
   "schemaVersion": 1,
   "status": "review-candidate-not-published",
-  "generatedAt": "2026-11-20T20:04:15.133811+00:00",
+  "generatedAt": "2026-12-03T18:35:39.733749+00:00",
   "sourceRepository": "ProfessorMinty/HughesWebAssets-Source",
   "sourceBaseCommit": "7f99eeb0eb253300482bebb4e5072dfc5d07257c",
   "sourceBaseRef": "lanternworks-classroom-pages",
+  "sourceCandidateParentCommit": "4a21a8aa5cdc8914f93b79507e7a5c0b3f799f68",
   "studioRepository": "ProfessorMinty/lanternworks-hrv-studio",
   "studioBaseCommit": "0fab67669dc8295401d0d69fabccb9508dcfcbd0",
-  "studioCandidateCommit": "505fa5bfc58a9f87d435ad5c40a2ed9b4cfae01f",
-  "studioCandidateIdentification": "All ten maintained inputs independently matched their Git blob IDs in this exact remote application commit.",
+  "studioCandidateCommit": "9014f83c96c77b6f664f9b27e0d1624535265a31",
+  "studioCandidateIdentification": "All 13 maintained inputs match the exact Git blob IDs in the verified application checkpoint9014f83 tree; the transitive application input set was obtained from esbuild metadata.",
   "command": "node tools/classroom-page-builder/package.mjs <Source>/apps/classroom-page/build/build.mjs",
   "nodeVersion": "v24.22.3",
   "builder": {
     "path": "apps/classroom-page/build/build.mjs",
-    "bytes": 1099813,
-    "sha256": "5b0b253f3188added08633091e84eb44d6c66bc601059c992dd704e4611cddbd"
+    "bytes": 1122856,
+    "sha256": "d1fa82be4d054ab860fca8807b115ade59d61b18845638cf3d3fc68ae7ff7b45"
   },
   "maintainedInputs": [
     {
-      "path": "src/modules/page-drafts/creator-source-build.ts",
-      "sha256": "d4a91783969f14141cccbb7539d04a7b222198d3dface0dd8055dc6227b9bac8",
-      "gitBlobSha": "6187ca1dfcd15cbb457007fdf6b5d340ea352a41"
+      "path": "package-lock.json",
+      "sha256": "6424b23c31844832d824f1e185f3222f7eeee67ab87977e65aead88e01866192",
+      "gitBlobSha": "e4e7e131336c57c31db43e8ce7f34a596bcad687"
     },
     {
-      "path": "src/modules/page-drafts/creator-public-render.ts",
-      "sha256": "8842469d20327f287063371ebaca1c49b552c669b3f58c0f1774b5d2e27d3fb3",
-      "gitBlobSha": "0da0bc9b0cf816a1a90e1c316fa76720cd55f74e"
+      "path": "src/modules/page-drafts/creator-capabilities.ts",
+      "sha256": "184e5e6d2dd34810a567eba71bd5cc81d1a468fefc5adc957359250bfacab09e",
+      "gitBlobSha": "9ae37bdf616fe711d44a3b98937e0c99ef96b00c"
     },
     {
       "path": "src/modules/page-drafts/creator-content.ts",
-      "sha256": "b8435d1cda131a79dda4ea174e97451ef0ab2081bb7d34f1ba3754727ac4f57f",
-      "gitBlobSha": "f95ef4147fb948b6263fbb74ab922b313f07048f"
+      "sha256": "7361459db02c18aa1d629e91c147a9c4f45b31fe49fa7d9420848789d96df14d",
+      "gitBlobSha": "34a60fab003da3960a14406b803e4d853b662391"
     },
     {
       "path": "src/modules/page-drafts/creator-experience.ts",
-      "sha256": "1612afa14c374d26892b6869a63784cb28de4d7520b640eea2dc52720d180144",
-      "gitBlobSha": "b5ea52a3276d061d2a18bdefe269dce768df39bd"
-    },
-    {
-      "path": "src/modules/page-drafts/creator-museum-render.ts",
-      "sha256": "f650c0f4d167a99db121f10521958194559576ba34c75589a5657abe671964a8",
-      "gitBlobSha": "79edef1c8e972b5ae988193d01f5d349b2562532"
+      "sha256": "a5aea7d2812b8d1d894020c519ee870d02db637e86165f0ec57d41052af8d5d4",
+      "gitBlobSha": "1e913bdcceac147c125e0ef1b8db324e6c728c90"
     },
     {
       "path": "src/modules/page-drafts/creator-interactive.ts",
       "sha256": "cf833b8fb8c149e2687e4495d00feed94a07583e53eab004ddef9e4b2ccc8de7",
       "gitBlobSha": "126ecb3d5cf3848788fbbc300e5a77aa0484082d"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-museum-render.ts",
+      "sha256": "dc22f1e762a23a0f476cf1089d0299739660b3808531d06ffb11b839ef10d911",
+      "gitBlobSha": "5b51e3f2cad14209409a98c917fde6c66c4bedf1"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-public-render.ts",
+      "sha256": "657a9938866d49f7e35a3d991783c592ccc62705c3a9711000ed5792c9898883",
+      "gitBlobSha": "64fd89db0e96c86d9ac1fd096905dd1308b235f2"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-rich-render.ts",
+      "sha256": "e30c71b41250a054e9bd9f5fb9b3d37432541d3bfc8582e5798295346262141a",
+      "gitBlobSha": "52b74f46a0a6fd8209341f74ffc8b33a9933883a"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-source-build.ts",
+      "sha256": "317edabd5fb80f0fab93bbdfcaaffff674f82545a23f7e96353a16ab02348cdc",
+      "gitBlobSha": "a2ed7f30f75a9a00ea426349a2a6c55174bb70b7"
+    },
+    {
+      "path": "src/platform/errors.ts",
+      "sha256": "cf42164bc2a6e31d7f2a2e84ddfb131cd957809f34c9a18240f8c0cf4dadc152",
+      "gitBlobSha": "dc291ea7869f6791a7888b55cd945a47a9136d83"
     },
     {
       "path": "src/platform/json.ts",
@@ -61,13 +82,19 @@
       "path": "tools/classroom-page-builder/package.mjs",
       "sha256": "229a6d3de917aae941004b2904f571bf9442fec272d876b11db93c51bfd0dc1f",
       "gitBlobSha": "158ed7384c75e9799d733e01de7b9c45d663fac0"
-    },
-    {
-      "path": "package-lock.json",
-      "sha256": "6424b23c31844832d824f1e185f3222f7eeee67ab87977e65aead88e01866192",
-      "gitBlobSha": "e4e7e131336c57c31db43e8ce7f34a596bcad687"
     }
   ],
+  "bundledDependencies": {
+    "zod": "4.6.6",
+    "parse5": "7.3.0",
+    "entities": "6.0.1"
+  },
+  "previousBuilder": {
+    "sourceCommit": "4a21a8aa5cdc8914f93b79507e7a5c0b3f799f68",
+    "studioCommit": "505fa5bfc58a9f87d435ad5c40a2ed9b4cfae01f",
+    "sha256": "5b0b253f3188added08633091e84eb44d6c66bc601059c992dd704e4611cddbd",
+    "preservedReleaseDigests": "apps/classroom-page/fixtures/legacy-release-digests.json"
+  },
   "verification": {
     "verified": true,
     "networkRequests": 0,
@@ -84,6 +111,7 @@
         "fixture": "post-v2",
         "synthetic": true,
         "immutableRetryVerified": true,
+        "exactLegacyBytes": true,
         "page": "be2e6166-46bc-4949-89d2-6f066c0b148a",
         "revision": 1,
         "releaseSha256": "61764231bf8d3ec0d3ba1596c901d43ce69896359c3e7633ab44c33b62ff19ca"
@@ -92,6 +120,7 @@
         "fixture": "museum-page-v3",
         "synthetic": true,
         "immutableRetryVerified": true,
+        "exactLegacyBytes": true,
         "page": "ce4674ab-4c1e-4885-a47e-f01dcf8b73e5",
         "revision": 1,
         "releaseSha256": "91da742c588981d9e495c31d51042f9074b38074034fe843585b7e7e5664197a"
@@ -100,20 +129,40 @@
         "fixture": "museum-post-v3",
         "synthetic": true,
         "immutableRetryVerified": true,
+        "exactLegacyBytes": true,
         "page": "766ff143-5d0b-4a82-882f-381ae3d6bc82",
         "revision": 1,
         "releaseSha256": "9b0e0ee874034d06219d8dc1e89a0b0ed36a2abc49cda6b52bcb652b728066aa"
+      },
+      {
+        "fixture": "rich-page-v4",
+        "synthetic": true,
+        "immutableRetryVerified": true,
+        "richContentVersion": "4.0",
+        "structuredRasterAndPanelsVerified": true,
+        "invalidSourcesRejected": 4,
+        "page": "980470c9-0154-54e8-a03d-86b16bda5803",
+        "revision": 1,
+        "releaseSha256": "4ba55412ee1bec251748a2e16e0d5534dc806a48ed49e9dea811217a24586685"
+      },
+      {
+        "fixture": "rich-post-v4",
+        "synthetic": true,
+        "immutableRetryVerified": true,
+        "richContentVersion": "4.0",
+        "structuredRasterAndPanelsVerified": true,
+        "invalidSourcesRejected": 4,
+        "page": "9133e3d3-17db-5368-bf1e-5a90a2fabf68",
+        "revision": 1,
+        "releaseSha256": "8008311a58a722eafe5288790068fdf4c7524623e0febe3d8f908ede0472fecd"
       }
     ]
   },
-  "limitations": [
-    "No model requests or research performed.",
-    "Synthetic fixtures are implementation tests, not classroom content.",
-    "No Edublogs host, public selector, repository branch or deployment changed by this package.",
-    "Native Post and museum publisher gates remain closed pending their independent acceptance.",
-    "Real browser creative, responsive and shared Reduced Effects acceptance remains pending."
-  ],
   "fixtureSources": [
+    {
+      "path": "apps/classroom-page/fixtures/legacy-release-digests.json",
+      "sha256": "db5667b0c916cc36c380f3890018afec683f7bff24f772328c96b472037abf72"
+    },
     {
       "path": "apps/classroom-page/fixtures/museum-page-v3.source.json",
       "sha256": "2a935b649d4ac401c4d5af6578fa2d51e140f9e06df8a72c78b4f2847bd5ebd9"
@@ -125,27 +174,34 @@
     {
       "path": "apps/classroom-page/fixtures/post-v2.source.json",
       "sha256": "8194921d0a7eac7240a26f8a594d7f2b1d2a7de3b963a29b3cb05680ad9bcb88"
+    },
+    {
+      "path": "apps/classroom-page/fixtures/rich-page-v4.source.json",
+      "sha256": "ea9f36da009a236514ae836e27493bdba57b56b4d9a6f06754778ba070aaff4a"
+    },
+    {
+      "path": "apps/classroom-page/fixtures/rich-post-v4.source.json",
+      "sha256": "6b822060a5c41691ae38f8f38a7fda44ab76aa1d21bc715a597a9e1ef586a23d"
+    },
+    {
+      "path": "apps/classroom-page/fixtures/synthetic-raster.json",
+      "sha256": "aa484510b899a3ba32ccb75a82dabde62c7646737cd101f568867ba6c682d8ce"
     }
   ],
   "browserSmoke": {
     "script": "apps/classroom-page/browser-smoke.mjs",
     "workflow": ".github/workflows/classroom-page-renderer-ci.yml",
-    "status": "pending-for-refreshed-builder",
-    "scope": "Synthetic Page/Post fixtures only; fresh profile; no model, signed-in host or deployment.",
-    "manualVisualReview": "pending-for-refreshed-builder"
+    "status": "prepared-not-run",
+    "plannedCases": 8,
+    "scope": "Synthetic legacy and rich Page/Post fixtures at desktop/mobile sizes; no model or signed-in host.",
+    "manualVisualReview": "pending",
+    "syntheticRasterLimitation": "A locally served synthetic PNG exercises decoding and geometry only. It is not an educational diagram, research, a reuse approval, or live image admission."
   },
-  "dependencyRefresh": {
-    "sourceParentCommit": "8a1e0d0c207b8c2558dc740256bbbaf02299cedc",
-    "sourceRef": "feature/classroom-renderer-independent-2026-11-20",
-    "applicationDependencies": {
-      "hono": "4.13.18",
-      "zod": "4.6.6"
-    },
-    "bundledValidationDependency": {
-      "zod": "4.6.6"
-    },
-    "lockSha256": "6424b23c31844832d824f1e185f3222f7eeee67ab87977e65aead88e01866192",
-    "allFourLegacyFilesUnchanged": true,
-    "allThreeFixtureReleaseDigestsUnchanged": true
-  }
+  "limitations": [
+    "No model requests or research performed.",
+    "Synthetic fixtures are implementation tests, not classroom content.",
+    "No Edublogs host, public selector or deployment changed by this package.",
+    "The new rich, museum and native Post publication gates remain closed pending independent acceptance.",
+    "No local browser was launched for this update; real host, browser, responsive and creative acceptance remain pending."
+  ]
 }

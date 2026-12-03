@@ -14,11 +14,17 @@ const here=dirname(fileURLToPath(import.meta.url));
 const output=resolve(process.env.CLASSROOM_BROWSER_OUTPUT || 'artifacts/classroom-page-browser');
 const scratch=await mkdtemp(join(tmpdir(),'hrv-classroom-browser-'));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-const fixtureNames=['museum-page-v3','museum-post-v3'];
+const fixtureNames=['museum-page-v3','museum-post-v3','rich-page-v4','rich-post-v4'];
+const raster=JSON.parse(await readFile(join(here,'fixtures/synthetic-raster.json'),'utf8'));
+const rasterBytes=Buffer.from(raster.bytesBase64,'base64');
+assert.equal(hash(rasterBytes),raster.sha256,'Synthetic raster bytes do not match their fixture.');
 const files=new Map();
 const results=[],screenshots=[],blockedRequests=[],exceptions=[];
 let chrome,client,server,browserVersion;
 const report={scope:'synthetic-renderer-browser-only',sourceCommit:process.env.GITHUB_SHA || null,
+  rasterFixture:{sha256:raster.sha256,width:raster.width,height:raster.height,
+    limitation:'Synthetic raster swatch only; this does not verify a scientific diagram, research, rights or live media admission.'},
+  previewTransport:'Only the known synthetic image address is mapped to the local fixture. Canonical artifact bytes are retained for separate hash verification.',
   liveHostAcceptance:false,aiRequests:0,publicationPerformed:false,results,screenshots,blockedRequests,exceptions};
 
 class CdpClient {
@@ -91,14 +97,16 @@ try {
   for (const name of fixtureNames) {
     const target=join(scratch,name);
     execFileSync(process.execPath,[join(here,'build/build.mjs'),join(here,'fixtures',name+'.source.json'),'1',target],{stdio:'pipe'});
-    files.set('/'+name+'/index.html',await readFile(join(target,'index.html')));
+    const canonical=await readFile(join(target,'index.html'),'utf8');
+    files.set('/'+name+'/index.html',Buffer.from(canonical.replaceAll('https://example.org/renderer-fixture-swatch.png','/synthetic-raster.png')));
   }
+  files.set('/synthetic-raster.png',rasterBytes);
   server=createServer((request,response)=>{
     const pathname=new URL(request.url,'http://localhost').pathname;
     if (pathname === '/favicon.ico') {response.writeHead(204);response.end();return;}
     const content=files.get(pathname);
     response.writeHead(content ? 200 : 404,{
-      'Content-Type':'text/html; charset=utf-8',
+      'Content-Type':pathname === '/synthetic-raster.png' ? 'image/png' : 'text/html; charset=utf-8',
       'Cache-Control':'no-store',
       'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'",
     });
@@ -159,15 +167,33 @@ try {
       assert.equal(interaction.first,true);assert.equal(interaction.second,true);assert.equal(interaction.panelVisible,true);
       assert.equal(interaction.disclosureOpen,true);assert.equal(interaction.creditsOpen,true);
       assert.match(interaction.creditText,/Synthetic fixture/);
+      let rich=null;
+      if (name.includes('-v4')) {
+        await evaluate(page,"document.querySelector('.lw-sourced-visual img').scrollIntoView({block:'center'});true");
+        await eventually(page,"(()=>{const image=document.querySelector('.lw-sourced-visual img');return image.complete && image.naturalWidth>0;})()",'offline raster decodes');
+        rich=await evaluate(page,"(()=>{const image=document.querySelector('.lw-sourced-visual img');const tabs=[...document.querySelectorAll('.lw-tab-control')];const first=tabs[0].checked;document.querySelector('label[for=\"'+tabs[1].id+'\"]').click();const panel=document.getElementById(tabs[1].getAttribute('aria-controls'));const reveal=document.querySelector('.lw-reveal');reveal.querySelector('summary').click();const marker=document.querySelector('.lw-image-marker');marker.click();const annotation=document.querySelector('.lw-image-labels details');annotation.querySelector('summary').click();return {image:{width:image.naturalWidth,height:image.naturalHeight,sha256:image.dataset.assetSha256},first,second:tabs[1].checked,panelVisible:getComputedStyle(panel).display!=='none',revealOpen:reveal.open,annotationOpen:annotation.open,annotationTargetExists:!!document.querySelector(marker.getAttribute('href')),comparisonPanels:document.querySelectorAll('.lw-comparison-panel').length,ornaments:document.querySelectorAll('.lw-art-ornament').length,executableSubstitutes:document.querySelectorAll('script,svg,canvas').length};})()");
+        assert.deepEqual(rich.image,{width:raster.width,height:raster.height,sha256:raster.sha256});
+        assert.equal(rich.first,true);assert.equal(rich.second,true);assert.equal(rich.panelVisible,true);
+        assert.equal(rich.revealOpen,true);assert.equal(rich.annotationOpen,true);assert.equal(rich.annotationTargetExists,true);
+        assert.equal(rich.comparisonPanels,2);assert.ok(rich.ornaments>0);assert.equal(rich.executableSubstitutes,0);
+        // Native radio keyboard behavior must remain usable without an injected script.
+        await evaluate(page,"document.querySelectorAll('.lw-tab-control')[1].focus();true");
+        await page.call('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowLeft',code:'ArrowLeft',windowsVirtualKeyCode:37});
+        await page.call('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowLeft',code:'ArrowLeft',windowsVirtualKeyCode:37});
+        await eventually(page,"document.querySelectorAll('.lw-tab-control')[0].checked",'native keyboard tab choice');
+        rich.nativeKeyboardChoice=true;
+        await evaluate(page,"window.scrollTo(0,0);true");
+      }
       await capture(page,name+'-'+viewport.name+'-full');
       await evaluate(page,"document.documentElement.dataset.hrvEffects='reduced';window.dispatchEvent(new CustomEvent('hrv:effectschange',{detail:{version:1,mode:'reduced'}}));true");
       const reduced=await evaluate(page,"(()=>{const selectors=['.lw-station-stamp','.lw-station-trace','.lw-divider-center','.lw-divider-orbit','.lw-divider-satellite','.lw-museum-parade>div','.lw-museum-world i:first-child','.lw-museum-world i:last-child'];return {animations:selectors.map(selector=>getComputedStyle(document.querySelector(selector)).animationName),opener:getComputedStyle(document.querySelector('.lw-museum-opener')).display,text:document.body.textContent};})()");
       assert.ok(reduced.animations.every(value=>value === 'none'));
       assert.equal(reduced.opener,'none');assert.match(reduced.text,/exact classroom wording 1/);
+      if (rich) assert.ok(await evaluate(page,"[...document.querySelectorAll('.lw-art-ornament')].every(item=>getComputedStyle(item).animationName==='none')"),'Shared Reduced Effects must stop image ornaments.');
       await capture(page,name+'-'+viewport.name+'-reduced');
       await evaluate(page,"document.documentElement.dataset.hrvEffects='full';window.dispatchEvent(new CustomEvent('hrv:effectschange',{detail:{version:1,mode:'full'}}));true");
       assert.match(await evaluate(page,"getComputedStyle(document.querySelector('.lw-station-stamp')).animationName"),/lwMuseumFloat/);
-      results.push({fixture:name,viewport,layout,interaction,explicitReducedEffects:true,fullRestored:true,passed:true});
+      results.push({fixture:name,viewport,layout,interaction,...(rich?{rich}:{}),explicitReducedEffects:true,fullRestored:true,passed:true});
     } finally {await client.call('Target.closeTarget',{targetId});}
   }
   assert.deepEqual(blockedRequests,[],'Fixture attempted external resources');

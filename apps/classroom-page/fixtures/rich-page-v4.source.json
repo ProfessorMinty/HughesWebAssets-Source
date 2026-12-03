@@ -1,0 +1,418 @@
+{
+  "schemaVersion": "1.0",
+  "page": {
+    "id": "hrv-page:classroom-980470c9-0154-54e8-a03d-86b16bda5803",
+    "type": "classroom-page",
+    "routeRef": "hrv-route:classroom-980470c9-0154-54e8-a03d-86b16bda5803"
+  },
+  "data": {
+    "schemaVersion": "4.0",
+    "title": "Synthetic rich exhibit renderer fixture",
+    "kind": "exhibit",
+    "palette": "garden",
+    "magic": "legendary",
+    "photoLayout": "keep",
+    "sections": [
+      {
+        "id": "ba975660-5da2-4ef6-9a74-000000000000",
+        "type": "heading",
+        "text": "Look closely"
+      },
+      {
+        "id": "c09b42dd-b15d-412f-9c70-000000000000",
+        "type": "paragraph",
+        "text": "Synthetic compatibility fixture: exact classroom wording 1. No research or live AI is claimed.",
+        "citation": {
+          "title": "Synthetic fixture source record",
+          "url": "https://example.org/renderer-fixture",
+          "attribution": "Test data only; not a learning source."
+        },
+        "credit": {
+          "title": "Synthetic fixture composition",
+          "creator": "Renderer test fixture",
+          "sourceUrl": "https://example.org/renderer-fixture",
+          "license": "Test fixture, not classroom publication"
+        }
+      },
+      {
+        "id": "08516121-871f-55d0-a261-1eb2b0b0b2cb",
+        "type": "visual",
+        "text": "Synthetic raster and annotation layout. Replace with a researched educational visual in a real exhibit.",
+        "role": "educational-diagram",
+        "media": {
+          "url": "https://example.org/renderer-fixture-swatch.png",
+          "alt": "Synthetic checker swatch used only to test raster image layout; not a teaching diagram.",
+          "width": 320,
+          "height": 240,
+          "mimeType": "image/png",
+          "sha256": "46d4c0f4b57c70d16117b4f33b0567378c053fad84e216bbab41638dbe635ab5",
+          "retrievedAt": "2026-12-03T12:00:00Z",
+          "credit": {
+            "title": "Synthetic renderer raster swatch",
+            "creator": "Renderer test fixture",
+            "sourceUrl": "https://example.org/renderer-fixture",
+            "license": "Synthetic test material; not a real learning source",
+            "modifications": "Numbered test markers verify annotation positioning."
+          },
+          "reuseEvidence": {
+            "kind": "documented-permission",
+            "note": "Evidence retained in the private authoring record."
+          }
+        },
+        "annotations": [
+          {
+            "id": "866fc953-21ef-5dc8-a46c-e93da00feff4",
+            "title": "Fixture marker",
+            "description": "This exact synthetic explanation stays editable and readable. It is not scientific instruction.",
+            "x": 45,
+            "y": 35
+          }
+        ]
+      },
+      {
+        "id": "bd3217c5-2f16-58ca-8ee7-ccbec477e13f",
+        "type": "panels",
+        "mode": "tabs",
+        "text": "Synthetic tabs interaction",
+        "prompt": "Exercise the native controls; these are test observations.",
+        "panels": [
+          {
+            "id": "82ea8f61-6452-58ff-a4cf-6b8b8a27235b",
+            "label": "First test observation",
+            "body": "Our exact first synthetic observation.",
+            "citations": [
+              {
+                "title": "Synthetic fixture notes",
+                "url": "https://example.org/renderer-fixture"
+              }
+            ]
+          },
+          {
+            "id": "82c403b9-bb21-5b6c-89e8-19cd75b2e641",
+            "label": "Second test observation",
+            "body": "Our exact second synthetic observation.",
+            "media": {
+              "url": "https://example.org/renderer-fixture-swatch.png",
+              "alt": "Synthetic checker swatch used only to test raster image layout; not a teaching diagram.",
+              "width": 320,
+              "height": 240,
+              "mimeType": "image/png",
+              "sha256": "46d4c0f4b57c70d16117b4f33b0567378c053fad84e216bbab41638dbe635ab5",
+              "retrievedAt": "2026-12-03T12:00:00Z",
+              "credit": {
+                "title": "Synthetic renderer raster swatch",
+                "creator": "Renderer test fixture",
+                "sourceUrl": "https://example.org/renderer-fixture",
+                "license": "Synthetic test material; not a real learning source",
+                "modifications": "Numbered test markers verify annotation positioning."
+              },
+              "reuseEvidence": {
+                "kind": "documented-permission",
+                "note": "Evidence retained in the private authoring record."
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ba975660-5da2-4ef6-9a74-000000000001",
+        "type": "heading",
+        "text": "Compare what we noticed"
+      },
+      {
+        "id": "c09b42dd-b15d-412f-9c70-000000000001",
+        "type": "paragraph",
+        "text": "Synthetic compatibility fixture: exact classroom wording 2. No research or live AI is claimed."
+      },
+      {
+        "id": "4ad450bc-2ac6-42bc-8867-b0120f8844d5",
+        "type": "explorer",
+        "text": "Synthetic comparison control",
+        "prompt": "Choose either test panel to check the native control. These are interface test labels, not scientific facts.",
+        "stages": [
+          {
+            "label": "Test panel one",
+            "description": "First synthetic panel: the starting comparison state."
+          },
+          {
+            "label": "Test panel two",
+            "description": "Second synthetic panel: selected with the labelled native control."
+          }
+        ]
+      },
+      {
+        "id": "9df8730c-dfe8-5ba5-a4b9-310d1c253903",
+        "type": "panels",
+        "mode": "comparison",
+        "text": "Synthetic comparison interaction",
+        "prompt": "Exercise the native controls; these are test observations.",
+        "panels": [
+          {
+            "id": "910abc0d-714a-5515-802e-8f09bb8d0ae7",
+            "label": "First test observation",
+            "body": "Our exact first synthetic observation.",
+            "citations": [
+              {
+                "title": "Synthetic fixture notes",
+                "url": "https://example.org/renderer-fixture"
+              }
+            ]
+          },
+          {
+            "id": "0fc8b657-fa72-57ba-96e7-aa97bd62905e",
+            "label": "Second test observation",
+            "body": "Our exact second synthetic observation.",
+            "media": {
+              "url": "https://example.org/renderer-fixture-swatch.png",
+              "alt": "Synthetic checker swatch used only to test raster image layout; not a teaching diagram.",
+              "width": 320,
+              "height": 240,
+              "mimeType": "image/png",
+              "sha256": "46d4c0f4b57c70d16117b4f33b0567378c053fad84e216bbab41638dbe635ab5",
+              "retrievedAt": "2026-12-03T12:00:00Z",
+              "credit": {
+                "title": "Synthetic renderer raster swatch",
+                "creator": "Renderer test fixture",
+                "sourceUrl": "https://example.org/renderer-fixture",
+                "license": "Synthetic test material; not a real learning source",
+                "modifications": "Numbered test markers verify annotation positioning."
+              },
+              "reuseEvidence": {
+                "kind": "documented-permission",
+                "note": "Evidence retained in the private authoring record."
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ba975660-5da2-4ef6-9a74-000000000002",
+        "type": "heading",
+        "text": "Try a careful sort"
+      },
+      {
+        "id": "c09b42dd-b15d-412f-9c70-000000000002",
+        "type": "paragraph",
+        "text": "Synthetic compatibility fixture: exact classroom wording 3. No research or live AI is claimed."
+      },
+      {
+        "id": "eea53c76-f85b-4bc0-9a15-3996fc8edf98",
+        "type": "interactive",
+        "text": "",
+        "code": {
+          "html": "<details><summary>Open the synthetic observation</summary><p>The saved observation stays visible after opening this native disclosure.</p></details>",
+          "css": "details{padding:20px;border:1px solid #244535;border-radius:12px}summary{font-weight:700}"
+        },
+        "citations": [
+          {
+            "title": "Synthetic fixture source record",
+            "url": "https://example.org/renderer-fixture",
+            "attribution": "Test data only; not a learning source."
+          }
+        ]
+      },
+      {
+        "id": "6948246f-1187-5f99-8e57-61aa08b6d23b",
+        "type": "panels",
+        "mode": "reveals",
+        "text": "Synthetic reveals interaction",
+        "prompt": "Exercise the native controls; these are test observations.",
+        "panels": [
+          {
+            "id": "e9295dda-64dd-53d8-bc08-20564e54e16a",
+            "label": "First test observation",
+            "body": "Our exact first synthetic observation.",
+            "citations": [
+              {
+                "title": "Synthetic fixture notes",
+                "url": "https://example.org/renderer-fixture"
+              }
+            ]
+          },
+          {
+            "id": "17dd5fb4-dce8-57a7-b30d-39f80db103ac",
+            "label": "Second test observation",
+            "body": "Our exact second synthetic observation.",
+            "media": {
+              "url": "https://example.org/renderer-fixture-swatch.png",
+              "alt": "Synthetic checker swatch used only to test raster image layout; not a teaching diagram.",
+              "width": 320,
+              "height": 240,
+              "mimeType": "image/png",
+              "sha256": "46d4c0f4b57c70d16117b4f33b0567378c053fad84e216bbab41638dbe635ab5",
+              "retrievedAt": "2026-12-03T12:00:00Z",
+              "credit": {
+                "title": "Synthetic renderer raster swatch",
+                "creator": "Renderer test fixture",
+                "sourceUrl": "https://example.org/renderer-fixture",
+                "license": "Synthetic test material; not a real learning source",
+                "modifications": "Numbered test markers verify annotation positioning."
+              },
+              "reuseEvidence": {
+                "kind": "documented-permission",
+                "note": "Evidence retained in the private authoring record."
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "experience": {
+      "version": 2,
+      "tokens": [
+        "🍃",
+        "🌱",
+        "✦"
+      ],
+      "opener": true,
+      "typography": "field-notes",
+      "density": "airy",
+      "colors": {
+        "ink": "#244535",
+        "paper": "#f5f3e8",
+        "tint": "#e4ead8",
+        "accent": "#ead79a"
+      },
+      "stations": [
+        {
+          "headingId": "ba975660-5da2-4ef6-9a74-000000000000",
+          "layout": "composition",
+          "surface": "tinted",
+          "motif": "field-lines",
+          "placements": [
+            {
+              "blockId": "08516121-871f-55d0-a261-1eb2b0b0b2cb",
+              "span": 7,
+              "emphasis": "standard",
+              "align": "start"
+            },
+            {
+              "blockId": "bd3217c5-2f16-58ca-8ee7-ccbec477e13f",
+              "span": 5,
+              "emphasis": "inset",
+              "align": "start"
+            }
+          ]
+        },
+        {
+          "headingId": "ba975660-5da2-4ef6-9a74-000000000001",
+          "layout": "workbench",
+          "surface": "paper",
+          "motif": "grid"
+        },
+        {
+          "headingId": "ba975660-5da2-4ef6-9a74-000000000002",
+          "layout": "story",
+          "surface": "dark",
+          "motif": "constellation"
+        }
+      ],
+      "decorations": [
+        {
+          "id": "da741b2f-b892-54a5-8208-6304f9eeb663",
+          "media": {
+            "url": "https://example.org/renderer-fixture-swatch.png",
+            "alt": "Synthetic checker swatch used only to test raster image layout; not a teaching diagram.",
+            "width": 320,
+            "height": 240,
+            "mimeType": "image/png",
+            "sha256": "46d4c0f4b57c70d16117b4f33b0567378c053fad84e216bbab41638dbe635ab5",
+            "retrievedAt": "2026-12-03T12:00:00Z",
+            "credit": {
+              "title": "Synthetic renderer raster swatch",
+              "creator": "Renderer test fixture",
+              "sourceUrl": "https://example.org/renderer-fixture",
+              "license": "Synthetic test material; not a real learning source",
+              "modifications": "Numbered test markers verify annotation positioning."
+            },
+            "reuseEvidence": {
+              "kind": "documented-permission",
+              "note": "Evidence retained in the private authoring record."
+            }
+          },
+          "placement": "station",
+          "motion": "float",
+          "size": "small"
+        },
+        {
+          "id": "2570f902-bdd4-5605-a893-77f3243f70e9",
+          "media": {
+            "url": "https://example.org/renderer-fixture-swatch.png",
+            "alt": "Synthetic checker swatch used only to test raster image layout; not a teaching diagram.",
+            "width": 320,
+            "height": 240,
+            "mimeType": "image/png",
+            "sha256": "46d4c0f4b57c70d16117b4f33b0567378c053fad84e216bbab41638dbe635ab5",
+            "retrievedAt": "2026-12-03T12:00:00Z",
+            "credit": {
+              "title": "Synthetic renderer raster swatch",
+              "creator": "Renderer test fixture",
+              "sourceUrl": "https://example.org/renderer-fixture",
+              "license": "Synthetic test material; not a real learning source",
+              "modifications": "Numbered test markers verify annotation positioning."
+            },
+            "reuseEvidence": {
+              "kind": "documented-permission",
+              "note": "Evidence retained in the private authoring record."
+            }
+          },
+          "placement": "divider",
+          "motion": "sway",
+          "size": "small"
+        },
+        {
+          "id": "fb2f97eb-abba-5578-98e9-5229d51a875b",
+          "media": {
+            "url": "https://example.org/renderer-fixture-swatch.png",
+            "alt": "Synthetic checker swatch used only to test raster image layout; not a teaching diagram.",
+            "width": 320,
+            "height": 240,
+            "mimeType": "image/png",
+            "sha256": "46d4c0f4b57c70d16117b4f33b0567378c053fad84e216bbab41638dbe635ab5",
+            "retrievedAt": "2026-12-03T12:00:00Z",
+            "credit": {
+              "title": "Synthetic renderer raster swatch",
+              "creator": "Renderer test fixture",
+              "sourceUrl": "https://example.org/renderer-fixture",
+              "license": "Synthetic test material; not a real learning source",
+              "modifications": "Numbered test markers verify annotation positioning."
+            },
+            "reuseEvidence": {
+              "kind": "documented-permission",
+              "note": "Evidence retained in the private authoring record."
+            }
+          },
+          "placement": "parade",
+          "motion": "orbit",
+          "size": "small"
+        },
+        {
+          "id": "e374663f-9e6f-5cc8-a8a3-1334cc11c997",
+          "media": {
+            "url": "https://example.org/renderer-fixture-swatch.png",
+            "alt": "Synthetic checker swatch used only to test raster image layout; not a teaching diagram.",
+            "width": 320,
+            "height": 240,
+            "mimeType": "image/png",
+            "sha256": "46d4c0f4b57c70d16117b4f33b0567378c053fad84e216bbab41638dbe635ab5",
+            "retrievedAt": "2026-12-03T12:00:00Z",
+            "credit": {
+              "title": "Synthetic renderer raster swatch",
+              "creator": "Renderer test fixture",
+              "sourceUrl": "https://example.org/renderer-fixture",
+              "license": "Synthetic test material; not a real learning source",
+              "modifications": "Numbered test markers verify annotation positioning."
+            },
+            "reuseEvidence": {
+              "kind": "documented-permission",
+              "note": "Evidence retained in the private authoring record."
+            }
+          },
+          "placement": "atmosphere",
+          "motion": "drift",
+          "size": "small"
+        }
+      ]
+    }
+  }
+}

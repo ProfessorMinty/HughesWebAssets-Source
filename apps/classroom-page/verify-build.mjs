@@ -14,6 +14,12 @@ const builder=join(here,'build/build.mjs');
 const scratch=await mkdtemp(join(tmpdir(),'hrv-classroom-renderer-'));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const results=[];
+const preserved=JSON.parse(await readFile(join(here,'fixtures/legacy-release-digests.json'),'utf8'));
+const raster=JSON.parse(await readFile(join(here,'fixtures/synthetic-raster.json'),'utf8'));
+const rasterBytes=Buffer.from(raster.bytesBase64,'base64');
+assert.equal(hash(rasterBytes),raster.sha256,'The offline raster must match its declared bytes.');
+assert.deepEqual([...rasterBytes.subarray(0,8)],[137,80,78,71,13,10,26,10]);
+assert.equal(rasterBytes.readUInt32BE(16),raster.width);assert.equal(rasterBytes.readUInt32BE(20),raster.height);
 const run=(source,revision,target,host)=>JSON.parse(execFileSync(process.execPath,
 	[builder,source,String(revision),target,...(host ? [host] : [])],{encoding:'utf8'}));
 try {
@@ -22,17 +28,19 @@ try {
 	const expected=JSON.parse(oldManifest);
 	const legacy=join(scratch,'legacy');
 	const legacyBuild=run(oldSource,2,legacy,expected.hostId);
+	assert.equal(legacyBuild.releaseSha256,preserved.releases['existing-published-source-r2']);
 	for (const file of expected.artifacts) {
 		const bytes=await readFile(join(legacy,file.path));
 		assert.equal(bytes.length,file.bytes);assert.equal(hash(bytes),file.sha256);
 	}
 	assert.deepEqual(await readFile(join(legacy,'release.json')),oldManifest);
 	results.push({fixture:'existing-published-source-r2',exactLegacyBytes:true,...legacyBuild});
-	for (const name of ['post-v2','museum-page-v3','museum-post-v3']) {
+	for (const name of ['post-v2','museum-page-v3','museum-post-v3','rich-page-v4','rich-post-v4']) {
 		const sourcePath=join(here,'fixtures',name+'.source.json');
 		const source=JSON.parse(await readFile(sourcePath,'utf8'));
 		const output=join(scratch,name);
 		const result=run(sourcePath,1,output);
+		if (preserved.releases[name]) assert.equal(result.releaseSha256,preserved.releases[name],name+' legacy release bytes changed');
 		assert.deepEqual(run(sourcePath,1,output),result);
 		const manifest=JSON.parse(await readFile(join(output,'release.json'),'utf8'));
 		for (const file of manifest.artifacts) {
@@ -45,17 +53,49 @@ try {
 			assert.doesNotMatch(fragment,/body\.page/);
 		}
 		if (source.data.experience) {
-			assert.equal(manifest.schemaVersion,'3.0');assert.match(fragment,/data-experience="museum-v1"/);
+			assert.equal(manifest.schemaVersion,source.data.schemaVersion);
+			assert.ok(fragment.includes('data-experience="museum-v'+source.data.experience.version+'"'));
 			assert.match(fragment,/html\[data-hrv-effects="reduced"\]/);
 			assert.doesNotMatch(fragment,/<script|prefers-reduced-motion/);
 			assert.equal((fragment.match(/data-station-layout="/g)??[]).length,3);
+		}
+		if (source.data.schemaVersion === '4.0') {
+			for (const block of source.data.sections)
+				assert.equal(fragment.split('data-creator-section="'+block.id+'"').length-1,1,'Each saved block renders once: '+block.id);
+			const visual=source.data.sections.find(block=>block.type === 'visual');
+			assert.equal(visual.media.sha256,raster.sha256);assert.equal(visual.media.width,raster.width);assert.equal(visual.media.height,raster.height);
+			assert.match(fragment,/<figure class="lw-sourced-visual" data-visual-role="educational-diagram"/);
+			assert.ok(fragment.includes('src="'+visual.media.url+'"'));
+			assert.ok(fragment.includes('data-asset-sha256="'+raster.sha256+'"'));
+			assert.ok(fragment.includes('id="lw-visual-'+visual.id+'-'+visual.annotations[0].id+'"'));
+			for (const mode of ['tabs','reveals','comparison']) assert.ok(fragment.includes('data-panel-mode="'+mode+'"'));
+			for (const block of source.data.sections.filter(block=>block.type === 'panels'))
+				for (const panel of block.panels) assert.ok(fragment.includes(panel.body));
+			assert.match(fragment,/--lw-span:7/);assert.match(fragment,/--lw-span:5/);assert.match(fragment,/grid-column:1\/-1/);
+			assert.match(fragment,/Synthetic renderer raster swatch/);assert.match(fragment,/Sources &amp; credits/);
+			assert.doesNotMatch(fragment,/<(?:svg|canvas|script)\b|\bon(?:click|load|error)=/i);
+			for (const motion of ['float','sway','orbit','drift']) assert.ok(fragment.includes('data-motion="'+motion+'"'));
+			// Verify schema/ownership failures through the standalone binary, not a separately imported app schema.
+			for (const [label,mutate] of [
+				['unsupported-content-version',value=>{value.data.schemaVersion='5.0';}],
+				['svg-in-place-of-raster',value=>{value.data.sections.find(block=>block.type==='visual').media.url='https://example.org/drawing.svg';}],
+				['cross-station-placement',value=>{value.data.experience.stations[0].placements[0].blockId=value.data.sections.find(block=>block.type==='panels'&&block.mode==='reveals').id;}],
+				['duplicate-section-id',value=>{value.data.sections[1].id=value.data.sections[0].id;}],
+			]) {
+				const invalid=structuredClone(source);mutate(invalid);
+				const invalidPath=join(scratch,name+'-'+label+'.json');await writeFile(invalidPath,JSON.stringify(invalid));
+				const rejected=spawnSync(process.execPath,[builder,invalidPath,'1',join(scratch,name+'-'+label)],{encoding:'utf8'});
+				assert.notEqual(rejected.status,0,'Standalone builder accepted '+label);
+			}
 		}
 		const altered=join(scratch,name+'-altered.json');
 		await writeFile(altered,JSON.stringify({...source,data:{...source.data,title:'Different immutable bytes'}}));
 		const refused=spawnSync(process.execPath,[builder,altered,'1',output],{encoding:'utf8'});
 		assert.notEqual(refused.status,0);
 		assert.equal(hash(await readFile(join(output,'release.json'))),result.releaseSha256);
-		results.push({fixture:name,synthetic:true,immutableRetryVerified:true,...result});
+		results.push({fixture:name,synthetic:true,immutableRetryVerified:true,
+			...(preserved.releases[name]?{exactLegacyBytes:true}:{}),
+			...(source.data.schemaVersion==='4.0'?{richContentVersion:'4.0',structuredRasterAndPanelsVerified:true,invalidSourcesRejected:4}:{}),...result});
 	}
 	console.log(JSON.stringify({verified:true,networkRequests:0,publicationPerformed:false,results},null,2));
 } finally {
