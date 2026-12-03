@@ -28135,7 +28135,7 @@ function museumCollection(blocks, experience, root, id, magic, render, credits) 
     root + '[data-magic="legendary"] .lw-art-ornament[data-motion="drift"]{animation:lwMuseumDrift 18s ease-in-out infinite alternate;}',
     "@media(max-width:799px){" + root + " .lw-arranged-block{grid-column:1/-1;}" + root + " .lw-station-art{justify-content:center;}" + root + " .lw-station-art .lw-art-ornament:nth-child(n+3){display:none;}" + root + " .lw-art-large{width:76px;}" + root + " .lw-divider-art .lw-art-ornament:nth-child(n+3){display:none;}" + root + " .lw-museum-station{padding:22px 18px;}}"
   ].join("\n");
-  return { html, css: base2.css.replaceAll('[data-experience="museum-v1"]', '[data-experience="museum-v2"]') + customCss };
+  return { html, css: base2.css.replaceAll('[data-experience="museum-v1"]', '[data-experience="museum-v2"]').replaceAll(".lw-museum-world i:last-child", ".lw-museum-world i:nth-of-type(2)") + customCss };
 }
 
 // src/modules/page-drafts/creator-capabilities.ts

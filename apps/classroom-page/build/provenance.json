@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "status": "review-candidate-not-published",
-  "generatedAt": "2026-12-03T18:35:39.733749+00:00",
+  "generatedAt": "2026-12-03T18:54:23.037268+00:00",
   "sourceRepository": "ProfessorMinty/HughesWebAssets-Source",
   "sourceBaseCommit": "7f99eeb0eb253300482bebb4e5072dfc5d07257c",
   "sourceBaseRef": "lanternworks-classroom-pages",
-  "sourceCandidateParentCommit": "4a21a8aa5cdc8914f93b79507e7a5c0b3f799f68",
+  "sourceCandidateParentCommit": "fc48356f4fbea5baca658ed2ccfd58a377a4c575",
   "studioRepository": "ProfessorMinty/lanternworks-hrv-studio",
   "studioBaseCommit": "0fab67669dc8295401d0d69fabccb9508dcfcbd0",
-  "studioCandidateCommit": "9014f83c96c77b6f664f9b27e0d1624535265a31",
-  "studioCandidateIdentification": "All 13 maintained inputs match the exact Git blob IDs in the verified application checkpoint9014f83 tree; the transitive application input set was obtained from esbuild metadata.",
+  "studioCandidateCommit": "f71a5ed1308a5a901f145bfe0c2314f818c4fba9",
+  "studioCandidateIdentification": "All 13 maintained inputs independently match their Git blob IDs in the exact remote application tree 10dbeff5d18eaa2b50d84d03042ce6c2162f2b97. The transitive application input set was obtained from esbuild metadata.",
   "command": "node tools/classroom-page-builder/package.mjs <Source>/apps/classroom-page/build/build.mjs",
   "nodeVersion": "v24.22.3",
   "builder": {
     "path": "apps/classroom-page/build/build.mjs",
-    "bytes": 1122856,
-    "sha256": "d1fa82be4d054ab860fca8807b115ade59d61b18845638cf3d3fc68ae7ff7b45"
+    "bytes": 1122937,
+    "sha256": "050b52bcd02713446792ea21ca740a67d9286a8491cc37df967c58d41317ae9c"
   },
   "maintainedInputs": [
     {
@@ -45,8 +45,8 @@
     },
     {
       "path": "src/modules/page-drafts/creator-museum-render.ts",
-      "sha256": "dc22f1e762a23a0f476cf1089d0299739660b3808531d06ffb11b839ef10d911",
-      "gitBlobSha": "5b51e3f2cad14209409a98c917fde6c66c4bedf1"
+      "sha256": "ada7d046772e9dac5e3932341252bae3df39cadabbc7262e9008251c5546fb4e",
+      "gitBlobSha": "385e0fe787826d064a3d7df5ac5c8088b363da64"
     },
     {
       "path": "src/modules/page-drafts/creator-public-render.ts",
@@ -90,9 +90,9 @@
     "entities": "6.0.1"
   },
   "previousBuilder": {
-    "sourceCommit": "4a21a8aa5cdc8914f93b79507e7a5c0b3f799f68",
-    "studioCommit": "505fa5bfc58a9f87d435ad5c40a2ed9b4cfae01f",
-    "sha256": "5b0b253f3188added08633091e84eb44d6c66bc601059c992dd704e4611cddbd",
+    "sourceCommit": "fc48356f4fbea5baca658ed2ccfd58a377a4c575",
+    "studioCommit": "9014f83c96c77b6f664f9b27e0d1624535265a31",
+    "sha256": "d1fa82be4d054ab860fca8807b115ade59d61b18845638cf3d3fc68ae7ff7b45",
     "preservedReleaseDigests": "apps/classroom-page/fixtures/legacy-release-digests.json"
   },
   "verification": {
@@ -143,7 +143,7 @@
         "invalidSourcesRejected": 4,
         "page": "980470c9-0154-54e8-a03d-86b16bda5803",
         "revision": 1,
-        "releaseSha256": "4ba55412ee1bec251748a2e16e0d5534dc806a48ed49e9dea811217a24586685"
+        "releaseSha256": "2dfc24d237a000e961a4532fe5ce54b841ac916cb1324d67dae177887a97e86d"
       },
       {
         "fixture": "rich-post-v4",
@@ -154,7 +154,7 @@
         "invalidSourcesRejected": 4,
         "page": "9133e3d3-17db-5368-bf1e-5a90a2fabf68",
         "revision": 1,
-        "releaseSha256": "8008311a58a722eafe5288790068fdf4c7524623e0febe3d8f908ede0472fecd"
+        "releaseSha256": "00276cf5962eb962a4bf29c307adc1de314ffe180a942ac928c2ffefe5222018"
       }
     ]
   },
@@ -191,11 +191,21 @@
   "browserSmoke": {
     "script": "apps/classroom-page/browser-smoke.mjs",
     "workflow": ".github/workflows/classroom-page-renderer-ci.yml",
-    "status": "prepared-not-run",
+    "status": "ambient-layer-fix-awaiting-ci-rerun",
     "plannedCases": 8,
     "scope": "Synthetic legacy and rich Page/Post fixtures at desktop/mobile sizes; no model or signed-in host.",
     "manualVisualReview": "pending",
-    "syntheticRasterLimitation": "A locally served synthetic PNG exercises decoding and geometry only. It is not an educational diagram, research, a reuse approval, or live image admission."
+    "syntheticRasterLimitation": "A locally served synthetic PNG exercises decoding and geometry only. It is not an educational diagram, research, a reuse approval, or live image admission.",
+    "previousRun": {
+      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47176413517",
+      "headCommit": "fc48356f4fbea5baca658ed2ccfd58a377a4c575",
+      "mergeCommit": "9a5a86365a23947cb2545058ba261b90b22f5a80",
+      "result": "failed",
+      "offlineCasesPassed": 6,
+      "browserCasesCompleted": 4,
+      "screenshotsCaptured": 9,
+      "failure": "The first rich Page Reduced Effects check used i:last-child after a sibling was added; both the rich renderer selector and harness now use i:nth-of-type(2). Full ambient animation is explicitly asserted before Reduced Effects."
+    }
   },
   "limitations": [
     "No model requests or research performed.",
@@ -203,5 +213,11 @@
     "No Edublogs host, public selector or deployment changed by this package.",
     "The new rich, museum and native Post publication gates remain closed pending independent acceptance.",
     "No local browser was launched for this update; real host, browser, responsive and creative acceptance remain pending."
-  ]
+  ],
+  "localRegression": {
+    "command": "npm run test:client -- test/client/creator-rich-content.spec.tsx test/client/creator-museum.spec.tsx",
+    "testsPassed": 22,
+    "exitCode": 0,
+    "scope": "Version 2 ambient-selector correction and exact legacy compatibility; no local Chrome run."
+  }
 }
