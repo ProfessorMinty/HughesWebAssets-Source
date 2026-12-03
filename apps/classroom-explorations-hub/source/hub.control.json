@@ -268,14 +268,16 @@
     },
     "publishArchive": {
       "operation": "hub.publish-archive",
-      "description": "Publish or update a previous-school-year archive relationship.",
+      "description": "Publish or update a previous-school-year archive relationship; optionally register its verified successor archive route.",
       "payloadFields": [
         "archiveId",
         "schoolYear",
-        "routeRef"
+        "routeRef",
+        "route"
       ],
       "effects": [
-        "upsert a published previous-year archive relationship"
+        "upsert a published previous-year archive relationship",
+        "optionally register a distinct verified successor archive Page under Hub 17 without changing existing routes"
       ]
     },
     "rollSchoolYear": {

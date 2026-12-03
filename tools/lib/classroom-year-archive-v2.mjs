@@ -1,12 +1,13 @@
-import { readFileSync } from "node:fs";
 import { canonicalJson, sha256Text, validateHubSemantics } from "./classroom-explorations-hub-contract.mjs";
 import { validateSchema } from "./json-schema-lite.mjs";
+import envelopeSchema from "../../schemas/hrv-page-envelope.schema.json" with { type: "json" };
+import sourceSchema from "../../schemas/classroom-explorations-hub.source.schema.json" with { type: "json" };
+import routeSchema from "../../schemas/hrv-route-registry.schema.json" with { type: "json" };
 
 export const YEAR_ARCHIVE_COMPILER = "classroom-year-archive/2.0.0-candidate.1";
 const SITE = "https://rmhughes.edublogs.org";
 const REPOSITORY = "ProfessorMinty/HughesWebAssets-Source";
-const schemas = Object.fromEntries(["hrv-page-envelope", "classroom-explorations-hub.source", "hrv-route-registry"]
-  .map(name => [name, JSON.parse(readFileSync(new URL(`../../schemas/${name}.schema.json`, import.meta.url), "utf8"))]));
+const schemas = { "hrv-page-envelope": envelopeSchema, "classroom-explorations-hub.source": sourceSchema, "hrv-route-registry": routeSchema };
 
 export class YearArchiveError extends Error {
   constructor(code, message) { super(message); this.name = "YearArchiveError"; this.code = code; }

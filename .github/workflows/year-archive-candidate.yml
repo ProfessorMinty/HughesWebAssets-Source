@@ -6,8 +6,12 @@ on:
       - 'apps/classroom-explorations-archive-v2/**'
       - 'tools/lib/classroom-year-archive-*.mjs'
       - 'tools/build-classroom-year-archive-candidate.mjs'
+      - 'tools/build-classroom-year-archive-publication.mjs'
       - 'tools/verify-classroom-year-archive-candidate.mjs'
       - 'tools/test-classroom-year-archive-v2.mjs'
+      - 'tools/test-classroom-year-archive-publication.mjs'
+      - 'tools/lib/classroom-explorations-hub-transactions.mjs'
+      - 'apps/classroom-explorations-hub/source/hub.control.json'
       - '.github/workflows/year-archive-candidate.yml'
 
 permissions:
@@ -26,4 +30,5 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: node --test tools/test-classroom-year-archive-v2.mjs
+      - run: node --test tools/test-classroom-year-archive-v2.mjs tools/test-classroom-year-archive-publication.mjs
+      - run: node tools/test-classroom-explorations-hub-v2.mjs
