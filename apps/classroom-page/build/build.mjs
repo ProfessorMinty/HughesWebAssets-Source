@@ -19797,6 +19797,149 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
+// src/modules/page-drafts/creator-animation.ts
+var MAX_ANIMATION_OVERRIDES = 1536;
+var uuid3 = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+var idPattern = new RegExp("^(?:header-motif|opener|parade|ambient-drift|ambient-stars|parade-symbol:(?:[0-9]|1[01])|parade-art:" + uuid3 + ":(?:[0-9]|1[01])|atmosphere-art:" + uuid3 + "|(?:station-(?:stamp|glint|trace)|divider-(?:center|orbit|satellite|track)):" + uuid3 + "|(?:station-art|divider-art):" + uuid3 + ":" + uuid3 + ")$", "i");
+var animationOverride = external_exports.object({
+  id: external_exports.string().max(90).regex(idPattern),
+  size: external_exports.number().min(25).max(300).optional(),
+  rate: external_exports.number().min(0.25).max(4).optional(),
+  paused: external_exports.boolean().optional(),
+  removed: external_exports.boolean().optional()
+}).strict();
+var animationOverrides = external_exports.array(animationOverride).max(MAX_ANIMATION_OVERRIDES).refine((items) => new Set(items.map((item) => item.id)).size === items.length, "Each decoration can have one set of adjustments.");
+function artworkDuration(item, magic) {
+  if (item.motion === "float" && magic !== "calm") return 6;
+  if (magic !== "legendary") return;
+  return { float: 6, sway: 7, orbit: 10, drift: 18, still: void 0 }[item.motion];
+}
+function animationInstances({ sections, experience, magic, animationOverrides: animationOverrides2 }) {
+  const instances = [];
+  const add = (id, label2, selector, seconds, extra = {}) => instances.push({ id, label: label2, selector, animated: !!seconds, duration: seconds, area: "atom", ...extra });
+  add("header-motif", "Header pattern", ".lw-title", void 0, { area: "header" });
+  if (!experience) return instances;
+  const legendary = magic === "legendary";
+  const decorations = experience.version === 2 ? experience.decorations : [];
+  if (experience.opener || animationOverrides2?.some((item) => item.id === "opener")) add("opener", "Opening symbol", ".lw-opener-symbol", 1.8, { tokenIndex: 0 });
+  add("ambient-drift", "Atmosphere \xB7 glow", ".lw-museum-world > i:nth-of-type(1)", legendary ? 22 : void 0, { area: "surface" });
+  add("ambient-stars", "Atmosphere \xB7 stars", ".lw-museum-world > i:nth-of-type(2)", legendary ? 14 : void 0, { area: "surface" });
+  add("parade", "Parade strip", ".lw-museum-parade", legendary ? 26 : void 0, { area: "group" });
+  const groups = [];
+  for (const block of sections) {
+    if (!groups.length || block.type === "heading") groups.push([]);
+    groups[groups.length - 1].push(block);
+  }
+  function art(location, container, prefix, groupId) {
+    decorations.filter((item) => item.placement === location).forEach((item, i) => {
+      add(
+        location + "-art:" + (groupId ? groupId + ":" : "") + item.id,
+        prefix + " \xB7 " + item.media.credit.title,
+        container + " > .lw-art-ornament:nth-child(" + (i + 1) + ")",
+        artworkDuration(item, magic),
+        { decorationId: item.id }
+      );
+    });
+  }
+  art("atmosphere", ".lw-atmosphere-art", "Atmosphere");
+  const independent = usesIndependentParade({ animationOverrides: animationOverrides2 });
+  const paradeArt = decorations.filter((item) => item.placement === "parade");
+  const count = paradeArt.length ? paradeArt.length * Math.ceil(12 / paradeArt.length) : 12;
+  for (let i = 0; i < count; i++) {
+    const item = paradeArt[i % paradeArt.length];
+    const n = i + 1;
+    const selector = independent ? ".lw-parade-lane > .lw-parade-copy:nth-child(" + n + ") > :first-child" : ".lw-museum-parade > div > :nth-child(" + n + ")";
+    const local = item && artworkDuration(item, magic);
+    const name = item ? item.media.credit.title : experience.tokens[i % experience.tokens.length];
+    add(
+      item ? "parade-art:" + item.id + ":" + Math.floor(i / paradeArt.length) : "parade-symbol:" + i,
+      "Parade item " + n + " \xB7 " + name,
+      selector,
+      legendary ? 26 : local,
+      {
+        paradeIndex: i,
+        artDuration: local,
+        ...item ? { decorationId: item.id } : { tokenIndex: i % experience.tokens.length }
+      }
+    );
+  }
+  groups.forEach((group, i) => {
+    const key = group[0].id, name = group[0].type === "heading" && group[0].text.trim() ? group[0].text : "Station " + (i + 1);
+    const station = ".lw-museum-collection > section:nth-of-type(" + (i + 1) + ")", divider = station + " + .lw-museum-divider";
+    add("station-stamp:" + key, name + " \xB7 station symbol", station + " .lw-station-stamp", legendary ? 4 : magic === "joyful" ? 5 : void 0, { tokenIndex: i % experience.tokens.length });
+    add("station-glint:" + key, name + " \xB7 shimmer", station + " > .lw-station-glint", legendary ? 10 : void 0, { area: "surface" });
+    add("station-trace:" + key, name + " \xB7 moving line", station + " > .lw-station-trace", legendary ? 9 : void 0);
+    add("divider-track:" + key, name + " \xB7 divider dotted line", divider + " > .lw-divider-track");
+    add("divider-center:" + key, name + " \xB7 divider center", divider + " > .lw-divider-center", legendary ? 4 : magic === "joyful" ? 6 : void 0, { tokenIndex: i % experience.tokens.length });
+    add("divider-orbit:" + key, name + " \xB7 divider orbit", divider + " > .lw-divider-orbit", legendary ? 7 : void 0, { tokenIndex: (i + 1) % experience.tokens.length });
+    add("divider-satellite:" + key, name + " \xB7 divider satellite", divider + " > .lw-divider-satellite", legendary ? 9 : void 0, { tokenIndex: (i + 2) % experience.tokens.length });
+    art("station", station + " > .lw-station-art", name + " \xB7 station", key);
+    art("divider", divider + " > .lw-divider-art", name + " \xB7 divider", key);
+  });
+  return instances;
+}
+function usesIndependentParade(data) {
+  return !!data.animationOverrides?.some((item) => (item.id.startsWith("parade-art:") || item.id.startsWith("parade-symbol:")) && (item.rate !== void 0 || item.paused));
+}
+function independentParadeHtml(html) {
+  return html.replace(/<div class="lw-museum-parade" aria-hidden="true"><div>([\s\S]*?)<\/div><\/div>/, (_, items) => {
+    const copies = items.replace(/<span\b[^>]*>[\s\S]*?<\/span>/g, (item) => '<span class="lw-parade-copy">' + item + "</span>");
+    return '<div class="lw-museum-parade" aria-hidden="true"><div class="lw-independent-parade"><div class="lw-parade-measure" inert>' + items + '</div><div class="lw-parade-extent"><div class="lw-parade-lane">' + copies + "</div></div></div></div>";
+  });
+}
+function animationOverrideCss(root, source) {
+  if (!source.animationOverrides?.length) return "";
+  const elements2 = new Map(animationInstances(source).map((item) => [item.id, item]));
+  const css = [];
+  const rule = (element, content) => css.push(root + " " + element + "{" + content + "}");
+  const independent = usesIndependentParade(source);
+  const strip = source.animationOverrides.find((item) => item.id === "parade");
+  if (independent) {
+    rule(".lw-museum-parade > .lw-independent-parade", "position:relative;display:block;padding:0;animation:none;");
+    rule(".lw-parade-measure", "visibility:hidden;pointer-events:none;");
+    for (const cls of [".lw-parade-measure", ".lw-parade-lane"]) rule(cls, "display:flex;width:max-content;gap:clamp(30px,6vw,90px);padding-inline:35px;");
+    rule(".lw-parade-extent", "position:absolute;inset:0;container-type:inline-size;");
+    rule(".lw-parade-copy", "display:inline-flex;flex:none;align-items:center;");
+    if (source.magic === "legendary") rule(".lw-independent-parade .lw-parade-copy", "animation:lwParadeInstance " + 26 / (strip?.rate ?? 1) + "s linear infinite alternate;" + (strip?.paused ? "animation-play-state:paused;" : ""));
+    css.push("@keyframes lwParadeInstance{from{translate:0 0}to{translate:-25cqw 0}}");
+  }
+  for (const override of source.animationOverrides) {
+    const item = elements2.get(override.id);
+    if (!item) continue;
+    const base2 = item.selector + (item.area === "header" ? "::after" : "");
+    if (override.size !== void 0) rule(base2, "scale:" + override.size / 100 + ";");
+    if (override.removed) {
+      const remove = item.id === "opener" ? [".lw-museum-opener", ".lw-opener-skip"] : [base2];
+      for (const selector of remove) rule(selector, "display:none!important;");
+      if (independent && item.paradeIndex !== void 0) {
+        const slot = ":nth-child(" + (item.paradeIndex + 1) + ")";
+        rule(".lw-parade-measure > " + slot, "display:none!important;");
+        rule(".lw-parade-lane > .lw-parade-copy" + slot, "display:none!important;");
+      }
+      continue;
+    }
+    if (!item.animated || override.rate === void 0 && !override.paused) continue;
+    const timed = (selector, seconds, paused = override.paused) => {
+      rule(selector, (override.rate !== void 0 ? "animation-duration:" + seconds / (override.rate ?? 1) + "s;" : "") + (paused ? "animation-play-state:paused;" : ""));
+    };
+    if (item.id === "opener") {
+      for (const sel of [".lw-museum-opener", ".lw-opener-skip"]) timed(sel, 1.8);
+      if (override.paused) {
+        rule(".lw-museum-opener", "position:relative;height:auto;min-height:12rem;animation:none;");
+        rule(".lw-opener-skip", "display:none;");
+      }
+    } else if (item.paradeIndex !== void 0) {
+      if (source.magic === "legendary") timed(".lw-independent-parade .lw-parade-copy:nth-child(" + (item.paradeIndex + 1) + ")", 26 / (strip?.rate ?? 1), strip?.paused || override.paused);
+      if (item.artDuration) timed(base2, item.artDuration);
+    } else if (item.id === "parade") {
+      if (!independent) timed(".lw-museum-parade > div", 26);
+    } else timed(base2, item.duration);
+  }
+  const surfaces = ".lw-museum-collection *, .lw-museum-world *, .lw-museum-parade *".split(", ").map((sel) => root + " " + sel).join(",");
+  css.push("@media(prefers-reduced-motion:reduce){" + surfaces + "{animation:none!important;transition:none!important;}" + root + " .lw-museum-opener," + root + " .lw-opener-skip," + root + " .lw-station-glint{display:none!important;}}");
+  return css.join("\n");
+}
+
 // src/modules/page-drafts/creator-page-labels.ts
 var kindLabels = { lesson: "Classroom lesson", journal: "Field journal", exhibit: "Classroom exhibit", guide: "Field guide", custom: "Classroom collection" };
 var defaultPageLabels = {
@@ -28230,7 +28373,7 @@ function museumCollection(blocks, experience, root, id, magic, render, credits, 
 
 // src/modules/page-drafts/creator-capabilities.ts
 function needsCreatorV2(document) {
-  return Boolean(document.creator?.pageLabels && Object.keys(document.creator.pageLabels).length) || Boolean(document.titleMarks?.length) || document.creator?.experience?.version === 2 || document.sections.some((block) => hasCreatorFieldMarks(block) || block.type === "visual" || block.type === "panels");
+  return Boolean(document.creator?.animationOverrides?.length) || Boolean(document.creator?.pageLabels && Object.keys(document.creator.pageLabels).length) || Boolean(document.titleMarks?.length) || document.creator?.experience?.version === 2 || document.sections.some((block) => hasCreatorFieldMarks(block) || block.type === "visual" || block.type === "panels");
 }
 function validateCreatorCompositionRefs(document) {
   const experience = document.creator?.experience;
@@ -28272,18 +28415,19 @@ var classroomSource = external_exports.object({
     kind: external_exports.enum(pageKinds),
     palette: external_exports.enum(packs),
     experience: creatorExperience.optional(),
+    animationOverrides: animationOverrides.optional(),
     pageLabels: creatorPageLabels.optional(),
     magic: external_exports.enum(["calm", "joyful", "legendary"]),
     photoLayout: external_exports.enum(["keep", "grid", "wall", "framed"]),
     sections: external_exports.array(classroomBlock).max(64)
   }).strict().refine(titleMarksFit, "Title formatting must stay within the display title.").refine(
-    (data) => data.schemaVersion === "4.0" || !needsCreatorV2({ sections: data.sections, titleMarks: data.titleMarks, creator: { experience: data.experience, pageLabels: data.pageLabels } }) && data.schemaVersion === "3.0" === !!data.experience,
+    (data) => data.schemaVersion === "4.0" || !needsCreatorV2({ sections: data.sections, titleMarks: data.titleMarks, creator: { experience: data.experience, pageLabels: data.pageLabels, animationOverrides: data.animationOverrides } }) && data.schemaVersion === "3.0" === !!data.experience,
     "Museum presentation needs version 3; sourced visuals, editable panels and custom composition need version 4."
   ).refine(
     (data) => !data.experience || data.experience.stations.every((station) => data.sections.some((block) => block.id === station.headingId && block.type === "heading")),
     "Station presentation must refer to a saved heading."
   ).refine(
-    (data) => validateCreatorCompositionRefs({ sections: data.sections, creator: { experience: data.experience, pageLabels: data.pageLabels } }),
+    (data) => validateCreatorCompositionRefs({ sections: data.sections, creator: { experience: data.experience, pageLabels: data.pageLabels, animationOverrides: data.animationOverrides } }),
     "Content placements must stay within their own station."
   )
 }).strict().refine((s) => {
@@ -28433,6 +28577,7 @@ function renderCreatorSource(input3, revision, hostId2) {
     (blocks) => sourcesFooter(blocks, [], data.pageLabels),
     data.pageLabels?.skipOpening
   );
+  if (museum && usesIndependentParade(data)) museum.html = independentParadeHtml(museum.html);
   const css = [
     page.nativeKind === "post" ? "" : "body.page #content.site-content.container" + host + ",body.page #primary.fullwidth" + host + ",body.page #main.site-main" + host + ",body.page .hentry" + host + ",body.page .entry-content" + host + "{box-sizing:border-box;width:100%;max-width:none;min-width:0;padding-inline:0;margin-inline:0;border-inline:0;}",
     root + "{--ink:" + ink + ";--paper:" + paper + ";--tint:" + tint + ";--accent:" + accent + ";box-sizing:border-box;isolation:isolate;inline-size:100%;max-inline-size:none;min-inline-size:0;margin:0;padding:0;background:var(--paper);color:var(--ink);font:normal 17px/1.65 system-ui,sans-serif;text-align:start;overflow-wrap:anywhere;}",
@@ -28508,7 +28653,7 @@ function renderCreatorSource(input3, revision, hostId2) {
     "@media(max-width:760px){" + root + '[data-kind="guide"] .lw-body:has(.lw-guide-index){display:block;}' + root + " .lw-guide-index{margin-block-end:2em;}}",
     "@media(max-width:600px){" + root + " .lw-body{padding:24px 18px;}" + root + " .lw-diagram ol{display:grid;gap:.6em;}" + root + " .lw-title{padding:34px 20px;}}"
   ].join("\n");
-  return "<style>" + css + (museum?.css ?? "") + (data.schemaVersion === "4.0" ? richContentCss(root) : "") + '</style><article data-hrv-story="' + mountId + '" data-revision="' + revision + (page.nativeKind === "post" ? '" data-native-kind="post' : "") + (museum ? '" data-experience="museum-v' + data.experience.version : "") + '" data-hrv-classroom-page="' + id + '" data-kind="' + data.kind + '" data-palette="' + data.palette + '" data-magic="' + data.magic + '"><header class="lw-title"><p class="lw-kicker">' + safeText(data.pageLabels?.kicker ?? kindLabels[data.kind]) + "</p><h1>" + formattedText(data.title, data.titleMarks, safeText) + "</h1></header>" + (museum?.html ?? collection(data.sections, data.photoLayout, data.kind, data.pageLabels)) + sourcesFooter(data.sections, data.experience?.version === 2 ? data.experience.decorations.map((item) => item.media) : [], data.pageLabels) + "</article>";
+  return "<style>" + css + (museum?.css ?? "") + (data.schemaVersion === "4.0" ? richContentCss(root) : "") + animationOverrideCss(root + "[data-magic]", data) + '</style><article data-hrv-story="' + mountId + '" data-revision="' + revision + (page.nativeKind === "post" ? '" data-native-kind="post' : "") + (museum ? '" data-experience="museum-v' + data.experience.version : "") + '" data-hrv-classroom-page="' + id + '" data-kind="' + data.kind + '" data-palette="' + data.palette + '" data-magic="' + data.magic + '"><header class="lw-title"><p class="lw-kicker">' + safeText(data.pageLabels?.kicker ?? kindLabels[data.kind]) + "</p><h1>" + formattedText(data.title, data.titleMarks, safeText) + "</h1></header>" + (museum?.html ?? collection(data.sections, data.photoLayout, data.kind, data.pageLabels)) + sourcesFooter(data.sections, data.experience?.version === 2 ? data.experience.decorations.map((item) => item.media) : [], data.pageLabels) + "</article>";
 }
 
 // src/modules/page-drafts/creator-source-build.ts

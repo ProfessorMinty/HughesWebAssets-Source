@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "status": "review-candidate-not-published",
-  "generatedAt": "2026-12-06T21:55:42.350035+00:00",
+  "generatedAt": "2026-12-06T22:17:10.005011+00:00",
   "sourceRepository": "ProfessorMinty/HughesWebAssets-Source",
   "sourceBaseCommit": "7f99eeb0eb253300482bebb4e5072dfc5d07257c",
   "sourceBaseRef": "lanternworks-classroom-pages",
-  "sourceCandidateParentCommit": "57a72b5a36d1992b98bc3561dd42d10df1addc74",
+  "sourceCandidateParentCommit": "2148b77133862b1317ecb9fa3365bc070e5cbbfa",
   "studioRepository": "ProfessorMinty/lanternworks-hrv-studio",
   "studioBaseCommit": "0fab67669dc8295401d0d69fabccb9508dcfcbd0",
-  "studioCandidateCommit": "885c9b0c62c558a65644e8c89d4f12f762d0a11b",
-  "studioCandidateIdentification": "The transitive input set comes from esbuild metadata. Each input matches its Git blob in the pinned Studio commit 885c9b0c62c558a65644e8c89d4f12f762d0a11b.",
+  "studioCandidateCommit": "c21122f1e1f6dfd3220e153e368f57418d992677",
+  "studioCandidateIdentification": "The transitive input set comes from esbuild metadata. Each input matches its Git blob in the pinned Studio commit c21122f1e1f6dfd3220e153e368f57418d992677.",
   "command": "node tools/classroom-page-builder/package.mjs <Source>/apps/classroom-page/build/build.mjs",
   "nodeVersion": "v24.22.3",
   "builder": {
     "path": "apps/classroom-page/build/build.mjs",
-    "bytes": 1130622,
-    "sha256": "2270a2b5ccbba8274632bb3fc0c6bec7a873b77fee54374d34631eb515a35af2"
+    "bytes": 1140971,
+    "sha256": "5856f9307883c085a2e4a316584bd8839bf47c516ba73820b185bcc1a60631ad"
   },
   "maintainedInputs": [
     {
@@ -24,9 +24,14 @@
       "gitBlobSha": "e4e7e131336c57c31db43e8ce7f34a596bcad687"
     },
     {
+      "path": "src/modules/page-drafts/creator-animation.ts",
+      "sha256": "26e2b57510e5b6ba9253ed48e558f2fd90535d9605b084fb750a873ce4ccb3e8",
+      "gitBlobSha": "e98ceb0041a492d870349a8502d7b11f7962c92d"
+    },
+    {
       "path": "src/modules/page-drafts/creator-capabilities.ts",
-      "sha256": "1544f3f454f7d0cecad57f9338715da8806fa9e141966638b07ecde10ac912ab",
-      "gitBlobSha": "5dc4bd46a6ec026481d406e011ff6b5fb3f21481"
+      "sha256": "298a7d9fd3bab1b89f59aca92d2df004f68ce46de1e35052b79a7738f8d23320",
+      "gitBlobSha": "cdcbc2d28bba4ecd769aff797423286f28d8f737"
     },
     {
       "path": "src/modules/page-drafts/creator-content.ts",
@@ -55,8 +60,8 @@
     },
     {
       "path": "src/modules/page-drafts/creator-public-render.ts",
-      "sha256": "3671b0a077e81620bdb2f42230521357bfcf3f0ff619f3df5b434f909ffec506",
-      "gitBlobSha": "a328e79e6f79d3e50d1a12d3acfb4050776c29c3"
+      "sha256": "3c0ddc86a00112ca84670b80ff5aea92a5f1df907c899d4ef28a3e0a70f7c06f",
+      "gitBlobSha": "cafff205194d42c1204ce487fea8d04ad69357b1"
     },
     {
       "path": "src/modules/page-drafts/creator-rich-render.ts",
@@ -100,9 +105,9 @@
     "entities": "6.0.1"
   },
   "previousBuilder": {
-    "sourceCommit": "57a72b5a36d1992b98bc3561dd42d10df1addc74",
-    "studioCommit": "f71a5ed1308a5a901f145bfe0c2314f818c4fba9",
-    "sha256": "050b52bcd02713446792ea21ca740a67d9286a8491cc37df967c58d41317ae9c",
+    "sourceCommit": "2148b77133862b1317ecb9fa3365bc070e5cbbfa",
+    "studioCommit": "885c9b0c62c558a65644e8c89d4f12f762d0a11b",
+    "sha256": "2270a2b5ccbba8274632bb3fc0c6bec7a873b77fee54374d34631eb515a35af2",
     "preservedReleaseDigests": "apps/classroom-page/fixtures/legacy-release-digests.json"
   },
   "verification": {
@@ -205,13 +210,13 @@
     "scope": "Synthetic legacy and rich Page/Post fixtures at desktop/mobile sizes; no model or signed-in host.",
     "manualVisualReview": "pending",
     "syntheticRasterLimitation": "A locally served synthetic PNG exercises decoding and geometry only. It is not an educational diagram, research, a reuse approval, or live image admission.",
-    "status": "candidate-offline-verified-awaiting-exact-head-ci",
     "previousVerifiedRun": {
-      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47179311963",
-      "headCommit": "57a72b5a36d1992b98bc3561dd42d10df1addc74",
+      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47706922433",
+      "headCommit": "2148b77133862b1317ecb9fa3365bc070e5cbbfa",
       "offlineCasesPassed": 6,
       "browserCasesPassed": 8
-    }
+    },
+    "status": "candidate-offline-verified-awaiting-exact-head-ci"
   },
   "limitations": [
     "Six offline compatibility cases and one independent synthetic mark round trip cover the standalone builder.",
@@ -219,7 +224,7 @@
     "Live classroom publication, native Edublogs review, and real-media adoption remain separate from this renderer build."
   ],
   "localRegression": {
-    "scope": "Inline marks on a synthetic rich classroom heading. The public source preserves the ranges and classroom HTML escapes literal markup.",
+    "scope": "Synthetic public classroom rendering verified selected decoration size, speed, pause, removal, reduced motion, escaped literal markup, and the preserved label and inline-formatting fields.",
     "synthetic": true,
     "verified": true,
     "immutableRetry": true,
@@ -227,6 +232,11 @@
     "titleMarks": true,
     "pageLabels": true,
     "nestedPanelMarks": true,
+    "animationInstanceSize": true,
+    "independentParadeInstance": true,
+    "animationRateAndPause": true,
+    "removeDecoration": true,
+    "reducedMotion": true,
     "marks": [
       "bold",
       "italic",
