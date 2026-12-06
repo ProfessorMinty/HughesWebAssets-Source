@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "status": "review-candidate-not-published",
-  "generatedAt": "2026-12-03T18:54:23.037268+00:00",
+  "generatedAt": "2026-12-06T21:55:42.350035+00:00",
   "sourceRepository": "ProfessorMinty/HughesWebAssets-Source",
   "sourceBaseCommit": "7f99eeb0eb253300482bebb4e5072dfc5d07257c",
   "sourceBaseRef": "lanternworks-classroom-pages",
-  "sourceCandidateParentCommit": "fc48356f4fbea5baca658ed2ccfd58a377a4c575",
+  "sourceCandidateParentCommit": "57a72b5a36d1992b98bc3561dd42d10df1addc74",
   "studioRepository": "ProfessorMinty/lanternworks-hrv-studio",
   "studioBaseCommit": "0fab67669dc8295401d0d69fabccb9508dcfcbd0",
-  "studioCandidateCommit": "f71a5ed1308a5a901f145bfe0c2314f818c4fba9",
-  "studioCandidateIdentification": "All 13 maintained inputs independently match their Git blob IDs in the exact remote application tree 10dbeff5d18eaa2b50d84d03042ce6c2162f2b97. The transitive application input set was obtained from esbuild metadata.",
+  "studioCandidateCommit": "885c9b0c62c558a65644e8c89d4f12f762d0a11b",
+  "studioCandidateIdentification": "The transitive input set comes from esbuild metadata. Each input matches its Git blob in the pinned Studio commit 885c9b0c62c558a65644e8c89d4f12f762d0a11b.",
   "command": "node tools/classroom-page-builder/package.mjs <Source>/apps/classroom-page/build/build.mjs",
   "nodeVersion": "v24.22.3",
   "builder": {
     "path": "apps/classroom-page/build/build.mjs",
-    "bytes": 1122937,
-    "sha256": "050b52bcd02713446792ea21ca740a67d9286a8491cc37df967c58d41317ae9c"
+    "bytes": 1130622,
+    "sha256": "2270a2b5ccbba8274632bb3fc0c6bec7a873b77fee54374d34631eb515a35af2"
   },
   "maintainedInputs": [
     {
@@ -25,13 +25,13 @@
     },
     {
       "path": "src/modules/page-drafts/creator-capabilities.ts",
-      "sha256": "184e5e6d2dd34810a567eba71bd5cc81d1a468fefc5adc957359250bfacab09e",
-      "gitBlobSha": "9ae37bdf616fe711d44a3b98937e0c99ef96b00c"
+      "sha256": "1544f3f454f7d0cecad57f9338715da8806fa9e141966638b07ecde10ac912ab",
+      "gitBlobSha": "5dc4bd46a6ec026481d406e011ff6b5fb3f21481"
     },
     {
       "path": "src/modules/page-drafts/creator-content.ts",
-      "sha256": "7361459db02c18aa1d629e91c147a9c4f45b31fe49fa7d9420848789d96df14d",
-      "gitBlobSha": "34a60fab003da3960a14406b803e4d853b662391"
+      "sha256": "3bd58ff980142fc756b751aafb843e089e3c5dcf76269e6354d29c1227c2e5bc",
+      "gitBlobSha": "c4e8cb107c9f3e55ecba2fd2efd357ef6cfd5a1a"
     },
     {
       "path": "src/modules/page-drafts/creator-experience.ts",
@@ -45,23 +45,33 @@
     },
     {
       "path": "src/modules/page-drafts/creator-museum-render.ts",
-      "sha256": "ada7d046772e9dac5e3932341252bae3df39cadabbc7262e9008251c5546fb4e",
-      "gitBlobSha": "385e0fe787826d064a3d7df5ac5c8088b363da64"
+      "sha256": "e05caff74e714c49c63ff79918b0e1ed86787881e6d449ee4740d94bdbf32582",
+      "gitBlobSha": "2375c8abe3f98a1a428b58c2a257e6863de0d91f"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-page-labels.ts",
+      "sha256": "743b0a961e8df4e5bee3d6c6e8c441cd2d37bd259d8c70790d0bb2819d1f09d3",
+      "gitBlobSha": "6f5765aa2b67d6dd80b97c5ea9250c4f4ac7e847"
     },
     {
       "path": "src/modules/page-drafts/creator-public-render.ts",
-      "sha256": "657a9938866d49f7e35a3d991783c592ccc62705c3a9711000ed5792c9898883",
-      "gitBlobSha": "64fd89db0e96c86d9ac1fd096905dd1308b235f2"
+      "sha256": "3671b0a077e81620bdb2f42230521357bfcf3f0ff619f3df5b434f909ffec506",
+      "gitBlobSha": "a328e79e6f79d3e50d1a12d3acfb4050776c29c3"
     },
     {
       "path": "src/modules/page-drafts/creator-rich-render.ts",
-      "sha256": "e30c71b41250a054e9bd9f5fb9b3d37432541d3bfc8582e5798295346262141a",
-      "gitBlobSha": "52b74f46a0a6fd8209341f74ffc8b33a9933883a"
+      "sha256": "4c33d42acfde55212b489aaa4f6cc7bd8c0c513c7a112f20077e7615384b820c",
+      "gitBlobSha": "b19ed2bbb3387f5ba677903677ccebbfc620d7da"
     },
     {
       "path": "src/modules/page-drafts/creator-source-build.ts",
       "sha256": "317edabd5fb80f0fab93bbdfcaaffff674f82545a23f7e96353a16ab02348cdc",
       "gitBlobSha": "a2ed7f30f75a9a00ea426349a2a6c55174bb70b7"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-text-format.ts",
+      "sha256": "350469bf6ce00fdd0f992142ce81680c80918e8e5c96b1434e012ed44d2b6217",
+      "gitBlobSha": "430945399ed4f24b27036dbd69049f3bc393903b"
     },
     {
       "path": "src/platform/errors.ts",
@@ -70,8 +80,8 @@
     },
     {
       "path": "src/platform/json.ts",
-      "sha256": "160b8e8e0c2de1efb25318f096941e70e746750bda8dbd285505048b35dffeca",
-      "gitBlobSha": "f8dee800c89a91820bed40e14ac2bd196b4b2a2c"
+      "sha256": "91d3a3eb358bb0998eef639dc5639764b63f33a63e0c4a5e6209393c58e9b899",
+      "gitBlobSha": "509ff8e324ca5f5b670302c9a3aec56b62358573"
     },
     {
       "path": "tools/classroom-page-builder/cli.mjs",
@@ -90,9 +100,9 @@
     "entities": "6.0.1"
   },
   "previousBuilder": {
-    "sourceCommit": "fc48356f4fbea5baca658ed2ccfd58a377a4c575",
-    "studioCommit": "9014f83c96c77b6f664f9b27e0d1624535265a31",
-    "sha256": "d1fa82be4d054ab860fca8807b115ade59d61b18845638cf3d3fc68ae7ff7b45",
+    "sourceCommit": "57a72b5a36d1992b98bc3561dd42d10df1addc74",
+    "studioCommit": "f71a5ed1308a5a901f145bfe0c2314f818c4fba9",
+    "sha256": "050b52bcd02713446792ea21ca740a67d9286a8491cc37df967c58d41317ae9c",
     "preservedReleaseDigests": "apps/classroom-page/fixtures/legacy-release-digests.json"
   },
   "verification": {
@@ -191,33 +201,36 @@
   "browserSmoke": {
     "script": "apps/classroom-page/browser-smoke.mjs",
     "workflow": ".github/workflows/classroom-page-renderer-ci.yml",
-    "status": "ambient-layer-fix-awaiting-ci-rerun",
     "plannedCases": 8,
     "scope": "Synthetic legacy and rich Page/Post fixtures at desktop/mobile sizes; no model or signed-in host.",
     "manualVisualReview": "pending",
     "syntheticRasterLimitation": "A locally served synthetic PNG exercises decoding and geometry only. It is not an educational diagram, research, a reuse approval, or live image admission.",
-    "previousRun": {
-      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47176413517",
-      "headCommit": "fc48356f4fbea5baca658ed2ccfd58a377a4c575",
-      "mergeCommit": "9a5a86365a23947cb2545058ba261b90b22f5a80",
-      "result": "failed",
+    "status": "candidate-offline-verified-awaiting-exact-head-ci",
+    "previousVerifiedRun": {
+      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47179311963",
+      "headCommit": "57a72b5a36d1992b98bc3561dd42d10df1addc74",
       "offlineCasesPassed": 6,
-      "browserCasesCompleted": 4,
-      "screenshotsCaptured": 9,
-      "failure": "The first rich Page Reduced Effects check used i:last-child after a sibling was added; both the rich renderer selector and harness now use i:nth-of-type(2). Full ambient animation is explicitly asserted before Reduced Effects."
+      "browserCasesPassed": 8
     }
   },
   "limitations": [
-    "No model requests or research performed.",
-    "Synthetic fixtures are implementation tests, not classroom content.",
-    "No Edublogs host, public selector or deployment changed by this package.",
-    "The new rich, museum and native Post publication gates remain closed pending independent acceptance.",
-    "No local browser was launched for this update; real host, browser, responsive and creative acceptance remain pending."
+    "Six offline compatibility cases and one independent synthetic mark round trip cover the standalone builder.",
+    "The classroom media in this test are synthetic.",
+    "Live classroom publication, native Edublogs review, and real-media adoption remain separate from this renderer build."
   ],
   "localRegression": {
-    "command": "npm run test:client -- test/client/creator-rich-content.spec.tsx test/client/creator-museum.spec.tsx",
-    "testsPassed": 22,
-    "exitCode": 0,
-    "scope": "Version 2 ambient-selector correction and exact legacy compatibility; no local Chrome run."
+    "scope": "Inline marks on a synthetic rich classroom heading. The public source preserves the ranges and classroom HTML escapes literal markup.",
+    "synthetic": true,
+    "verified": true,
+    "immutableRetry": true,
+    "escapedMarkup": true,
+    "titleMarks": true,
+    "pageLabels": true,
+    "nestedPanelMarks": true,
+    "marks": [
+      "bold",
+      "italic",
+      "underline"
+    ]
   }
 }
