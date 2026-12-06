@@ -97,6 +97,51 @@ try {
 			...(preserved.releases[name]?{exactLegacyBytes:true}:{}),
 			...(source.data.schemaVersion==='4.0'?{richContentVersion:'4.0',structuredRasterAndPanelsVerified:true,invalidSourcesRejected:4}:{}),...result});
 	}
+	// Use only this repository's synthetic raster. These player URLs are serialized without network access.
+	const edited=JSON.parse(await readFile(join(here,'fixtures/rich-page-v4.source.json'),'utf8'));
+	const visual=edited.data.sections.find(section=>section.type==='visual');
+	const originalMarkers=structuredClone(visual.annotations);
+	const fixtureId=edited.page.id.split('classroom-')[1];
+	const imageUrl='https://cdn.nlightlabs.com/hrv/classroom/'+fixtureId+'/'+raster.sha256+'.png';
+	visual.media={...visual.media,url:imageUrl,credit:{title:'Synthetic replacement',creator:'Fixture author',sourceUrl:imageUrl,license:'Fixture permission'},
+		reuseEvidence:{kind:'documented-permission',note:'Evidence retained in the private authoring record.'}};
+	const panel=edited.data.sections.find(section=>section.type==='panels').panels.find(entry=>entry.media);
+	panel.media={...visual.media,alt:'Synthetic panel replacement'};
+	const videos=[
+		['YouTube','https://www.youtube.com/watch?v=abcdefghijk','https://www.youtube-nocookie.com/embed/abcdefghijk'],
+		['Vimeo','https://vimeo.com/123456789','https://player.vimeo.com/video/123456789'],
+		['External player','https://video.example.org/embed/fixture','https://video.example.org/embed/fixture'],
+		['Direct file','https://media.example.org/fixture.mp4','https://media.example.org/fixture.mp4'],
+	];
+	// The first video takes the place and identity of the existing ordinary text block.
+	const blockIndex=edited.data.sections.findIndex(section=>section.type==='paragraph');
+	const blockId=edited.data.sections[blockIndex].id;
+	videos.forEach(([label,url],index)=>{
+		const id=index===0?blockId:'53e954e9-8df1-48ef-98d9-76000000000'+index;
+		const block={type:'video',id,text:'Synthetic '+label,url};
+		if (index===0) edited.data.sections[blockIndex]=block;
+		else edited.data.sections.push(block);
+	});
+	const editedPath=join(scratch,'edited-media.json'),target=join(scratch,'edited-media');
+	await writeFile(editedPath,JSON.stringify(edited));
+	const mediaBuild=run(editedPath,1,target);
+	assert.deepEqual(run(editedPath,1,target),mediaBuild);
+	const pageHtml=await readFile(join(target,'story.html'),'utf8');
+	const emitted=JSON.parse(await readFile(join(target,'source.json'),'utf8'));
+	const newVisual=emitted.data.sections.find(section=>section.id===visual.id);
+	assert.equal(newVisual.media.url,imageUrl);
+	assert.deepEqual(newVisual.annotations,originalMarkers);
+	assert.equal(emitted.data.sections[blockIndex].id,blockId);
+	assert.equal(emitted.data.sections[blockIndex].type,'video');
+	assert.ok(pageHtml.includes('src="'+imageUrl+'"'));
+	assert.ok(pageHtml.includes('Synthetic panel replacement'));
+	assert.ok(pageHtml.includes('Synthetic replacement'));
+	for (const [, ,src] of videos) assert.ok(pageHtml.includes('src="'+src+'"'));
+	assert.match(pageHtml,/<video controls playsinline preload="none"[^>]*fixture\.mp4/);
+	assert.match(pageHtml,/<iframe [^>]*sandbox="allow-scripts allow-presentation"[^>]*video\.example\.org\/embed\/fixture/);
+	assert.ok(!pageHtml.includes('/api/page-creator/handoffs/media/'));
+	results.push({fixture:'synthetic-editor-media',synthetic:true,immutableRetryVerified:true,
+		uploadedPhotoAndPanel:true,annotationsPreserved:true,blockPositionAndIdPreserved:true,videoPlayers:videos.map(([label])=>label),...mediaBuild});
 	console.log(JSON.stringify({verified:true,networkRequests:0,publicationPerformed:false,results},null,2));
 } finally {
 	// Only this process's freshly allocated temporary directory is removed.

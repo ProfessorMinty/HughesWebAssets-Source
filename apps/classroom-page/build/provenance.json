@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "status": "review-candidate-not-published",
-  "generatedAt": "2026-12-06T22:17:10.005011+00:00",
+  "generatedAt": "2026-12-06T22:42:14.244424+00:00",
   "sourceRepository": "ProfessorMinty/HughesWebAssets-Source",
   "sourceBaseCommit": "7f99eeb0eb253300482bebb4e5072dfc5d07257c",
   "sourceBaseRef": "lanternworks-classroom-pages",
-  "sourceCandidateParentCommit": "2148b77133862b1317ecb9fa3365bc070e5cbbfa",
+  "sourceCandidateParentCommit": "232c234e531b00c7cad8382d87eb44cf668bce5b",
   "studioRepository": "ProfessorMinty/lanternworks-hrv-studio",
   "studioBaseCommit": "0fab67669dc8295401d0d69fabccb9508dcfcbd0",
-  "studioCandidateCommit": "c21122f1e1f6dfd3220e153e368f57418d992677",
-  "studioCandidateIdentification": "The transitive input set comes from esbuild metadata. Each input matches its Git blob in the pinned Studio commit c21122f1e1f6dfd3220e153e368f57418d992677.",
+  "studioCandidateCommit": "04c3a8bcce8e93d8bd57b983858eba13d5b6216b",
+  "studioCandidateIdentification": "The transitive input set comes from esbuild metadata. Each input matches its Git blob in the pinned Studio commit 04c3a8bcce8e93d8bd57b983858eba13d5b6216b.",
   "command": "node tools/classroom-page-builder/package.mjs <Source>/apps/classroom-page/build/build.mjs",
   "nodeVersion": "v24.22.3",
   "builder": {
     "path": "apps/classroom-page/build/build.mjs",
-    "bytes": 1140971,
-    "sha256": "5856f9307883c085a2e4a316584bd8839bf47c516ba73820b185bcc1a60631ad"
+    "bytes": 1145075,
+    "sha256": "6677c9a6f2d40d0d827c6a7f110431b6756b6b8bdba4853d8cbe86ae8046955d"
   },
   "maintainedInputs": [
     {
@@ -24,19 +24,24 @@
       "gitBlobSha": "e4e7e131336c57c31db43e8ce7f34a596bcad687"
     },
     {
+      "path": "src/modules/page-drafts/classroom-url.ts",
+      "sha256": "3945cd5c96950b60131e56151fbdab4390b3145b0803211f22cc7f60c90bf911",
+      "gitBlobSha": "6dd6270cb15912654ff53162597b59f5c9846e65"
+    },
+    {
       "path": "src/modules/page-drafts/creator-animation.ts",
       "sha256": "26e2b57510e5b6ba9253ed48e558f2fd90535d9605b084fb750a873ce4ccb3e8",
       "gitBlobSha": "e98ceb0041a492d870349a8502d7b11f7962c92d"
     },
     {
       "path": "src/modules/page-drafts/creator-capabilities.ts",
-      "sha256": "298a7d9fd3bab1b89f59aca92d2df004f68ce46de1e35052b79a7738f8d23320",
-      "gitBlobSha": "cdcbc2d28bba4ecd769aff797423286f28d8f737"
+      "sha256": "49cf84192ae9477689304145345ac46b618c1d7217e0edb41cc64132ad258c95",
+      "gitBlobSha": "85597f91cadeb1c45e519ce43a1da43e6ee4be02"
     },
     {
       "path": "src/modules/page-drafts/creator-content.ts",
-      "sha256": "3bd58ff980142fc756b751aafb843e089e3c5dcf76269e6354d29c1227c2e5bc",
-      "gitBlobSha": "c4e8cb107c9f3e55ecba2fd2efd357ef6cfd5a1a"
+      "sha256": "950cc815ebb58c30e31c3273d54d63e4563923e558c2db153199caeb997f6b9e",
+      "gitBlobSha": "c25f6545fca7bd425f9cf37dc4da31546aa4177a"
     },
     {
       "path": "src/modules/page-drafts/creator-experience.ts",
@@ -60,8 +65,8 @@
     },
     {
       "path": "src/modules/page-drafts/creator-public-render.ts",
-      "sha256": "3c0ddc86a00112ca84670b80ff5aea92a5f1df907c899d4ef28a3e0a70f7c06f",
-      "gitBlobSha": "cafff205194d42c1204ce487fea8d04ad69357b1"
+      "sha256": "89756538427ecac9482cf06355ce1d4f223d1ecec424dc22b11c2347bee9bae8",
+      "gitBlobSha": "332ff7edb4c2c25035678fc0268dcf1e20b1cac5"
     },
     {
       "path": "src/modules/page-drafts/creator-rich-render.ts",
@@ -77,6 +82,11 @@
       "path": "src/modules/page-drafts/creator-text-format.ts",
       "sha256": "350469bf6ce00fdd0f992142ce81680c80918e8e5c96b1434e012ed44d2b6217",
       "gitBlobSha": "430945399ed4f24b27036dbd69049f3bc393903b"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-video.ts",
+      "sha256": "60bbf564808c3ce49e519c7ce3862a86f66d7fbaa08bcd0acda0cc223ab365b2",
+      "gitBlobSha": "3fbff036b9a4514cfc50629eed060e4a5eb2330e"
     },
     {
       "path": "src/platform/errors.ts",
@@ -105,9 +115,9 @@
     "entities": "6.0.1"
   },
   "previousBuilder": {
-    "sourceCommit": "2148b77133862b1317ecb9fa3365bc070e5cbbfa",
-    "studioCommit": "885c9b0c62c558a65644e8c89d4f12f762d0a11b",
-    "sha256": "2270a2b5ccbba8274632bb3fc0c6bec7a873b77fee54374d34631eb515a35af2",
+    "sourceCommit": "232c234e531b00c7cad8382d87eb44cf668bce5b",
+    "studioCommit": "c21122f1e1f6dfd3220e153e368f57418d992677",
+    "sha256": "5856f9307883c085a2e4a316584bd8839bf47c516ba73820b185bcc1a60631ad",
     "preservedReleaseDigests": "apps/classroom-page/fixtures/legacy-release-digests.json"
   },
   "verification": {
@@ -170,6 +180,23 @@
         "page": "9133e3d3-17db-5368-bf1e-5a90a2fabf68",
         "revision": 1,
         "releaseSha256": "00276cf5962eb962a4bf29c307adc1de314ffe180a942ac928c2ffefe5222018"
+      },
+      {
+        "fixture": "synthetic-editor-media",
+        "synthetic": true,
+        "immutableRetryVerified": true,
+        "uploadedPhotoAndPanel": true,
+        "annotationsPreserved": true,
+        "blockPositionAndIdPreserved": true,
+        "videoPlayers": [
+          "YouTube",
+          "Vimeo",
+          "External player",
+          "Direct file"
+        ],
+        "page": "980470c9-0154-54e8-a03d-86b16bda5803",
+        "revision": 1,
+        "releaseSha256": "9ef077671bace1e24241df9726ea1a825c302346bcd344122174d087b86fe858"
       }
     ]
   },
@@ -211,15 +238,22 @@
     "manualVisualReview": "pending",
     "syntheticRasterLimitation": "A locally served synthetic PNG exercises decoding and geometry only. It is not an educational diagram, research, a reuse approval, or live image admission.",
     "previousVerifiedRun": {
-      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47706922433",
-      "headCommit": "2148b77133862b1317ecb9fa3365bc070e5cbbfa",
+      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47709168976",
+      "headCommit": "232c234e531b00c7cad8382d87eb44cf668bce5b",
       "offlineCasesPassed": 6,
       "browserCasesPassed": 8
     },
-    "status": "candidate-offline-verified-awaiting-exact-head-ci"
+    "status": "local-browser-and-offline-verified-awaiting-exact-head-ci",
+    "localRun": {
+      "browser": "HeadlessChrome/158.0.8127.107",
+      "casesPassed": 8,
+      "screenshots": 16,
+      "exceptions": 0,
+      "externalRequests": 0
+    }
   },
   "limitations": [
-    "Six offline compatibility cases and one independent synthetic mark round trip cover the standalone builder.",
+    "Seven offline compatibility cases cover retained releases, synthetic uploaded raster replacement, saved block position, and video players. The prior inline formatting and animation checks also pass.",
     "The classroom media in this test are synthetic.",
     "Live classroom publication, native Edublogs review, and real-media adoption remain separate from this renderer build."
   ],
@@ -242,5 +276,9 @@
       "italic",
       "underline"
     ]
+  },
+  "verificationScript": {
+    "path": "apps/classroom-page/verify-build.mjs",
+    "sha256": "c9423b22ccd134f55de376b61f477c04e12df52f07a1ebf90da50df2989cacf9"
   }
 }
