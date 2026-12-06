@@ -216,6 +216,6 @@ try {
   }
   if (server) await new Promise(resolve=>server.close(resolve));
   // Remove only this process's newly allocated scratch directory, never a real profile.
-  await rm(scratch,{recursive:true,force:true});
+  await rm(scratch,{recursive:true,force:true,maxRetries:8,retryDelay:100});
 }
 console.log(JSON.stringify(report,null,2));
