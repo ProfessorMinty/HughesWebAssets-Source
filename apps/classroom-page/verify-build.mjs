@@ -142,6 +142,49 @@ try {
 	assert.ok(!pageHtml.includes('/api/page-creator/handoffs/media/'));
 	results.push({fixture:'synthetic-editor-media',synthetic:true,immutableRetryVerified:true,
 		uploadedPhotoAndPanel:true,annotationsPreserved:true,blockPositionAndIdPreserved:true,videoPlayers:videos.map(([label])=>label),...mediaBuild});
+	// Rebuild a classroom project after a second update using only its repository source.
+	const example=JSON.parse(await readFile(join(here,'fixtures/post-v2.source.json'),'utf8'));
+	const {nativeKind,...page}=example.page;
+	const exercise={...example,page,data:{...example.data,title:'Practice plant project',classroomStory:'exploration',
+		sections:[{id:'10000000-0000-4000-8000-000000000000',type:'heading',text:'Plant observations'}]}};
+	const datedUpdate=(date,title,answer,n)=>[
+		{id:'20000000-0000-4000-8000-'+n.padStart(12,'0'),type:'heading',text:title,updateDate:date},
+		{id:'30000000-0000-4000-8000-'+n.padStart(12,'0'),type:'paragraph',text:answer}
+	];
+	async function storyBuild(source,version,name) {
+		const input=join(scratch,name+'.json'), output=join(scratch,name);
+		await writeFile(input,JSON.stringify(source));
+		const result=run(input,version,output);
+		assert.deepEqual(run(input,version,output),result);
+		return {result,html:await readFile(join(output,'story.html'),'utf8')};
+	}
+	const firstUpdate=datedUpdate('2026-04-09','First measurement','Height: 2 cm','1');
+	exercise.data.sections.push(...firstUpdate);
+	const first=await storyBuild(exercise,1,'first-observation');
+	assert.match(first.html,/<p class="lw-kicker">Exploration<\/p>/);
+	exercise.data.sections.splice(1,0,...datedUpdate('2026-04-16','Second measurement','Height: 4 cm','2'));
+	const next=await storyBuild(exercise,2,'second-observation');
+	assert.equal(first.result.page,next.result.page);
+	assert.notEqual(first.result.releaseSha256,next.result.releaseSha256);
+	for(const value of ['datetime="2026-04-09"','datetime="2026-04-16"','Height: 2 cm','Height: 4 cm']) assert.ok(next.html.includes(value));
+	assert.ok(next.html.indexOf('Height: 4 cm')<next.html.indexOf('Height: 2 cm'));
+	results.push({fixture:'exploration-dated-updates',synthetic:true,ordinaryRevision:true,stableIdentity:true,
+		previousEntryRetained:true,immutableRetryVerified:true,...next.result});
+	const weekly={...exercise,data:{...exercise.data,title:'Weekly plant learning',classroomStory:'twwl',
+		sections:exercise.data.sections.slice(0,1)}};
+	const recap=await storyBuild(weekly,1,'weekly-learning');
+	assert.match(recap.html,/<p class="lw-kicker">This Week We Learned<\/p>/);
+	assert.doesNotMatch(recap.html,/<time datetime=/);
+	for(const [name,invalid] of [
+		['weekly-with-journal',{...weekly,data:{...weekly.data,sections:exercise.data.sections}}],
+		['post-with-classroom-story',{...weekly,page:example.page}],
+		['private-planning-in-public-source',{...exercise,data:{...exercise.data,explorationUpdateNotes:'Teacher-only setup'}}]
+	]) {
+		const input=join(scratch,name+'.json');
+		await writeFile(input,JSON.stringify(invalid));
+		assert.notEqual(spawnSync(process.execPath,[builder,input,'1',join(scratch,name)]).status,0,name);
+	}
+	results.push({fixture:'weekly-learning',synthetic:true,noManufacturedUpdates:true,invalidSourcesRejected:3,...recap.result});
 	console.log(JSON.stringify({verified:true,networkRequests:0,publicationPerformed:false,results},null,2));
 } finally {
 	// Only this process's freshly allocated temporary directory is removed.

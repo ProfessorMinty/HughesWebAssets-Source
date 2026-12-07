@@ -27885,6 +27885,11 @@ function animationOverrideCss(root, source) {
 
 // src/modules/page-drafts/creator-page-labels.ts
 var kindLabels = { lesson: "Classroom lesson", journal: "Field journal", exhibit: "Classroom exhibit", guide: "Field guide", custom: "Classroom collection" };
+var classroomStoryKind = external_exports.enum(["exploration", "twwl"]);
+var classroomStoryLabels = { exploration: "Exploration", twwl: "This Week We Learned" };
+function defaultKicker(kind, story) {
+  return story ? classroomStoryLabels[story] : kindLabels[kind];
+}
 var defaultPageLabels = {
   kicker: "",
   skipOpening: "Skip opening",
@@ -28139,7 +28144,7 @@ var classroomBlock = external_exports.discriminatedUnion("type", [
     "Each learning panel needs its own identity."
   ),
   external_exports.object({ ...credited, type: external_exports.literal("interactive"), code: interactiveCode, citations: external_exports.array(sourceCitation).min(1).max(6) }).strict(),
-  external_exports.object({ ...base, type: external_exports.literal("heading") }).strict(),
+  external_exports.object({ ...base, type: external_exports.literal("heading"), updateDate: external_exports.iso.date().optional() }).strict(),
   external_exports.object({ ...credited, type: external_exports.literal("paragraph"), citation: sourceCitation.optional() }).strict(),
   external_exports.object({ ...credited, type: external_exports.literal("activity"), citations: external_exports.array(external_exports.object({
     fieldMarks: citationMarks.optional(),
@@ -28430,6 +28435,29 @@ function museumCollection(blocks, experience, root, id, magic, render, credits, 
   return { html, css: base2.css.replaceAll('[data-experience="museum-v1"]', '[data-experience="museum-v2"]').replaceAll(".lw-museum-world i:last-child", ".lw-museum-world i:nth-of-type(2)") + customCss };
 }
 
+// src/modules/page-drafts/exploration-updates.ts
+function explorationUpdateEntries(sections) {
+  const entries2 = [];
+  let current;
+  for (const block of sections) {
+    if (block.type === "heading") {
+      current = block.updateDate ? { heading: { ...block, updateDate: block.updateDate }, blocks: [] } : void 0;
+      if (current) entries2.push(current);
+    }
+    current?.blocks.push(block);
+  }
+  return entries2;
+}
+var editorialLimit = 64;
+var withJournalLimit = 384;
+function withinClassroomSectionLimits(sections) {
+  if (sections.length <= editorialLimit) return true;
+  if (sections.length > withJournalLimit) return false;
+  const journalCount = explorationUpdateEntries(sections).reduce((sum, entry) => sum + entry.blocks.length, 0);
+  return sections.length - journalCount <= editorialLimit;
+}
+var classroomSections = external_exports.array(classroomBlock).max(withJournalLimit).refine(withinClassroomSectionLimits, "Keep up to 64 ordinary blocks plus the dated exploration updates.");
+
 // src/modules/page-drafts/creator-capabilities.ts
 function needsCreatorV2(document) {
   return Boolean(document.creator?.animationOverrides?.length) || Boolean(document.creator?.pageLabels && Object.keys(document.creator.pageLabels).length) || Boolean(document.titleMarks?.length) || document.creator?.experience?.version === 2 || document.sections.some((block) => hasCreatorFieldMarks(block) || block.type === "visual" || block.type === "panels");
@@ -28473,12 +28501,13 @@ var classroomSource = external_exports.object({
     titleMarks: textMarks.optional(),
     kind: external_exports.enum(pageKinds),
     palette: external_exports.enum(packs),
+    classroomStory: classroomStoryKind.optional(),
     experience: creatorExperience.optional(),
     animationOverrides: animationOverrides.optional(),
     pageLabels: creatorPageLabels.optional(),
     magic: external_exports.enum(["calm", "joyful", "legendary"]),
     photoLayout: external_exports.enum(["keep", "grid", "wall", "framed"]),
-    sections: external_exports.array(classroomBlock).max(64)
+    sections: classroomSections
   }).strict().refine(titleMarksFit, "Title formatting must stay within the display title.").refine(
     (data) => data.schemaVersion === "4.0" || !needsCreatorV2({ sections: data.sections, titleMarks: data.titleMarks, creator: { experience: data.experience, pageLabels: data.pageLabels, animationOverrides: data.animationOverrides } }) && data.schemaVersion === "3.0" === !!data.experience,
     "Museum presentation needs version 3; sourced visuals, editable panels and custom composition need version 4."
@@ -28489,7 +28518,13 @@ var classroomSource = external_exports.object({
     (data) => validateCreatorCompositionRefs({ sections: data.sections, creator: { experience: data.experience, pageLabels: data.pageLabels, animationOverrides: data.animationOverrides } }),
     "Content placements must stay within their own station."
   )
-}).strict().refine((s) => {
+}).strict().refine(
+  (s) => !s.page.nativeKind || !s.data.classroomStory,
+  "Choose a classroom story for an Edublogs Page."
+).refine(
+  (s) => s.data.classroomStory === "exploration" || !s.data.sections.some((b) => b.type === "heading" && b.updateDate),
+  "Dated activity updates belong to an Exploration."
+).refine((s) => {
   const key = s.page.id.slice("hrv-page:classroom-".length);
   return s.page.id === "hrv-page:classroom-" + key && external_exports.string().uuid().safeParse(key).success && key === key.toLowerCase() && s.page.routeRef === "hrv-route:classroom-" + key && new Set(s.data.sections.map((b) => b.id)).size === s.data.sections.length;
 }, "The Page identity, route and section identities must agree.");
@@ -28557,8 +28592,11 @@ function blockHtml(block, labels) {
       const design = renderInteractiveCode(block.code, block.id);
       return '<section class="lw-interactive" id="' + design.id + '"' + marker + "><h3>" + text + "</h3><style>#" + design.id + "{min-inline-size:0;max-inline-size:100%;overflow:auto;contain:inline-size layout paint;}" + design.css + "</style>" + design.html + "</section>";
     }
-    case "heading":
-      return '<h2 id="lw-chapter-' + block.id + '"' + marker + ">" + text + "</h2>";
+    case "heading": {
+      if (!block.updateDate) return '<h2 id="lw-chapter-' + block.id + '"' + marker + ">" + text + "</h2>";
+      const date5 = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(/* @__PURE__ */ new Date(block.updateDate + "T12:00:00Z"));
+      return '<header class="lw-update-heading"' + marker + '><time datetime="' + block.updateDate + '">' + date5 + '</time><h2 id="lw-chapter-' + block.id + '">' + text + "</h2></header>";
+    }
     case "paragraph": {
       const cite = block.citation;
       if (!cite) return "<p" + marker + ">" + text + "</p>";
@@ -28647,6 +28685,7 @@ function renderCreatorSource(input3, revision, hostId2) {
   );
   if (museum && usesIndependentParade(data)) museum.html = independentParadeHtml(museum.html);
   const css = [
+    ...data.sections.some((s) => s.type === "heading" && s.updateDate) ? [root + " .lw-update-heading time{font-size:.87em;font-weight:650;}" + root + " .lw-update-heading h2{margin-block-start:.1em;}"] : [],
     page.nativeKind === "post" ? "" : "body.page #content.site-content.container" + host + ",body.page #primary.fullwidth" + host + ",body.page #main.site-main" + host + ",body.page .hentry" + host + ",body.page .entry-content" + host + "{box-sizing:border-box;width:100%;max-width:none;min-width:0;padding-inline:0;margin-inline:0;border-inline:0;}",
     root + "{--ink:" + ink + ";--paper:" + paper + ";--tint:" + tint + ";--accent:" + accent + ";box-sizing:border-box;isolation:isolate;inline-size:100%;max-inline-size:none;min-inline-size:0;margin:0;padding:0;background:var(--paper);color:var(--ink);font:normal 17px/1.65 system-ui,sans-serif;text-align:start;overflow-wrap:anywhere;}",
     root + " *{box-sizing:border-box;min-inline-size:0;}",
@@ -28721,7 +28760,7 @@ function renderCreatorSource(input3, revision, hostId2) {
     "@media(max-width:760px){" + root + '[data-kind="guide"] .lw-body:has(.lw-guide-index){display:block;}' + root + " .lw-guide-index{margin-block-end:2em;}}",
     "@media(max-width:600px){" + root + " .lw-body{padding:24px 18px;}" + root + " .lw-diagram ol{display:grid;gap:.6em;}" + root + " .lw-title{padding:34px 20px;}}"
   ].join("\n");
-  return "<style>" + css + (museum?.css ?? "") + (data.schemaVersion === "4.0" ? richContentCss(root) : "") + animationOverrideCss(root + "[data-magic]", data) + '</style><article data-hrv-story="' + mountId + '" data-revision="' + revision + (page.nativeKind === "post" ? '" data-native-kind="post' : "") + (museum ? '" data-experience="museum-v' + data.experience.version : "") + '" data-hrv-classroom-page="' + id + '" data-kind="' + data.kind + '" data-palette="' + data.palette + '" data-magic="' + data.magic + '"><header class="lw-title"><p class="lw-kicker">' + safeText(data.pageLabels?.kicker ?? kindLabels[data.kind]) + "</p><h1>" + formattedText(data.title, data.titleMarks, safeText) + "</h1></header>" + (museum?.html ?? collection(data.sections, data.photoLayout, data.kind, data.pageLabels)) + sourcesFooter(data.sections, data.experience?.version === 2 ? data.experience.decorations.map((item) => item.media) : [], data.pageLabels) + "</article>";
+  return "<style>" + css + (museum?.css ?? "") + (data.schemaVersion === "4.0" ? richContentCss(root) : "") + animationOverrideCss(root + "[data-magic]", data) + '</style><article data-hrv-story="' + mountId + '" data-revision="' + revision + (page.nativeKind === "post" ? '" data-native-kind="post' : "") + (museum ? '" data-experience="museum-v' + data.experience.version : "") + '" data-hrv-classroom-page="' + id + '" data-kind="' + data.kind + '" data-palette="' + data.palette + '" data-magic="' + data.magic + '"><header class="lw-title"><p class="lw-kicker">' + safeText(data.pageLabels?.kicker ?? defaultKicker(data.kind, data.classroomStory)) + "</p><h1>" + formattedText(data.title, data.titleMarks, safeText) + "</h1></header>" + (museum?.html ?? collection(data.sections, data.photoLayout, data.kind, data.pageLabels)) + sourcesFooter(data.sections, data.experience?.version === 2 ? data.experience.decorations.map((item) => item.media) : [], data.pageLabels) + "</article>";
 }
 
 // src/modules/page-drafts/creator-source-build.ts

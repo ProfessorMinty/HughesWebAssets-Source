@@ -1,112 +1,117 @@
 {
   "schemaVersion": 1,
   "status": "review-candidate-not-published",
-  "generatedAt": "2026-12-06T22:42:14.244424+00:00",
+  "generatedAt": "2026-12-07T01:08:29.210898+00:00",
   "sourceRepository": "ProfessorMinty/HughesWebAssets-Source",
   "sourceBaseCommit": "7f99eeb0eb253300482bebb4e5072dfc5d07257c",
   "sourceBaseRef": "lanternworks-classroom-pages",
-  "sourceCandidateParentCommit": "232c234e531b00c7cad8382d87eb44cf668bce5b",
+  "sourceCandidateParentCommit": "94bcb8f3bad9786c7e81d3ebc5bbafd457aa1cd7",
   "studioRepository": "ProfessorMinty/lanternworks-hrv-studio",
   "studioBaseCommit": "0fab67669dc8295401d0d69fabccb9508dcfcbd0",
-  "studioCandidateCommit": "04c3a8bcce8e93d8bd57b983858eba13d5b6216b",
-  "studioCandidateIdentification": "The transitive input set comes from esbuild metadata. Each input matches its Git blob in the pinned Studio commit 04c3a8bcce8e93d8bd57b983858eba13d5b6216b.",
+  "studioCandidateCommit": "212505114116b314765ae9466356cef4da1b77c3",
+  "studioCandidateIdentification": "Standalone builder inputs match the Git blobs in the verified Studio source tree f8efe030d532e3a3b31fe6939ccdf27703518c41.",
   "command": "node tools/classroom-page-builder/package.mjs <Source>/apps/classroom-page/build/build.mjs",
   "nodeVersion": "v24.22.3",
   "builder": {
     "path": "apps/classroom-page/build/build.mjs",
-    "bytes": 1145075,
-    "sha256": "6677c9a6f2d40d0d827c6a7f110431b6756b6b8bdba4853d8cbe86ae8046955d"
+    "bytes": 1147361,
+    "sha256": "982519f89d4a6de53d1689e1abd187a041ded971e6971dcab667b5bafeef6489"
   },
   "maintainedInputs": [
     {
       "path": "package-lock.json",
-      "sha256": "6424b23c31844832d824f1e185f3222f7eeee67ab87977e65aead88e01866192",
-      "gitBlobSha": "e4e7e131336c57c31db43e8ce7f34a596bcad687"
+      "gitBlobSha": "e4e7e131336c57c31db43e8ce7f34a596bcad687",
+      "sha256": "6424b23c31844832d824f1e185f3222f7eeee67ab87977e65aead88e01866192"
     },
     {
       "path": "src/modules/page-drafts/classroom-url.ts",
-      "sha256": "3945cd5c96950b60131e56151fbdab4390b3145b0803211f22cc7f60c90bf911",
-      "gitBlobSha": "6dd6270cb15912654ff53162597b59f5c9846e65"
+      "gitBlobSha": "6dd6270cb15912654ff53162597b59f5c9846e65",
+      "sha256": "3945cd5c96950b60131e56151fbdab4390b3145b0803211f22cc7f60c90bf911"
     },
     {
       "path": "src/modules/page-drafts/creator-animation.ts",
-      "sha256": "26e2b57510e5b6ba9253ed48e558f2fd90535d9605b084fb750a873ce4ccb3e8",
-      "gitBlobSha": "e98ceb0041a492d870349a8502d7b11f7962c92d"
+      "gitBlobSha": "e98ceb0041a492d870349a8502d7b11f7962c92d",
+      "sha256": "26e2b57510e5b6ba9253ed48e558f2fd90535d9605b084fb750a873ce4ccb3e8"
     },
     {
       "path": "src/modules/page-drafts/creator-capabilities.ts",
-      "sha256": "49cf84192ae9477689304145345ac46b618c1d7217e0edb41cc64132ad258c95",
-      "gitBlobSha": "85597f91cadeb1c45e519ce43a1da43e6ee4be02"
+      "gitBlobSha": "85597f91cadeb1c45e519ce43a1da43e6ee4be02",
+      "sha256": "49cf84192ae9477689304145345ac46b618c1d7217e0edb41cc64132ad258c95"
     },
     {
       "path": "src/modules/page-drafts/creator-content.ts",
-      "sha256": "950cc815ebb58c30e31c3273d54d63e4563923e558c2db153199caeb997f6b9e",
-      "gitBlobSha": "c25f6545fca7bd425f9cf37dc4da31546aa4177a"
+      "gitBlobSha": "514fb2ada2fbc80473ee1f5c014507be553e429d",
+      "sha256": "52c38a86d142f4b312fcb622162bf53ce630841169bd12d54d01d660fc4ef916"
     },
     {
       "path": "src/modules/page-drafts/creator-experience.ts",
-      "sha256": "a5aea7d2812b8d1d894020c519ee870d02db637e86165f0ec57d41052af8d5d4",
-      "gitBlobSha": "1e913bdcceac147c125e0ef1b8db324e6c728c90"
+      "gitBlobSha": "1e913bdcceac147c125e0ef1b8db324e6c728c90",
+      "sha256": "a5aea7d2812b8d1d894020c519ee870d02db637e86165f0ec57d41052af8d5d4"
     },
     {
       "path": "src/modules/page-drafts/creator-interactive.ts",
-      "sha256": "cf833b8fb8c149e2687e4495d00feed94a07583e53eab004ddef9e4b2ccc8de7",
-      "gitBlobSha": "126ecb3d5cf3848788fbbc300e5a77aa0484082d"
+      "gitBlobSha": "126ecb3d5cf3848788fbbc300e5a77aa0484082d",
+      "sha256": "cf833b8fb8c149e2687e4495d00feed94a07583e53eab004ddef9e4b2ccc8de7"
     },
     {
       "path": "src/modules/page-drafts/creator-museum-render.ts",
-      "sha256": "e05caff74e714c49c63ff79918b0e1ed86787881e6d449ee4740d94bdbf32582",
-      "gitBlobSha": "2375c8abe3f98a1a428b58c2a257e6863de0d91f"
+      "gitBlobSha": "2375c8abe3f98a1a428b58c2a257e6863de0d91f",
+      "sha256": "e05caff74e714c49c63ff79918b0e1ed86787881e6d449ee4740d94bdbf32582"
     },
     {
       "path": "src/modules/page-drafts/creator-page-labels.ts",
-      "sha256": "743b0a961e8df4e5bee3d6c6e8c441cd2d37bd259d8c70790d0bb2819d1f09d3",
-      "gitBlobSha": "6f5765aa2b67d6dd80b97c5ea9250c4f4ac7e847"
+      "gitBlobSha": "728d449fb237d2b6f7523c0a7818accb07649dac",
+      "sha256": "10c5fa55501d075f2a1185a676433b390b6122221aaee4181e8226342837d851"
     },
     {
       "path": "src/modules/page-drafts/creator-public-render.ts",
-      "sha256": "89756538427ecac9482cf06355ce1d4f223d1ecec424dc22b11c2347bee9bae8",
-      "gitBlobSha": "332ff7edb4c2c25035678fc0268dcf1e20b1cac5"
+      "gitBlobSha": "55b1a15d863ffd6111092fba496628e7d2d41528",
+      "sha256": "4e2626477a330f68bc784a2db9bbc844b37c0f58bac48bcc3ce87acf9d1624dc"
     },
     {
       "path": "src/modules/page-drafts/creator-rich-render.ts",
-      "sha256": "4c33d42acfde55212b489aaa4f6cc7bd8c0c513c7a112f20077e7615384b820c",
-      "gitBlobSha": "b19ed2bbb3387f5ba677903677ccebbfc620d7da"
+      "gitBlobSha": "b19ed2bbb3387f5ba677903677ccebbfc620d7da",
+      "sha256": "4c33d42acfde55212b489aaa4f6cc7bd8c0c513c7a112f20077e7615384b820c"
     },
     {
       "path": "src/modules/page-drafts/creator-source-build.ts",
-      "sha256": "317edabd5fb80f0fab93bbdfcaaffff674f82545a23f7e96353a16ab02348cdc",
-      "gitBlobSha": "a2ed7f30f75a9a00ea426349a2a6c55174bb70b7"
+      "gitBlobSha": "a2ed7f30f75a9a00ea426349a2a6c55174bb70b7",
+      "sha256": "317edabd5fb80f0fab93bbdfcaaffff674f82545a23f7e96353a16ab02348cdc"
     },
     {
       "path": "src/modules/page-drafts/creator-text-format.ts",
-      "sha256": "350469bf6ce00fdd0f992142ce81680c80918e8e5c96b1434e012ed44d2b6217",
-      "gitBlobSha": "430945399ed4f24b27036dbd69049f3bc393903b"
+      "gitBlobSha": "430945399ed4f24b27036dbd69049f3bc393903b",
+      "sha256": "350469bf6ce00fdd0f992142ce81680c80918e8e5c96b1434e012ed44d2b6217"
     },
     {
       "path": "src/modules/page-drafts/creator-video.ts",
-      "sha256": "60bbf564808c3ce49e519c7ce3862a86f66d7fbaa08bcd0acda0cc223ab365b2",
-      "gitBlobSha": "3fbff036b9a4514cfc50629eed060e4a5eb2330e"
+      "gitBlobSha": "3fbff036b9a4514cfc50629eed060e4a5eb2330e",
+      "sha256": "60bbf564808c3ce49e519c7ce3862a86f66d7fbaa08bcd0acda0cc223ab365b2"
+    },
+    {
+      "path": "src/modules/page-drafts/exploration-updates.ts",
+      "gitBlobSha": "ba65e058ff1ce77f58e0d46ca22ffd88db79a37c",
+      "sha256": "05b669fba04733937c83032547fbf6f9e2aed78be7f6aa2919ec8d92802e14b1"
     },
     {
       "path": "src/platform/errors.ts",
-      "sha256": "cf42164bc2a6e31d7f2a2e84ddfb131cd957809f34c9a18240f8c0cf4dadc152",
-      "gitBlobSha": "dc291ea7869f6791a7888b55cd945a47a9136d83"
+      "gitBlobSha": "dc291ea7869f6791a7888b55cd945a47a9136d83",
+      "sha256": "cf42164bc2a6e31d7f2a2e84ddfb131cd957809f34c9a18240f8c0cf4dadc152"
     },
     {
       "path": "src/platform/json.ts",
-      "sha256": "91d3a3eb358bb0998eef639dc5639764b63f33a63e0c4a5e6209393c58e9b899",
-      "gitBlobSha": "509ff8e324ca5f5b670302c9a3aec56b62358573"
+      "gitBlobSha": "509ff8e324ca5f5b670302c9a3aec56b62358573",
+      "sha256": "91d3a3eb358bb0998eef639dc5639764b63f33a63e0c4a5e6209393c58e9b899"
     },
     {
       "path": "tools/classroom-page-builder/cli.mjs",
-      "sha256": "44777eb238890127e4a3b209eda889f45d679142d6386eb6708f18ad5f4f462a",
-      "gitBlobSha": "cbd0e3d4c81175651c5b2ae034d2a47e00acbbb4"
+      "gitBlobSha": "cbd0e3d4c81175651c5b2ae034d2a47e00acbbb4",
+      "sha256": "44777eb238890127e4a3b209eda889f45d679142d6386eb6708f18ad5f4f462a"
     },
     {
       "path": "tools/classroom-page-builder/package.mjs",
-      "sha256": "229a6d3de917aae941004b2904f571bf9442fec272d876b11db93c51bfd0dc1f",
-      "gitBlobSha": "158ed7384c75e9799d733e01de7b9c45d663fac0"
+      "gitBlobSha": "158ed7384c75e9799d733e01de7b9c45d663fac0",
+      "sha256": "229a6d3de917aae941004b2904f571bf9442fec272d876b11db93c51bfd0dc1f"
     }
   ],
   "bundledDependencies": {
@@ -115,9 +120,9 @@
     "entities": "6.0.1"
   },
   "previousBuilder": {
-    "sourceCommit": "232c234e531b00c7cad8382d87eb44cf668bce5b",
-    "studioCommit": "c21122f1e1f6dfd3220e153e368f57418d992677",
-    "sha256": "5856f9307883c085a2e4a316584bd8839bf47c516ba73820b185bcc1a60631ad",
+    "sourceCommit": "94bcb8f3bad9786c7e81d3ebc5bbafd457aa1cd7",
+    "studioCommit": "04c3a8bcce8e93d8bd57b983858eba13d5b6216b",
+    "sha256": "6677c9a6f2d40d0d827c6a7f110431b6756b6b8bdba4853d8cbe86ae8046955d",
     "preservedReleaseDigests": "apps/classroom-page/fixtures/legacy-release-digests.json"
   },
   "verification": {
@@ -197,6 +202,26 @@
         "page": "980470c9-0154-54e8-a03d-86b16bda5803",
         "revision": 1,
         "releaseSha256": "9ef077671bace1e24241df9726ea1a825c302346bcd344122174d087b86fe858"
+      },
+      {
+        "fixture": "exploration-dated-updates",
+        "synthetic": true,
+        "ordinaryRevision": true,
+        "stableIdentity": true,
+        "previousEntryRetained": true,
+        "immutableRetryVerified": true,
+        "page": "be2e6166-46bc-4949-89d2-6f066c0b148a",
+        "revision": 2,
+        "releaseSha256": "73cf83c7cc3110035f8cff1678753638302222a10175d2af83b483da4be5409c"
+      },
+      {
+        "fixture": "weekly-learning",
+        "synthetic": true,
+        "noManufacturedUpdates": true,
+        "invalidSourcesRejected": 3,
+        "page": "be2e6166-46bc-4949-89d2-6f066c0b148a",
+        "revision": 1,
+        "releaseSha256": "70f9666447cfede7c1eeb716bc95c1cd359103572240ca3dbaac716afa8b6d92"
       }
     ]
   },
@@ -238,9 +263,9 @@
     "manualVisualReview": "pending",
     "syntheticRasterLimitation": "A locally served synthetic PNG exercises decoding and geometry only. It is not an educational diagram, research, a reuse approval, or live image admission.",
     "previousVerifiedRun": {
-      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47709168976",
-      "headCommit": "232c234e531b00c7cad8382d87eb44cf668bce5b",
-      "offlineCasesPassed": 6,
+      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47711911889",
+      "headCommit": "94bcb8f3bad9786c7e81d3ebc5bbafd457aa1cd7",
+      "offlineCasesPassed": 7,
       "browserCasesPassed": 8
     },
     "status": "local-browser-and-offline-verified-awaiting-exact-head-ci",
@@ -253,9 +278,8 @@
     }
   },
   "limitations": [
-    "Seven offline compatibility cases cover retained releases, synthetic uploaded raster replacement, saved block position, and video players. The prior inline formatting and animation checks also pass.",
-    "The classroom media in this test are synthetic.",
-    "Live classroom publication, native Edublogs review, and real-media adoption remain separate from this renderer build."
+    "Acceptance uses synthetic classroom content and no live Edublogs updates.",
+    "The dated Exploration and retrospective examples verify the family label and standalone reconstruction. Existing legacy fixture digests are preserved."
   ],
   "localRegression": {
     "scope": "Synthetic public classroom rendering verified selected decoration size, speed, pause, removal, reduced motion, escaped literal markup, and the preserved label and inline-formatting fields.",
@@ -279,6 +303,6 @@
   },
   "verificationScript": {
     "path": "apps/classroom-page/verify-build.mjs",
-    "sha256": "c9423b22ccd134f55de376b61f477c04e12df52f07a1ebf90da50df2989cacf9"
+    "sha256": "7eba925bf48ebbb48f4eaa9533bf972589d8111a89cdb8c267fcc15036fc0090"
   }
 }
