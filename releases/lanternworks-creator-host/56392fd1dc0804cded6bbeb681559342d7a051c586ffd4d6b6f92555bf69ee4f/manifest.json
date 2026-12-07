@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "application": "lanternworks-creator-host",
+  "releaseId": "56392fd1dc0804cded6bbeb681559342d7a051c586ffd4d6b6f92555bf69ee4f",
+  "protocol": "lanternworks-creator-host-v1",
+  "catalogProtocol": "lanternworks-edublogs-catalog-v1",
+  "source": {
+    "repository": "ProfessorMinty/lanternworks-hrv-studio",
+    "commit": "dcc22bad9c06b056949b609a5273755b5fba1509",
+    "tree": "ea7247ffb9722252a64396521ec5b3a7d20c6ac7"
+  },
+  "publicationRepository": "ProfessorMinty/HughesWebAssets-Source",
+  "artifacts": [
+    {
+      "path": "helper.js",
+      "bytes": 471764,
+      "sha256": "56392fd1dc0804cded6bbeb681559342d7a051c586ffd4d6b6f92555bf69ee4f"
+    }
+  ]
+}

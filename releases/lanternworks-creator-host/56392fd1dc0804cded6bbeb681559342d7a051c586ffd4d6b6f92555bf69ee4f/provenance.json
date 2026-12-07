@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "builtFrom": {
+    "repository": "ProfessorMinty/lanternworks-hrv-studio",
+    "commit": "dcc22bad9c06b056949b609a5273755b5fba1509",
+    "tree": "ea7247ffb9722252a64396521ec5b3a7d20c6ac7"
+  },
+  "command": "node tools/build-creator-host-helper.mjs OUTPUT_DIRECTORY [FULL_SOURCE_COMMIT]",
+  "deterministicRebuild": true,
+  "maintainedInputsRemoteVerified": true,
+  "nodeVersion": "v24.22.3",
+  "buildTool": {
+    "esbuild": "0.27.3",
+    "target": "es2022",
+    "format": "iife",
+    "minified": true
+  },
+  "dependencyLockSha256": "6424b23c31844832d824f1e185f3222f7eeee67ab87977e65aead88e01866192",
+  "maintainedInputs": [
+    {
+      "path": "src/modules/edublogs/site.ts",
+      "bytes": 123,
+      "sha256": "5a1d6d2e9d015aa03ea4b37b18fb8ba72cf3d4f993b305a4b28abdf14941351d",
+      "gitBlobSha": "57ad585714a6f8f6ce0df31108de04ad50f21fb5"
+    },
+    {
+      "path": "src/modules/hub-destinations/doorway.ts",
+      "bytes": 1437,
+      "sha256": "3dc43b313a4837a0c6a8cf526dde43f8f569ae21b304e0350b546c80192202c2",
+      "gitBlobSha": "049ce9c2a46d6515941c20267200385a411e7d13"
+    },
+    {
+      "path": "src/modules/hub-destinations/host-edublogs.ts",
+      "bytes": 4595,
+      "sha256": "6a26bfc1a8f76aae0043901a1d34d81a71d8358ca8a0d88e33d33ec80aea3db7",
+      "gitBlobSha": "b35f467a304c7829c8a3e568d08af580f2ec1495"
+    },
+    {
+      "path": "src/modules/hub-destinations/host-protocol.ts",
+      "bytes": 1474,
+      "sha256": "c090d3e72b2015f7edf0eab26c1e9804d49c8b9e25c03049da01eadcba7e270b",
+      "gitBlobSha": "b063cc3946a0bb08386b42830f999a9457db9565"
+    },
+    {
+      "path": "src/modules/hub-destinations/model.ts",
+      "bytes": 2200,
+      "sha256": "8fc050e7e26a08bd3adcb2cfb8b6a69768f1a773e9fce04f46f8cf3d34bb54ea",
+      "gitBlobSha": "a40b5a19433a0efc577eb6331eebd4df855de2a9"
+    },
+    {
+      "path": "src/modules/page-drafts/classroom-url-value.ts",
+      "bytes": 867,
+      "sha256": "88fb61a887cb0ba773745d23ff252490d09e882829cc84fc2810d028037cf57a",
+      "gitBlobSha": "05ab742850144516f8f74c25110ea6b1b0e1172a"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-host-app.ts",
+      "bytes": 6327,
+      "sha256": "1e3378d971bd728b768da5828cb18e9c7e8932d7a6a97df62e0e1bcf14969108",
+      "gitBlobSha": "c71a733d99f53452ea61376883375ce8744961f6"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-host-native.ts",
+      "bytes": 5424,
+      "sha256": "e21a24f56c1629ca3e218735714dd083f8c2bad3ee2d26fd40e54f0e65a677ed",
+      "gitBlobSha": "b25f262716cbd272cac9c0efaa2ddcdff03b7d40"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-host-protocol.ts",
+      "bytes": 3396,
+      "sha256": "d673ba4583fe616aec0a2823b6b052bd00cd7182e66d95b5968557f0b334d339",
+      "gitBlobSha": "07460a34c7d1d4898a3936beadb0a965cd9c9dd1"
+    },
+    {
+      "path": "src/modules/page-drafts/doorway-markup.ts",
+      "bytes": 1598,
+      "sha256": "6e0d9d15e287f269c5643c5c865101b1955fc358c126544e9ec9690ffa02fe5b",
+      "gitBlobSha": "0a9289463e02041174057391cf76df2a0978a305"
+    },
+    {
+      "path": "src/modules/page-drafts/edublogs-native-catalog-protocol.ts",
+      "bytes": 376,
+      "sha256": "ea80e480dfc9d9b77437ece113688ee7582eb22be616442b21cb70d99a9812d4",
+      "gitBlobSha": "74ba50cd06d23ca77174967da9db1d708fa42215"
+    },
+    {
+      "path": "src/modules/page-drafts/edublogs-native-catalog.ts",
+      "bytes": 7786,
+      "sha256": "c66f7f50e5a17850688d43b54f358656160da43eda1e40d99d62edaab57ea0a8",
+      "gitBlobSha": "86aaea8bfc49a4022ec96c2483b74843f73ec608"
+    },
+    {
+      "path": "src/modules/page-drafts/edublogs-page-url.ts",
+      "bytes": 591,
+      "sha256": "9cb54a1904d3d00b696263b50d3be9284e8a57f72227dcf9aa472889409482c7",
+      "gitBlobSha": "bf65282daee05aceda5d269f31c5c51527fb4d94"
+    },
+    {
+      "path": "src/platform/errors.ts",
+      "bytes": 989,
+      "sha256": "cf42164bc2a6e31d7f2a2e84ddfb131cd957809f34c9a18240f8c0cf4dadc152",
+      "gitBlobSha": "dc291ea7869f6791a7888b55cd945a47a9136d83"
+    },
+    {
+      "path": "src/platform/request.ts",
+      "bytes": 1164,
+      "sha256": "02024af44aaf8c9a40651dd9a607a4338c5fca5f8ac6158e16d07d626aa5a0b0",
+      "gitBlobSha": "942851669d1ac286d05dd1a8798a8396c9895e63"
+    },
+    {
+      "path": "tools/build-creator-host-helper.mjs",
+      "bytes": 2577,
+      "sha256": "ca7e5c984310606c89ffa829aae3d6b1d87c6119638cc5900c106607fe224041",
+      "gitBlobSha": "84fc3417c47313ca535846a07d3ea910253beb74"
+    }
+  ],
+  "bundledDependencies": [
+    "zod"
+  ],
+  "operatorState": {
+    "installed": false,
+    "sourceCommitContainingArtifact": null,
+    "previousKnownGoodRelease": "971f80d81e16f7c24d17df621c683e95c13246ff36f053977b13fb608d8a810f",
+    "previousSourceCommit": "fc48356f4fbea5baca658ed2ccfd58a377a4c575"
+  }
+}
