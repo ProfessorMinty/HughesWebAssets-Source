@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "status": "review-candidate-not-published",
-  "generatedAt": "2026-12-07T01:08:29.210898+00:00",
+  "generatedAt": "2026-12-07T01:32:12.223164+00:00",
   "sourceRepository": "ProfessorMinty/HughesWebAssets-Source",
   "sourceBaseCommit": "7f99eeb0eb253300482bebb4e5072dfc5d07257c",
   "sourceBaseRef": "lanternworks-classroom-pages",
-  "sourceCandidateParentCommit": "94bcb8f3bad9786c7e81d3ebc5bbafd457aa1cd7",
+  "sourceCandidateParentCommit": "6a5b31014942e20e8510e8eb9f1ed3d86d6bdf03",
   "studioRepository": "ProfessorMinty/lanternworks-hrv-studio",
   "studioBaseCommit": "0fab67669dc8295401d0d69fabccb9508dcfcbd0",
-  "studioCandidateCommit": "212505114116b314765ae9466356cef4da1b77c3",
-  "studioCandidateIdentification": "Standalone builder inputs match the Git blobs in the verified Studio source tree f8efe030d532e3a3b31fe6939ccdf27703518c41.",
+  "studioCandidateCommit": "ec51557df3ede4373682dda7392d4c1670e33457",
+  "studioCandidateIdentification": "All maintained builder inputs match the verified Studio tree 86e8be03c0dc00d9f59d03904c1805c7c13fe386.",
   "command": "node tools/classroom-page-builder/package.mjs <Source>/apps/classroom-page/build/build.mjs",
   "nodeVersion": "v24.22.3",
   "builder": {
     "path": "apps/classroom-page/build/build.mjs",
-    "bytes": 1147361,
-    "sha256": "982519f89d4a6de53d1689e1abd187a041ded971e6971dcab667b5bafeef6489"
+    "bytes": 1149720,
+    "sha256": "a71e49dbb0263684b31fc7764e98429c0c82c4e93d6e9817345311b6ff440c1f"
   },
   "maintainedInputs": [
     {
@@ -35,13 +35,13 @@
     },
     {
       "path": "src/modules/page-drafts/creator-capabilities.ts",
-      "gitBlobSha": "85597f91cadeb1c45e519ce43a1da43e6ee4be02",
-      "sha256": "49cf84192ae9477689304145345ac46b618c1d7217e0edb41cc64132ad258c95"
+      "gitBlobSha": "4f8394e55bace0ea313f21b6722bf5d8254df593",
+      "sha256": "a9d641cf21cc22c10ee9a0aaa80d95a7b52731ea16a5b702486a359d90a08caf"
     },
     {
       "path": "src/modules/page-drafts/creator-content.ts",
-      "gitBlobSha": "514fb2ada2fbc80473ee1f5c014507be553e429d",
-      "sha256": "52c38a86d142f4b312fcb622162bf53ce630841169bd12d54d01d660fc4ef916"
+      "gitBlobSha": "82410894c1f7abc7fa4152c285c74d83a7892e92",
+      "sha256": "328121e6106e19c9f7144fedcb83abcafddfb4647b90e066e3a4222dea1d2ab1"
     },
     {
       "path": "src/modules/page-drafts/creator-experience.ts",
@@ -60,13 +60,13 @@
     },
     {
       "path": "src/modules/page-drafts/creator-page-labels.ts",
-      "gitBlobSha": "728d449fb237d2b6f7523c0a7818accb07649dac",
-      "sha256": "10c5fa55501d075f2a1185a676433b390b6122221aaee4181e8226342837d851"
+      "gitBlobSha": "55a3871fd2a98d517ce426d65f3b0b0e166d2140",
+      "sha256": "95db2961ceb1a316e8b84c9cb31b316906b6213681483006326e683b0697a37c"
     },
     {
       "path": "src/modules/page-drafts/creator-public-render.ts",
-      "gitBlobSha": "55b1a15d863ffd6111092fba496628e7d2d41528",
-      "sha256": "4e2626477a330f68bc784a2db9bbc844b37c0f58bac48bcc3ce87acf9d1624dc"
+      "gitBlobSha": "599d9352716cf2653e16f81f434dd67646d5b34e",
+      "sha256": "12b9e9552b539dc574dda5e5418a9cc253cf362b314746596de032fe2a2d3c91"
     },
     {
       "path": "src/modules/page-drafts/creator-rich-render.ts",
@@ -90,8 +90,8 @@
     },
     {
       "path": "src/modules/page-drafts/exploration-updates.ts",
-      "gitBlobSha": "ba65e058ff1ce77f58e0d46ca22ffd88db79a37c",
-      "sha256": "05b669fba04733937c83032547fbf6f9e2aed78be7f6aa2919ec8d92802e14b1"
+      "gitBlobSha": "d561c71bff01cc0e86e2c06548214b577e186b1d",
+      "sha256": "edb3bb8518c960c11e23d80207f4a049eddd407ea6b65abd60fa06df6729bb50"
     },
     {
       "path": "src/platform/errors.ts",
@@ -120,9 +120,9 @@
     "entities": "6.0.1"
   },
   "previousBuilder": {
-    "sourceCommit": "94bcb8f3bad9786c7e81d3ebc5bbafd457aa1cd7",
-    "studioCommit": "04c3a8bcce8e93d8bd57b983858eba13d5b6216b",
-    "sha256": "6677c9a6f2d40d0d827c6a7f110431b6756b6b8bdba4853d8cbe86ae8046955d",
+    "sourceCommit": "6a5b31014942e20e8510e8eb9f1ed3d86d6bdf03",
+    "studioCommit": "212505114116b314765ae9466356cef4da1b77c3",
+    "sha256": "982519f89d4a6de53d1689e1abd187a041ded971e6971dcab667b5bafeef6489",
     "preservedReleaseDigests": "apps/classroom-page/fixtures/legacy-release-digests.json"
   },
   "verification": {
@@ -222,6 +222,28 @@
         "page": "be2e6166-46bc-4949-89d2-6f066c0b148a",
         "revision": 1,
         "releaseSha256": "70f9666447cfede7c1eeb716bc95c1cd359103572240ca3dbaac716afa8b6d92"
+      },
+      {
+        "fixture": "standard-museum-exploration",
+        "synthetic": true,
+        "stableIdentity": true,
+        "linkedStations": 2,
+        "privateFieldsRejected": 2,
+        "immutableRetryVerified": true,
+        "page": "be2e6166-46bc-4949-89d2-6f066c0b148a",
+        "revision": 2,
+        "releaseSha256": "9d7618c6d54fd2fb9767c83cd0099697d32cdc375bbbb60ac51381ea906ad8d6"
+      },
+      {
+        "fixture": "standard-museum-twwl",
+        "synthetic": true,
+        "stableIdentity": true,
+        "linkedStations": 2,
+        "privateFieldsRejected": 2,
+        "immutableRetryVerified": true,
+        "page": "be2e6166-46bc-4949-89d2-6f066c0b148a",
+        "revision": 2,
+        "releaseSha256": "cd584a69d8bc4f04cd9f4d98c2910220f8cbfeda60c99237274f975d7c9c0180"
       }
     ]
   },
@@ -263,9 +285,9 @@
     "manualVisualReview": "pending",
     "syntheticRasterLimitation": "A locally served synthetic PNG exercises decoding and geometry only. It is not an educational diagram, research, a reuse approval, or live image admission.",
     "previousVerifiedRun": {
-      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47711911889",
-      "headCommit": "94bcb8f3bad9786c7e81d3ebc5bbafd457aa1cd7",
-      "offlineCasesPassed": 7,
+      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47727099616",
+      "headCommit": "6a5b31014942e20e8510e8eb9f1ed3d86d6bdf03",
+      "offlineCasesPassed": 9,
       "browserCasesPassed": 8
     },
     "status": "local-browser-and-offline-verified-awaiting-exact-head-ci",
@@ -278,11 +300,10 @@
     }
   },
   "limitations": [
-    "Acceptance uses synthetic classroom content and no live Edublogs updates.",
-    "The dated Exploration and retrospective examples verify the family label and standalone reconstruction. Existing legacy fixture digests are preserved."
+    "Verification uses synthetic exhibits; it does not publish to Edublogs or run a model.",
+    "Both standard classroom museum displays are reconstructed from public section data. The teacher’s activity, update actions and unfilled values stay in private Studio. The prior release fixtures retain their original bytes."
   ],
   "localRegression": {
-    "scope": "Synthetic public classroom rendering verified selected decoration size, speed, pause, removal, reduced motion, escaped literal markup, and the preserved label and inline-formatting fields.",
     "synthetic": true,
     "verified": true,
     "immutableRetry": true,
@@ -303,6 +324,6 @@
   },
   "verificationScript": {
     "path": "apps/classroom-page/verify-build.mjs",
-    "sha256": "7eba925bf48ebbb48f4eaa9533bf972589d8111a89cdb8c267fcc15036fc0090"
+    "sha256": "2d7b406acbfd5d056f0b116ae56fcf503d2934b8b225665e63b2c99aaf99e024"
   }
 }

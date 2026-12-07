@@ -27911,6 +27911,7 @@ var creatorPageLabels = external_exports.object({
   mediaSources: label,
   learningSources: label
 }).partial().strict();
+var exhibitGuideLabel = "Explore the exhibit";
 
 // src/modules/page-drafts/creator-text-format.ts
 var markNames = ["bold", "italic", "underline"];
@@ -28145,15 +28146,15 @@ var classroomBlock = external_exports.discriminatedUnion("type", [
   ),
   external_exports.object({ ...credited, type: external_exports.literal("interactive"), code: interactiveCode, citations: external_exports.array(sourceCitation).min(1).max(6) }).strict(),
   external_exports.object({ ...base, type: external_exports.literal("heading"), updateDate: external_exports.iso.date().optional() }).strict(),
-  external_exports.object({ ...credited, type: external_exports.literal("paragraph"), citation: sourceCitation.optional() }).strict(),
+  external_exports.object({ ...credited, type: external_exports.literal("paragraph"), activityEntryId: external_exports.uuid().optional(), citation: sourceCitation.optional() }).strict(),
   external_exports.object({ ...credited, type: external_exports.literal("activity"), citations: external_exports.array(external_exports.object({
     fieldMarks: citationMarks.optional(),
     title: external_exports.string().max(250),
     url: classroomUrl,
     attribution: external_exports.string().max(750).optional()
   }).strict()).max(24).optional() }).strict(),
-  external_exports.object({ ...base, type: external_exports.literal("observation") }).strict(),
-  external_exports.object({ ...credited, type: external_exports.literal("image"), fieldMarks: external_exports.object({ alt: textMarks }).partial().strict().optional(), url: classroomUrl, alt: external_exports.string().trim().min(1).max(300) }).strict(),
+  external_exports.object({ ...base, type: external_exports.literal("observation"), activityEntryId: external_exports.uuid().optional() }).strict(),
+  external_exports.object({ ...credited, type: external_exports.literal("image"), activityEntryId: external_exports.uuid().optional(), fieldMarks: external_exports.object({ alt: textMarks }).partial().strict().optional(), url: classroomUrl, alt: external_exports.string().trim().min(1).max(300) }).strict(),
   external_exports.object({ ...credited, type: external_exports.literal("resource"), fieldMarks: descriptionMarks.optional(), url: classroomUrl, description: external_exports.string().max(1500).optional(), attribution: external_exports.string().max(750).optional() }).strict(),
   external_exports.object({ ...credited, type: external_exports.literal("video"), fieldMarks: descriptionMarks.optional(), url: classroomUrl.refine((u) => Boolean(resolveCreatorVideoUrl(u)), videoLinkHint), description: external_exports.string().max(1500).optional(), attribution: external_exports.string().max(750).optional() }).strict().refine((block) => !classroomNativeVideo(block.url) || Boolean(block.credit), "Include the original creator and reuse terms for a Commons clip."),
   external_exports.object({ ...credited, type: external_exports.literal("diagram"), stepMarks: external_exports.array(external_exports.object({ index: external_exports.number().int().min(0).max(11), text: external_exports.string().max(500), marks: textMarks }).strict()).max(12).optional(), steps: external_exports.array(external_exports.string().trim().min(1).max(500)).min(2).max(12) }).strict(),
@@ -28436,27 +28437,29 @@ function museumCollection(blocks, experience, root, id, magic, render, credits, 
 }
 
 // src/modules/page-drafts/exploration-updates.ts
-function explorationUpdateEntries(sections) {
-  const entries2 = [];
-  let current;
+function isActivityEntry(block) {
+  return "activityEntryId" in block && Boolean(block.activityEntryId);
+}
+function isTeacherUpdate(block) {
+  return block.type === "heading" && Boolean(block.updateDate) || isActivityEntry(block);
+}
+function editorialBlockCount(sections) {
+  let datedEntry = false;
+  let count = 0;
   for (const block of sections) {
-    if (block.type === "heading") {
-      current = block.updateDate ? { heading: { ...block, updateDate: block.updateDate }, blocks: [] } : void 0;
-      if (current) entries2.push(current);
-    }
-    current?.blocks.push(block);
+    if (block.type === "heading") datedEntry = Boolean(block.updateDate);
+    if (!datedEntry && !isActivityEntry(block)) count++;
   }
-  return entries2;
+  return count;
 }
 var editorialLimit = 64;
 var withJournalLimit = 384;
 function withinClassroomSectionLimits(sections) {
   if (sections.length <= editorialLimit) return true;
   if (sections.length > withJournalLimit) return false;
-  const journalCount = explorationUpdateEntries(sections).reduce((sum, entry) => sum + entry.blocks.length, 0);
-  return sections.length - journalCount <= editorialLimit;
+  return editorialBlockCount(sections) <= editorialLimit;
 }
-var classroomSections = external_exports.array(classroomBlock).max(withJournalLimit).refine(withinClassroomSectionLimits, "Keep up to 64 ordinary blocks plus the dated exploration updates.");
+var classroomSections = external_exports.array(classroomBlock).max(withJournalLimit).refine(withinClassroomSectionLimits, "Keep up to 64 ordinary blocks plus the classroom activity records.");
 
 // src/modules/page-drafts/creator-capabilities.ts
 function needsCreatorV2(document) {
@@ -28502,6 +28505,7 @@ var classroomSource = external_exports.object({
     kind: external_exports.enum(pageKinds),
     palette: external_exports.enum(packs),
     classroomStory: classroomStoryKind.optional(),
+    exhibitPresentation: external_exports.literal("museum").optional(),
     experience: creatorExperience.optional(),
     animationOverrides: animationOverrides.optional(),
     pageLabels: creatorPageLabels.optional(),
@@ -28521,8 +28525,8 @@ var classroomSource = external_exports.object({
 }).strict().refine(
   (s) => !s.page.nativeKind || !s.data.classroomStory,
   "Choose a classroom story for an Edublogs Page."
-).refine(
-  (s) => s.data.classroomStory === "exploration" || !s.data.sections.some((b) => b.type === "heading" && b.updateDate),
+).refine((s) => !s.data.exhibitPresentation || !!s.data.classroomStory, "Choose an exhibit type for this museum presentation.").refine(
+  (s) => s.data.classroomStory === "exploration" || !s.data.sections.some(isTeacherUpdate),
   "Dated activity updates belong to an Exploration."
 ).refine((s) => {
   const key = s.page.id.slice("hrv-page:classroom-".length);
@@ -28645,7 +28649,7 @@ function renderChapter(blocks, layout, labels = {}) {
   flush();
   return items.join("\n");
 }
-function collection(blocks, layout, kind, labels = {}) {
+function collection(blocks, layout, kind, labels = {}, exhibit = false) {
   const groups = [];
   for (const block of blocks) {
     if (!groups.length || block.type === "heading") groups.push([]);
@@ -28653,15 +28657,28 @@ function collection(blocks, layout, kind, labels = {}) {
   }
   const groupsHtml = groups.map((group) => {
     const h = group[0];
-    const label2 = h.type === "heading" ? ' aria-labelledby="lw-chapter-' + h.id + '"' : "";
-    return '<section class="lw-chapter"' + label2 + ">" + renderChapter(group, layout, labels) + "</section>";
+    const label2 = h.type === "heading" ? ' aria-labelledby="lw-chapter-' + h.id + '"' : exhibit ? ' aria-label="Exhibit introduction"' : "";
+    return '<section class="lw-chapter' + (exhibit ? " lw-exhibit-station" : "") + '"' + label2 + ">" + renderChapter(group, layout, labels) + "</section>";
   }).join("\n");
   const headings = blocks.filter((b) => b.type === "heading" && b.text.trim());
   let contents = "";
-  if (kind === "guide" && headings.length > 1) {
-    contents = '<nav class="lw-guide-index" aria-label="Guide contents"><strong>' + safeText(labels.guide ?? defaultPageLabels.guide) + "</strong><ol>" + headings.map((h) => '<li><a href="#lw-chapter-' + h.id + '">' + formattedText(h.text, h.marks, safeText) + "</a></li>").join("") + "</ol></nav>";
+  if ((exhibit || kind === "guide") && headings.length > 1) {
+    const navigation = exhibit ? 'class="lw-guide-index lw-exhibit-route" aria-label="Exhibit stations"' : 'class="lw-guide-index" aria-label="Guide contents"';
+    contents = "<nav " + navigation + "><strong>" + safeText(labels.guide ?? (exhibit ? exhibitGuideLabel : defaultPageLabels.guide)) + "</strong><ol>" + headings.map((h) => '<li><a href="#lw-chapter-' + h.id + '">' + formattedText(h.text, h.marks, safeText) + "</a></li>").join("") + "</ol></nav>";
   }
   return '<div class="lw-body">' + contents + '<div class="lw-chapters">' + groupsHtml + "</div></div>";
+}
+function exhibitStyles(root) {
+  return [
+    root + " .lw-exhibit-station{margin-block-end:clamp(18px,3vw,38px);padding:clamp(18px,3vw,42px);border:1px solid var(--tint);border-block-start:5px solid var(--ink);background:linear-gradient(var(--paper),var(--paper)) padding-box;box-shadow:4px 4px 0 var(--tint);}",
+    root + " .lw-exhibit-station h2:first-child{margin-block-start:0;}",
+    root + " .lw-exhibit-station:has(:target){outline:3px solid var(--ink);outline-offset:3px;}",
+    root + " .lw-exhibit-route{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);color:var(--paper);padding:clamp(16px,2vw,28px);margin-block-end:clamp(16px,3vw,36px);border:0;}",
+    root + ' .lw-exhibit-route:after{content:"";position:absolute;z-index:-1;inset:0 0 0 60%;--mark:var(--accent);background:var(--motif);opacity:.16;pointer-events:none;}',
+    root + " .lw-exhibit-route ol{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6em;margin:1em 0 0;padding:0;list-style:none;}",
+    root + " .lw-exhibit-route li{display:flex;max-width:100%;}" + root + " .lw-exhibit-route a{display:flex;align-items:center;min-height:44px;padding:.4em .85em;background:var(--paper);color:var(--ink);border-inline-start:4px solid var(--accent);text-decoration:underline;text-underline-offset:.18em;}",
+    root + " .lw-exhibit-route a:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}"
+  ].join("\n");
 }
 function renderCreatorSource(input3, revision, hostId2) {
   if (!Number.isSafeInteger(revision) || revision < 1) throw new AppError(422, "CREATOR_PAGE_INVALID", "Choose a valid classroom Page revision.");
@@ -28684,6 +28701,7 @@ function renderCreatorSource(input3, revision, hostId2) {
     data.pageLabels?.skipOpening
   );
   if (museum && usesIndependentParade(data)) museum.html = independentParadeHtml(museum.html);
+  const standardExhibit = data.exhibitPresentation === "museum" && !museum;
   const css = [
     ...data.sections.some((s) => s.type === "heading" && s.updateDate) ? [root + " .lw-update-heading time{font-size:.87em;font-weight:650;}" + root + " .lw-update-heading h2{margin-block-start:.1em;}"] : [],
     page.nativeKind === "post" ? "" : "body.page #content.site-content.container" + host + ",body.page #primary.fullwidth" + host + ",body.page #main.site-main" + host + ",body.page .hentry" + host + ",body.page .entry-content" + host + "{box-sizing:border-box;width:100%;max-width:none;min-width:0;padding-inline:0;margin-inline:0;border-inline:0;}",
@@ -28760,7 +28778,7 @@ function renderCreatorSource(input3, revision, hostId2) {
     "@media(max-width:760px){" + root + '[data-kind="guide"] .lw-body:has(.lw-guide-index){display:block;}' + root + " .lw-guide-index{margin-block-end:2em;}}",
     "@media(max-width:600px){" + root + " .lw-body{padding:24px 18px;}" + root + " .lw-diagram ol{display:grid;gap:.6em;}" + root + " .lw-title{padding:34px 20px;}}"
   ].join("\n");
-  return "<style>" + css + (museum?.css ?? "") + (data.schemaVersion === "4.0" ? richContentCss(root) : "") + animationOverrideCss(root + "[data-magic]", data) + '</style><article data-hrv-story="' + mountId + '" data-revision="' + revision + (page.nativeKind === "post" ? '" data-native-kind="post' : "") + (museum ? '" data-experience="museum-v' + data.experience.version : "") + '" data-hrv-classroom-page="' + id + '" data-kind="' + data.kind + '" data-palette="' + data.palette + '" data-magic="' + data.magic + '"><header class="lw-title"><p class="lw-kicker">' + safeText(data.pageLabels?.kicker ?? defaultKicker(data.kind, data.classroomStory)) + "</p><h1>" + formattedText(data.title, data.titleMarks, safeText) + "</h1></header>" + (museum?.html ?? collection(data.sections, data.photoLayout, data.kind, data.pageLabels)) + sourcesFooter(data.sections, data.experience?.version === 2 ? data.experience.decorations.map((item) => item.media) : [], data.pageLabels) + "</article>";
+  return "<style>" + css + (standardExhibit ? exhibitStyles(root + '[data-exhibit-presentation="museum"]') : "") + (museum?.css ?? "") + (data.schemaVersion === "4.0" ? richContentCss(root) : "") + animationOverrideCss(root + "[data-magic]", data) + '</style><article data-hrv-story="' + mountId + '" data-revision="' + revision + (page.nativeKind === "post" ? '" data-native-kind="post' : "") + (data.exhibitPresentation ? '" data-exhibit-presentation="museum' : "") + (museum ? '" data-experience="museum-v' + data.experience.version : "") + '" data-hrv-classroom-page="' + id + '" data-kind="' + data.kind + '" data-palette="' + data.palette + '" data-magic="' + data.magic + '"><header class="lw-title"><p class="lw-kicker">' + safeText(data.pageLabels?.kicker ?? defaultKicker(data.kind, data.classroomStory)) + "</p><h1>" + formattedText(data.title, data.titleMarks, safeText) + "</h1></header>" + (museum?.html ?? collection(data.sections, data.photoLayout, data.kind, data.pageLabels, standardExhibit)) + sourcesFooter(data.sections, data.experience?.version === 2 ? data.experience.decorations.map((item) => item.media) : [], data.pageLabels) + "</article>";
 }
 
 // src/modules/page-drafts/creator-source-build.ts

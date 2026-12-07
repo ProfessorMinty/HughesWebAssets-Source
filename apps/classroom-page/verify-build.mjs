@@ -185,6 +185,38 @@ try {
 		assert.notEqual(spawnSync(process.execPath,[builder,input,'1',join(scratch,name)]).status,0,name);
 	}
 	results.push({fixture:'weekly-learning',synthetic:true,noManufacturedUpdates:true,invalidSourcesRejected:3,...recap.result});
+	// The teacher's plan is private. The public repository rebuilds only the resulting exhibit blocks.
+	const stations=structuredClone(example.data.sections.slice(0,4));
+	assert.deepEqual(stations.map(section=>section.type),['heading','paragraph','heading','paragraph']);
+	stations[0].text='Inside the lens'; stations[1].text='Compare the two images.';
+	stations[2].text='At the slide table'; stations[3].text='Look closely at the specimen.';
+	for (const story of ['exploration','twwl']) {
+		const data={...example.data,classroomStory:story,exhibitPresentation:'museum',sections:stations};
+		const source={...example,page,data};
+		const initial=await storyBuild(source,1,'exhibit-'+story);
+		assert.match(initial.html,/<article [^>]*data-exhibit-presentation="museum"/);
+		assert.match(initial.html,/aria-label="Exhibit stations"/);
+		assert.equal((initial.html.match(/<section class="lw-chapter lw-exhibit-station"/g)??[]).length,2);
+		for (const heading of [stations[0],stations[2]]) {
+			assert.ok(initial.html.includes('href="#lw-chapter-'+heading.id+'"'));
+			assert.ok(initial.html.includes('id="lw-chapter-'+heading.id+'"'));
+		}
+		const changed=structuredClone(source);
+		changed.data.sections[3].text='The class saw a branching pattern.';
+		const later=await storyBuild(changed,2,'revised-exhibit-'+story);
+		assert.notEqual(initial.result.releaseSha256,later.result.releaseSha256);
+		assert.equal(initial.result.page,later.result.page);
+		assert.ok(later.html.includes(stations[1].text));
+		assert.ok(later.html.includes(changed.data.sections[3].text));
+		assert.ok(!later.html.includes(stations[3].text));
+		for (const [label,privateField] of Object.entries({activity:{handsOnActivity:'Private description'},tools:{activityUpdatePlan:{version:1,controls:[]}}})) {
+			const privatePath=join(scratch,'reject-'+story+'-'+label+'.json');
+			await writeFile(privatePath,JSON.stringify({...source,data:{...data,...privateField}}));
+			assert.notEqual(spawnSync(process.execPath,[builder,privatePath,'1',join(scratch,'reject-'+story+'-'+label)]).status,0);
+		}
+		results.push({fixture:'standard-museum-'+story,synthetic:true,stableIdentity:true,linkedStations:2,
+			privateFieldsRejected:2,immutableRetryVerified:true,...later.result});
+	}
 	console.log(JSON.stringify({verified:true,networkRequests:0,publicationPerformed:false,results},null,2));
 } finally {
 	// Only this process's freshly allocated temporary directory is removed.
