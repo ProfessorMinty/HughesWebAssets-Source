@@ -1,0 +1,10 @@
+{
+  "description": "Exact release descriptor digests captured from the preserved November 20 builder before the v4 update.",
+  "builderSha256": "5b0b253f3188added08633091e84eb44d6c66bc601059c992dd704e4611cddbd",
+  "releases": {
+    "existing-published-source-r2": "653b0f945494d9196b6ec54d2255766c8205f7c023e820f73a9ed775eb2aabf3",
+    "post-v2": "61764231bf8d3ec0d3ba1596c901d43ce69896359c3e7633ab44c33b62ff19ca",
+    "museum-page-v3": "91da742c588981d9e495c31d51042f9074b38074034fe843585b7e7e5664197a",
+    "museum-post-v3": "9b0e0ee874034d06219d8dc1e89a0b0ed36a2abc49cda6b52bcb652b728066aa"
+  }
+}

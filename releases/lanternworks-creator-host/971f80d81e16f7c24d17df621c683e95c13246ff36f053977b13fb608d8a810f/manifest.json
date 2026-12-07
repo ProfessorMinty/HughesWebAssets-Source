@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "application": "lanternworks-creator-host",
+  "releaseId": "971f80d81e16f7c24d17df621c683e95c13246ff36f053977b13fb608d8a810f",
+  "protocol": "lanternworks-creator-host-v1",
+  "source": {
+    "repository": "ProfessorMinty/lanternworks-hrv-studio",
+    "commit": "9014f83c96c77b6f664f9b27e0d1624535265a31"
+  },
+  "publicationRepository": "ProfessorMinty/HughesWebAssets-Source",
+  "artifacts": [
+    {
+      "path": "helper.js",
+      "bytes": 465152,
+      "sha256": "971f80d81e16f7c24d17df621c683e95c13246ff36f053977b13fb608d8a810f"
+    }
+  ]
+}

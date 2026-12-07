@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "status": "review-candidate-not-published",
+  "generatedAt": "2026-12-07T01:32:12.223164+00:00",
+  "sourceRepository": "ProfessorMinty/HughesWebAssets-Source",
+  "sourceBaseCommit": "7f99eeb0eb253300482bebb4e5072dfc5d07257c",
+  "sourceBaseRef": "lanternworks-classroom-pages",
+  "sourceCandidateParentCommit": "6a5b31014942e20e8510e8eb9f1ed3d86d6bdf03",
+  "studioRepository": "ProfessorMinty/lanternworks-hrv-studio",
+  "studioBaseCommit": "0fab67669dc8295401d0d69fabccb9508dcfcbd0",
+  "studioCandidateCommit": "ec51557df3ede4373682dda7392d4c1670e33457",
+  "studioCandidateIdentification": "All maintained builder inputs match the verified Studio tree 86e8be03c0dc00d9f59d03904c1805c7c13fe386.",
+  "command": "node tools/classroom-page-builder/package.mjs <Source>/apps/classroom-page/build/build.mjs",
+  "nodeVersion": "v24.22.3",
+  "builder": {
+    "path": "apps/classroom-page/build/build.mjs",
+    "bytes": 1149720,
+    "sha256": "a71e49dbb0263684b31fc7764e98429c0c82c4e93d6e9817345311b6ff440c1f"
+  },
+  "maintainedInputs": [
+    {
+      "path": "package-lock.json",
+      "gitBlobSha": "e4e7e131336c57c31db43e8ce7f34a596bcad687",
+      "sha256": "6424b23c31844832d824f1e185f3222f7eeee67ab87977e65aead88e01866192"
+    },
+    {
+      "path": "src/modules/page-drafts/classroom-url.ts",
+      "gitBlobSha": "6dd6270cb15912654ff53162597b59f5c9846e65",
+      "sha256": "3945cd5c96950b60131e56151fbdab4390b3145b0803211f22cc7f60c90bf911"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-animation.ts",
+      "gitBlobSha": "e98ceb0041a492d870349a8502d7b11f7962c92d",
+      "sha256": "26e2b57510e5b6ba9253ed48e558f2fd90535d9605b084fb750a873ce4ccb3e8"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-capabilities.ts",
+      "gitBlobSha": "4f8394e55bace0ea313f21b6722bf5d8254df593",
+      "sha256": "a9d641cf21cc22c10ee9a0aaa80d95a7b52731ea16a5b702486a359d90a08caf"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-content.ts",
+      "gitBlobSha": "82410894c1f7abc7fa4152c285c74d83a7892e92",
+      "sha256": "328121e6106e19c9f7144fedcb83abcafddfb4647b90e066e3a4222dea1d2ab1"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-experience.ts",
+      "gitBlobSha": "1e913bdcceac147c125e0ef1b8db324e6c728c90",
+      "sha256": "a5aea7d2812b8d1d894020c519ee870d02db637e86165f0ec57d41052af8d5d4"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-interactive.ts",
+      "gitBlobSha": "126ecb3d5cf3848788fbbc300e5a77aa0484082d",
+      "sha256": "cf833b8fb8c149e2687e4495d00feed94a07583e53eab004ddef9e4b2ccc8de7"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-museum-render.ts",
+      "gitBlobSha": "2375c8abe3f98a1a428b58c2a257e6863de0d91f",
+      "sha256": "e05caff74e714c49c63ff79918b0e1ed86787881e6d449ee4740d94bdbf32582"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-page-labels.ts",
+      "gitBlobSha": "55a3871fd2a98d517ce426d65f3b0b0e166d2140",
+      "sha256": "95db2961ceb1a316e8b84c9cb31b316906b6213681483006326e683b0697a37c"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-public-render.ts",
+      "gitBlobSha": "599d9352716cf2653e16f81f434dd67646d5b34e",
+      "sha256": "12b9e9552b539dc574dda5e5418a9cc253cf362b314746596de032fe2a2d3c91"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-rich-render.ts",
+      "gitBlobSha": "b19ed2bbb3387f5ba677903677ccebbfc620d7da",
+      "sha256": "4c33d42acfde55212b489aaa4f6cc7bd8c0c513c7a112f20077e7615384b820c"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-source-build.ts",
+      "gitBlobSha": "a2ed7f30f75a9a00ea426349a2a6c55174bb70b7",
+      "sha256": "317edabd5fb80f0fab93bbdfcaaffff674f82545a23f7e96353a16ab02348cdc"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-text-format.ts",
+      "gitBlobSha": "430945399ed4f24b27036dbd69049f3bc393903b",
+      "sha256": "350469bf6ce00fdd0f992142ce81680c80918e8e5c96b1434e012ed44d2b6217"
+    },
+    {
+      "path": "src/modules/page-drafts/creator-video.ts",
+      "gitBlobSha": "3fbff036b9a4514cfc50629eed060e4a5eb2330e",
+      "sha256": "60bbf564808c3ce49e519c7ce3862a86f66d7fbaa08bcd0acda0cc223ab365b2"
+    },
+    {
+      "path": "src/modules/page-drafts/exploration-updates.ts",
+      "gitBlobSha": "d561c71bff01cc0e86e2c06548214b577e186b1d",
+      "sha256": "edb3bb8518c960c11e23d80207f4a049eddd407ea6b65abd60fa06df6729bb50"
+    },
+    {
+      "path": "src/platform/errors.ts",
+      "gitBlobSha": "dc291ea7869f6791a7888b55cd945a47a9136d83",
+      "sha256": "cf42164bc2a6e31d7f2a2e84ddfb131cd957809f34c9a18240f8c0cf4dadc152"
+    },
+    {
+      "path": "src/platform/json.ts",
+      "gitBlobSha": "509ff8e324ca5f5b670302c9a3aec56b62358573",
+      "sha256": "91d3a3eb358bb0998eef639dc5639764b63f33a63e0c4a5e6209393c58e9b899"
+    },
+    {
+      "path": "tools/classroom-page-builder/cli.mjs",
+      "gitBlobSha": "cbd0e3d4c81175651c5b2ae034d2a47e00acbbb4",
+      "sha256": "44777eb238890127e4a3b209eda889f45d679142d6386eb6708f18ad5f4f462a"
+    },
+    {
+      "path": "tools/classroom-page-builder/package.mjs",
+      "gitBlobSha": "158ed7384c75e9799d733e01de7b9c45d663fac0",
+      "sha256": "229a6d3de917aae941004b2904f571bf9442fec272d876b11db93c51bfd0dc1f"
+    }
+  ],
+  "bundledDependencies": {
+    "zod": "4.6.6",
+    "parse5": "7.3.0",
+    "entities": "6.0.1"
+  },
+  "previousBuilder": {
+    "sourceCommit": "6a5b31014942e20e8510e8eb9f1ed3d86d6bdf03",
+    "studioCommit": "212505114116b314765ae9466356cef4da1b77c3",
+    "sha256": "982519f89d4a6de53d1689e1abd187a041ded971e6971dcab667b5bafeef6489",
+    "preservedReleaseDigests": "apps/classroom-page/fixtures/legacy-release-digests.json"
+  },
+  "verification": {
+    "verified": true,
+    "networkRequests": 0,
+    "publicationPerformed": false,
+    "results": [
+      {
+        "fixture": "existing-published-source-r2",
+        "exactLegacyBytes": true,
+        "page": "73c66b8a-7c4f-4d31-971a-ab1e19a24965",
+        "revision": 2,
+        "releaseSha256": "653b0f945494d9196b6ec54d2255766c8205f7c023e820f73a9ed775eb2aabf3"
+      },
+      {
+        "fixture": "post-v2",
+        "synthetic": true,
+        "immutableRetryVerified": true,
+        "exactLegacyBytes": true,
+        "page": "be2e6166-46bc-4949-89d2-6f066c0b148a",
+        "revision": 1,
+        "releaseSha256": "61764231bf8d3ec0d3ba1596c901d43ce69896359c3e7633ab44c33b62ff19ca"
+      },
+      {
+        "fixture": "museum-page-v3",
+        "synthetic": true,
+        "immutableRetryVerified": true,
+        "exactLegacyBytes": true,
+        "page": "ce4674ab-4c1e-4885-a47e-f01dcf8b73e5",
+        "revision": 1,
+        "releaseSha256": "91da742c588981d9e495c31d51042f9074b38074034fe843585b7e7e5664197a"
+      },
+      {
+        "fixture": "museum-post-v3",
+        "synthetic": true,
+        "immutableRetryVerified": true,
+        "exactLegacyBytes": true,
+        "page": "766ff143-5d0b-4a82-882f-381ae3d6bc82",
+        "revision": 1,
+        "releaseSha256": "9b0e0ee874034d06219d8dc1e89a0b0ed36a2abc49cda6b52bcb652b728066aa"
+      },
+      {
+        "fixture": "rich-page-v4",
+        "synthetic": true,
+        "immutableRetryVerified": true,
+        "richContentVersion": "4.0",
+        "structuredRasterAndPanelsVerified": true,
+        "invalidSourcesRejected": 4,
+        "page": "980470c9-0154-54e8-a03d-86b16bda5803",
+        "revision": 1,
+        "releaseSha256": "2dfc24d237a000e961a4532fe5ce54b841ac916cb1324d67dae177887a97e86d"
+      },
+      {
+        "fixture": "rich-post-v4",
+        "synthetic": true,
+        "immutableRetryVerified": true,
+        "richContentVersion": "4.0",
+        "structuredRasterAndPanelsVerified": true,
+        "invalidSourcesRejected": 4,
+        "page": "9133e3d3-17db-5368-bf1e-5a90a2fabf68",
+        "revision": 1,
+        "releaseSha256": "00276cf5962eb962a4bf29c307adc1de314ffe180a942ac928c2ffefe5222018"
+      },
+      {
+        "fixture": "synthetic-editor-media",
+        "synthetic": true,
+        "immutableRetryVerified": true,
+        "uploadedPhotoAndPanel": true,
+        "annotationsPreserved": true,
+        "blockPositionAndIdPreserved": true,
+        "videoPlayers": [
+          "YouTube",
+          "Vimeo",
+          "External player",
+          "Direct file"
+        ],
+        "page": "980470c9-0154-54e8-a03d-86b16bda5803",
+        "revision": 1,
+        "releaseSha256": "9ef077671bace1e24241df9726ea1a825c302346bcd344122174d087b86fe858"
+      },
+      {
+        "fixture": "exploration-dated-updates",
+        "synthetic": true,
+        "ordinaryRevision": true,
+        "stableIdentity": true,
+        "previousEntryRetained": true,
+        "immutableRetryVerified": true,
+        "page": "be2e6166-46bc-4949-89d2-6f066c0b148a",
+        "revision": 2,
+        "releaseSha256": "73cf83c7cc3110035f8cff1678753638302222a10175d2af83b483da4be5409c"
+      },
+      {
+        "fixture": "weekly-learning",
+        "synthetic": true,
+        "noManufacturedUpdates": true,
+        "invalidSourcesRejected": 3,
+        "page": "be2e6166-46bc-4949-89d2-6f066c0b148a",
+        "revision": 1,
+        "releaseSha256": "70f9666447cfede7c1eeb716bc95c1cd359103572240ca3dbaac716afa8b6d92"
+      },
+      {
+        "fixture": "standard-museum-exploration",
+        "synthetic": true,
+        "stableIdentity": true,
+        "linkedStations": 2,
+        "privateFieldsRejected": 2,
+        "immutableRetryVerified": true,
+        "page": "be2e6166-46bc-4949-89d2-6f066c0b148a",
+        "revision": 2,
+        "releaseSha256": "9d7618c6d54fd2fb9767c83cd0099697d32cdc375bbbb60ac51381ea906ad8d6"
+      },
+      {
+        "fixture": "standard-museum-twwl",
+        "synthetic": true,
+        "stableIdentity": true,
+        "linkedStations": 2,
+        "privateFieldsRejected": 2,
+        "immutableRetryVerified": true,
+        "page": "be2e6166-46bc-4949-89d2-6f066c0b148a",
+        "revision": 2,
+        "releaseSha256": "cd584a69d8bc4f04cd9f4d98c2910220f8cbfeda60c99237274f975d7c9c0180"
+      }
+    ]
+  },
+  "fixtureSources": [
+    {
+      "path": "apps/classroom-page/fixtures/legacy-release-digests.json",
+      "sha256": "db5667b0c916cc36c380f3890018afec683f7bff24f772328c96b472037abf72"
+    },
+    {
+      "path": "apps/classroom-page/fixtures/museum-page-v3.source.json",
+      "sha256": "2a935b649d4ac401c4d5af6578fa2d51e140f9e06df8a72c78b4f2847bd5ebd9"
+    },
+    {
+      "path": "apps/classroom-page/fixtures/museum-post-v3.source.json",
+      "sha256": "926b11d3ffea9be8427b387daee52687f08fee0c2bd74f36b9ac3498b6dce091"
+    },
+    {
+      "path": "apps/classroom-page/fixtures/post-v2.source.json",
+      "sha256": "8194921d0a7eac7240a26f8a594d7f2b1d2a7de3b963a29b3cb05680ad9bcb88"
+    },
+    {
+      "path": "apps/classroom-page/fixtures/rich-page-v4.source.json",
+      "sha256": "ea9f36da009a236514ae836e27493bdba57b56b4d9a6f06754778ba070aaff4a"
+    },
+    {
+      "path": "apps/classroom-page/fixtures/rich-post-v4.source.json",
+      "sha256": "6b822060a5c41691ae38f8f38a7fda44ab76aa1d21bc715a597a9e1ef586a23d"
+    },
+    {
+      "path": "apps/classroom-page/fixtures/synthetic-raster.json",
+      "sha256": "aa484510b899a3ba32ccb75a82dabde62c7646737cd101f568867ba6c682d8ce"
+    }
+  ],
+  "browserSmoke": {
+    "script": "apps/classroom-page/browser-smoke.mjs",
+    "workflow": ".github/workflows/classroom-page-renderer-ci.yml",
+    "plannedCases": 8,
+    "scope": "Synthetic legacy and rich Page/Post fixtures at desktop/mobile sizes; no model or signed-in host.",
+    "manualVisualReview": "pending",
+    "syntheticRasterLimitation": "A locally served synthetic PNG exercises decoding and geometry only. It is not an educational diagram, research, a reuse approval, or live image admission.",
+    "previousVerifiedRun": {
+      "url": "https://github.com/ProfessorMinty/HughesWebAssets-Source/actions/runs/47727099616",
+      "headCommit": "6a5b31014942e20e8510e8eb9f1ed3d86d6bdf03",
+      "offlineCasesPassed": 9,
+      "browserCasesPassed": 8
+    },
+    "status": "local-browser-and-offline-verified-awaiting-exact-head-ci",
+    "localRun": {
+      "browser": "HeadlessChrome/158.0.8127.107",
+      "casesPassed": 8,
+      "screenshots": 16,
+      "exceptions": 0,
+      "externalRequests": 0
+    }
+  },
+  "limitations": [
+    "Verification uses synthetic exhibits; it does not publish to Edublogs or run a model.",
+    "Both standard classroom museum displays are reconstructed from public section data. The teacher’s activity, update actions and unfilled values stay in private Studio. The prior release fixtures retain their original bytes."
+  ],
+  "localRegression": {
+    "synthetic": true,
+    "verified": true,
+    "immutableRetry": true,
+    "escapedMarkup": true,
+    "titleMarks": true,
+    "pageLabels": true,
+    "nestedPanelMarks": true,
+    "animationInstanceSize": true,
+    "independentParadeInstance": true,
+    "animationRateAndPause": true,
+    "removeDecoration": true,
+    "reducedMotion": true,
+    "marks": [
+      "bold",
+      "italic",
+      "underline"
+    ]
+  },
+  "verificationScript": {
+    "path": "apps/classroom-page/verify-build.mjs",
+    "sha256": "2d7b406acbfd5d056f0b116ae56fcf503d2934b8b225665e63b2c99aaf99e024"
+  }
+}
