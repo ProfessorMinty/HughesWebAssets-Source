@@ -8,7 +8,7 @@ function object(value: unknown): value is JsonObject {
 }
 
 function token(value: unknown): value is string {
-  return typeof value === "string" && /^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,127}$/.test(value);
+  return typeof value === "string" && /^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,159}$/.test(value);
 }
 
 function reference(value: unknown): value is ListEntry {

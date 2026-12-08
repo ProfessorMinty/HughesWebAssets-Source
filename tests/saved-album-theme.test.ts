@@ -20,16 +20,37 @@ function publishedRecipe() {
   };
 }
 
-function manifest(themes = [publishedRecipe()]) {
+function manifest(themes = [publishedRecipe()], selection = selected) {
   const data = structuredClone(fixture);
   // Names may change between the photo and album snapshots; the stable album ID owns the choice.
-  const albums = data.albums.map((album, i) => i === 0 ? { ...album, name: "Renamed science album", theme: selected } : album);
+  const albums = data.albums.map((album, i) => i === 0 ? { ...album, name: "Renamed science album", theme: selection } : album);
   return { ...data, albums, themeCatalog: { schema: "PhotoAlbumThemeCatalogV1", catalogVersion: "catalog-1", themes } };
 }
 
 afterEach(() => vi.restoreAllMocks());
 
 describe("saved album presentation", () => {
+  it.each(["themeId", "version", "assetId", "assetVersion"] as const)(
+    "reads a 160-character %s and falls back safely at 161", field => {
+      for (const length of [160, 161]) {
+        const recipe = publishedRecipe();
+        const id = "x".repeat(length);
+        if (field === "assetId") recipe.slots.banner[0]!.id = id;
+        else if (field === "assetVersion") recipe.slots.banner[0]!.version = id;
+        else recipe[field] = id;
+        const selection = { themeId: recipe.themeId, version: recipe.version };
+        const album = parseManifest(manifest([recipe], selection)).albums[0]!;
+        if (length > 160) {
+          expect(album.savedTheme).toBeNull();
+        } else {
+          expect(album.savedTheme?.themeId).toBe(recipe.themeId);
+          expect(album.savedTheme?.version).toBe(recipe.version);
+          expect(album.savedTheme?.slots.banner[0]).toEqual(recipe.slots.banner[0]);
+        }
+      }
+    },
+  );
+
   it.each(["unknown version", "incomplete", "unreviewed", "duplicate", "incorrect bucket", "different shard"])(
     "uses a neutral presentation and preserves photographs for a %s recipe", failure => {
       const recipe = publishedRecipe();
