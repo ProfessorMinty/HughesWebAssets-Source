@@ -1,14 +1,16 @@
 import type { AlbumTheme } from "./types";
 
-export type ThemeSlotName =
-  | "banner"
-  | "top-trim"
-  | "bottom-trim"
-  | "photo-frame"
-  | "corner-accent"
-  | "background"
-  | "divider"
-  | "decorations";
+export const themeSlotNames = [
+  "banner", "top-trim", "bottom-trim", "photo-frame", "corner-accent", "background", "divider", "decorations",
+] as const;
+export type ThemeSlotName = typeof themeSlotNames[number];
+
+export interface SavedAlbumTheme {
+  themeId: string;
+  version: string;
+  displayName: string;
+  slots: Record<ThemeSlotName, readonly { id: string; version: string; url: string }[]>;
+}
 
 export interface RuntimeThemeAsset {
   id: string;
@@ -163,9 +165,33 @@ export function recipeForTheme(theme: AlbumTheme): PhotoAlbumThemeRecipe {
   return PHOTO_ALBUM_THEME_RECIPES[theme];
 }
 
-export function applyThemeAssets(target: HTMLElement, theme: AlbumTheme): void {
-  const recipe = recipeForTheme(theme);
-  target.dataset.theme = theme;
+export function applyThemeAssets(target: HTMLElement, theme: AlbumTheme, saved?: SavedAlbumTheme | null): void {
+  if (saved) {
+    target.dataset.theme = "memory";
+    target.dataset.themeId = saved.themeId;
+    target.dataset.themeVersion = saved.version;
+    target.dataset.themeRecipe = saved.displayName;
+    for (const role of themeSlotNames) {
+      const layers = saved.slots[role].map(asset => `url("${asset.url}")`);
+      target.style.setProperty(`--hrv-slot-${role}`, layers.join(", "));
+    }
+    target.style.setProperty("--hrv-frame-border", `url("${saved.slots["photo-frame"][0]!.url}")`);
+    target.style.setProperty("--hrv-divider-border", `url("${saved.slots.divider[0]!.url}")`);
+    delete target.dataset.themeAssetPrimary;
+    delete target.dataset.themeAssetSecondary;
+    target.style.setProperty("--hrv-theme-art-primary", "var(--hrv-slot-decorations)");
+    target.style.setProperty("--hrv-theme-art-secondary", "var(--hrv-slot-corner-accent)");
+    return;
+  }
+  if (target.hasAttribute("data-theme-id")) {
+    delete target.dataset.themeId;
+    delete target.dataset.themeVersion;
+    target.style.removeProperty("--hrv-frame-border");
+    target.style.removeProperty("--hrv-divider-border");
+    for (const role of themeSlotNames) target.style.removeProperty(`--hrv-slot-${role}`);
+  }
+  const recipe = recipeForTheme(saved === null ? "memory" : theme);
+  target.dataset.theme = recipe.id;
   target.dataset.themeRecipe = recipe.label;
   const primary = recipe.slots.decorations[0];
   const secondary = recipe.slots.decorations[1];

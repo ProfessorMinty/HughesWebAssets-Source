@@ -2123,3 +2123,47 @@ body.hrv-lightbox-open {
 @keyframes hrv-greenhouse-sway { from { transform: rotate(-4deg) translate3d(0, 2px, 0); } to { transform: rotate(4deg) translate3d(-5px, -5px, 0); } }
 @keyframes hrv-observatory-orbit { 50% { transform: rotate(8deg) translate3d(-9px, 6px, 0) scale(1.035); } }
 @keyframes hrv-return-art { to { transform: translate3d(-7px, -7px, 0) rotate(3deg) scale(1.04); } }
+
+/* A saved, published theme decorates the existing album surfaces. The photo and
+   its keyboard/touch controls stay above any background or border artwork. */
+.hrv-album-card[data-theme-id] .hrv-album-card__portal {
+  background-image: linear-gradient(rgb(8 28 34 / 80%), rgb(8 28 34 / 88%)), var(--hrv-slot-background);
+  background-size: cover;
+}
+.hrv-album-card[data-theme-id] .hrv-album-card__frame,
+.hrv-photo-card[data-theme-id]::after {
+  border: 5px solid transparent;
+  border-image: var(--hrv-frame-border) 20% / 5px round;
+}
+.hrv-gallery-header[data-theme-id] .hrv-gallery-header__art-layer--primary {
+  background-image: var(--hrv-slot-banner);
+}
+.hrv-gallery-header[data-theme-id]::before,
+.hrv-gallery-header[data-theme-id]::after {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 7px;
+  background-image: var(--hrv-slot-top-trim);
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  border: 0;
+  opacity: .85;
+  pointer-events: none;
+}
+.hrv-gallery-header[data-theme-id]::after {
+  inset: auto 0 0;
+  background-image: var(--hrv-slot-bottom-trim);
+}
+.hrv-gallery[data-theme-id] {
+  background-image: linear-gradient(rgb(10 29 34 / 88%), rgb(10 29 34 / 94%)), var(--hrv-slot-background);
+  background-size: cover;
+}
+.hrv-album-return[data-theme-id] {
+  border-top: 5px solid transparent;
+  border-image: var(--hrv-divider-border) 15% 0 0 / 5px 0 0 repeat;
+}
+.hrv-lightbox[data-theme-id] .hrv-lightbox__media {
+  border: 4px solid transparent;
+  border-image: var(--hrv-frame-border) 20% / 4px round;
+}

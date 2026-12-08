@@ -61,7 +61,7 @@ export class PhotoGrid {
 
     const fragment = document.createDocumentFragment();
     for (const [index, photo] of this.photos.entries()) {
-      const theme = themeForAlbumName(photo.albumName);
+      const theme = photo.savedTheme !== undefined ? "memory" : themeForAlbumName(photo.albumName);
       const item = createElement("div", "hrv-photo-grid__item");
       item.setAttribute("role", "listitem");
       item.setAttribute("aria-posinset", String(index + 1));
@@ -71,7 +71,7 @@ export class PhotoGrid {
       const button = createElement("button", "hrv-photo-card is-photo-loading");
       button.type = "button";
       button.dataset.photoIndex = String(index);
-      applyThemeAssets(button, theme);
+      applyThemeAssets(button, theme, photo.savedTheme);
       button.setAttribute("aria-label", `Open photo ${index + 1} of ${this.photos.length} from ${photo.albumName}`);
 
       const image = createElement("img", "hrv-photo-card__image");

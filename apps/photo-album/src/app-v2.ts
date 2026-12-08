@@ -369,9 +369,9 @@ export class PhotoAlbumAppV2 {
       `${album.photos.length} ${album.photos.length === 1 ? "memory" : "memories"}`,
       year,
     );
-    applyThemeAssets(header, album.theme);
-    const recipe = recipeForTheme(album.theme);
-    const themeLabel = createElement("p", "hrv-gallery-header__theme-label", recipe.label);
+    applyThemeAssets(header, album.theme, album.savedTheme);
+    const themeLabelText = album.savedTheme?.displayName ?? recipeForTheme(album.theme).label;
+    const themeLabel = createElement("p", "hrv-gallery-header__theme-label", themeLabelText);
     const headerArt = createElement("div", "hrv-gallery-header__art");
     headerArt.setAttribute("aria-hidden", "true");
     headerArt.append(
@@ -382,14 +382,14 @@ export class PhotoAlbumAppV2 {
 
     const gallery = createElement("section", "hrv-gallery");
     gallery.setAttribute("aria-label", "Photos");
-    applyThemeAssets(gallery, album.theme);
+    applyThemeAssets(gallery, album.theme, album.savedTheme);
     const grid = new PhotoGrid(gallery, album.photos, {
       emptyMessage: "This album is ready, but no photos have been published into it yet.",
       onOpen: (index, button) => this.lightbox?.open(album.photos, index, button, (returnIndex) => grid.focusItem(returnIndex)),
     });
 
     const albumReturn = createElement("section", "hrv-album-return");
-    applyThemeAssets(albumReturn, album.theme);
+    applyThemeAssets(albumReturn, album.theme, album.savedTheme);
     const returnArt = createElement("span", "hrv-album-return__art");
     returnArt.setAttribute("aria-hidden", "true");
     const returnCopy = createElement("div", "hrv-album-return__copy");

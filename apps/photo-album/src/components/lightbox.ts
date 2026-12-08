@@ -171,7 +171,7 @@ export class PhotoLightbox {
   private render(): void {
     const photo = this.photos[this.index];
     if (!photo) return;
-    applyThemeAssets(this.dialog, themeForAlbumName(photo.albumName));
+    applyThemeAssets(this.dialog, themeForAlbumName(photo.albumName), photo.savedTheme);
     this.image.src = photo.galleryUrl;
     this.image.alt = photo.alt;
     this.albumLabel.textContent = photo.albumName;
