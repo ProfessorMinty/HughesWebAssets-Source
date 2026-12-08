@@ -1,3 +1,4 @@
+import { readSelectedTheme, readThemeCatalog } from "./theme-catalog";
 import { MANIFEST_TIMEOUT_MS } from "../config";
 import type {
   AlbumRecord,
@@ -66,12 +67,14 @@ function parseSource(value: unknown): ManifestSource | null {
   return source;
 }
 
-function parseAlbum(value: unknown, index: number): AlbumRecord {
+function parseAlbum(value: unknown, index: number, themes: ReturnType<typeof readThemeCatalog>): AlbumRecord {
   if (!isObject(value)) throw new ManifestError(`albums[${index}] must be an object.`);
   const count = typeof value.photoCount === "number" && value.photoCount >= 0
     ? Math.floor(value.photoCount)
     : null;
+  const savedTheme = readSelectedTheme(value.theme, themes);
   return {
+    ...(value.theme != null ? { savedTheme } : {}),
     id: requiredString(value.id, `albums[${index}].id`),
     name: requiredString(value.name, `albums[${index}].name`),
     declaredPhotoCount: count,
@@ -130,7 +133,8 @@ export function parseManifest(input: unknown): PhotoAlbumManifest {
   }
 
   const warnings: string[] = [];
-  const albums = input.albums.map(parseAlbum);
+  const themes = readThemeCatalog(input.themeCatalog);
+  const albums = input.albums.map((entry, index) => parseAlbum(entry, index, themes));
   const albumIds = new Set<string>();
   for (const album of albums) {
     if (albumIds.has(album.id)) throw new ManifestError(`Duplicate album id: ${album.id}.`);

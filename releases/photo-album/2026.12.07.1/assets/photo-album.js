@@ -1,0 +1,1 @@
+import{t as e}from"./entry-BHrVsCRY.js";export{e as mountPhotoAlbum};

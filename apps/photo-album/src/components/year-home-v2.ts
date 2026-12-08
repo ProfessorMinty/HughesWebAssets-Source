@@ -164,8 +164,8 @@ export class YearHomeV2 {
     options: YearHomeOptions,
   ): HTMLAnchorElement {
     const card = options.createLink(album.name, yearAlbumRoute(kind, schoolYear, album.id), "hrv-album-card");
-    const recipe = recipeForTheme(album.theme);
-    applyThemeAssets(card, album.theme);
+    const themeLabelText = album.savedTheme?.displayName ?? recipeForTheme(album.theme).label;
+    applyThemeAssets(card, album.theme, album.savedTheme);
     card.setAttribute("aria-label", `Open ${album.name}, ${album.photos.length} photos`);
 
     const portal = createElement("span", "hrv-album-card__portal");
@@ -207,7 +207,7 @@ export class YearHomeV2 {
     portal.append(artBack, media, frame, artFront);
 
     const body = createElement("span", "hrv-album-card__body");
-    const label = createElement("span", "hrv-album-card__theme-label", recipe.label);
+    const label = createElement("span", "hrv-album-card__theme-label", themeLabelText);
     body.append(
       label,
       createElement("strong", "hrv-album-card__title", album.name),

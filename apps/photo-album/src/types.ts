@@ -1,3 +1,5 @@
+import type { SavedAlbumTheme } from "./theme-recipes";
+
 export interface ManifestSource {
   type?: string;
   rootFolderId?: string;
@@ -5,12 +7,14 @@ export interface ManifestSource {
 }
 
 export interface AlbumRecord {
+  savedTheme?: SavedAlbumTheme | null;
   id: string;
   name: string;
   declaredPhotoCount: number | null;
 }
 
 export interface PhotoRecord {
+  savedTheme?: SavedAlbumTheme | null;
   id: string;
   revision: string | null;
   albumId: string;
