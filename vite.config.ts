@@ -13,8 +13,15 @@ export default defineConfig({
     sourcemap: true,
     target: "es2022",
     rollupOptions: {
+      // The Edublogs bootstrap imports the runtime; the standalone page mounts it.
+      // Keeping both entries prevents the HTML build from tree-shaking the public mount.
+      input: {
+        standalone: fileURLToPath(new URL("./apps/photo-album/index.html", import.meta.url)),
+        runtime: fileURLToPath(new URL("./apps/photo-album/src/entry.ts", import.meta.url)),
+      },
+      preserveEntrySignatures: "strict",
       output: {
-        entryFileNames: "assets/photo-album.js",
+        entryFileNames: (entry) => entry.name === "runtime" ? "assets/photo-album.js" : "assets/standalone.js",
         chunkFileNames: "assets/[name]-[hash].js",
         assetFileNames: (assetInfo) =>
           assetInfo.names.some((name) => name.endsWith(".css"))

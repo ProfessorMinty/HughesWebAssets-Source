@@ -1,5 +1,3 @@
-import { themeForAlbumName } from "../domain/albums";
-import { applyThemeAssets } from "../theme-recipes";
 import type { PhotoRecord } from "../types";
 import { clamp, createElement } from "../utils/dom";
 
@@ -61,17 +59,14 @@ export class PhotoGrid {
 
     const fragment = document.createDocumentFragment();
     for (const [index, photo] of this.photos.entries()) {
-      const theme = themeForAlbumName(photo.albumName);
       const item = createElement("div", "hrv-photo-grid__item");
       item.setAttribute("role", "listitem");
       item.setAttribute("aria-posinset", String(index + 1));
       item.setAttribute("aria-setsize", String(this.photos.length));
-      item.dataset.theme = theme;
 
       const button = createElement("button", "hrv-photo-card is-photo-loading");
       button.type = "button";
       button.dataset.photoIndex = String(index);
-      applyThemeAssets(button, theme);
       button.setAttribute("aria-label", `Open photo ${index + 1} of ${this.photos.length} from ${photo.albumName}`);
 
       const image = createElement("img", "hrv-photo-card__image");

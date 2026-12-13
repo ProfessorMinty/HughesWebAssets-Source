@@ -6,6 +6,8 @@ This repository contains source and build infrastructure only. Nothing here depl
 
 ## Photo Album status
 
+[Album motion and cover placement](docs/photo-album-motion.md) describes the saved-theme viewer, the automatic motion assignment for future themes and the staged `2026.12.13.1` build. The host pin and the artwork release have separate lifecycles.
+
 The current foundation provides:
 
 - a positional featured-memory carousel with persistent previous/current/next slides;
@@ -84,10 +86,10 @@ assets/photo-album.js
 assets/photo-album.css
 ```
 
-To stage the current permanent browser release after a successful build:
+To stage another browser release after a successful build, use a new, unused release number. The historical npm staging script uses a fixed number.
 
 ```powershell
-npm run stage:photo-album-release
+node tools/stage-photo-album-release.mjs $NewReleaseId
 ```
 
 Releases `2026.08.10.1` and `2026.08.10.2` are committed under `releases/photo-album/`. Published release directories are immutable; future source changes receive a new release identifier.

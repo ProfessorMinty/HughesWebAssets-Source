@@ -1,3 +1,4 @@
+import { animateCover, animateShelf } from "../album-motion";
 import type { PhotoYearDescriptor } from "../data/year-catalog";
 import type { PhotoAlbumRoute } from "../runtime/router-v2";
 import { applyThemeAssets, recipeForTheme } from "../theme-recipes";
@@ -80,6 +81,8 @@ export class YearHomeV2 {
 
     hero.append(copy, memoryMount);
     mount.append(hero, this.createAlbumSection(options), this.createYearDoorway(options));
+    const shelf = mount.querySelector<HTMLElement>(".hrv-album-shelf");
+    if (shelf) animateShelf(shelf);
   }
 
   destroy(): void {
@@ -164,8 +167,8 @@ export class YearHomeV2 {
     options: YearHomeOptions,
   ): HTMLAnchorElement {
     const card = options.createLink(album.name, yearAlbumRoute(kind, schoolYear, album.id), "hrv-album-card");
-    const recipe = recipeForTheme(album.theme);
-    applyThemeAssets(card, album.theme);
+    const themeLabelText = album.savedTheme?.displayName ?? recipeForTheme(album.theme).label;
+    applyThemeAssets(card, album.theme, album.savedTheme);
     card.setAttribute("aria-label", `Open ${album.name}, ${album.photos.length} photos`);
 
     const portal = createElement("span", "hrv-album-card__portal");
@@ -207,7 +210,7 @@ export class YearHomeV2 {
     portal.append(artBack, media, frame, artFront);
 
     const body = createElement("span", "hrv-album-card__body");
-    const label = createElement("span", "hrv-album-card__theme-label", recipe.label);
+    const label = createElement("span", "hrv-album-card__theme-label", themeLabelText);
     body.append(
       label,
       createElement("strong", "hrv-album-card__title", album.name),
@@ -220,6 +223,7 @@ export class YearHomeV2 {
     );
 
     card.replaceChildren(portal, body);
+    if (album.savedTheme) animateCover(card, album.savedTheme);
     return card;
   }
 

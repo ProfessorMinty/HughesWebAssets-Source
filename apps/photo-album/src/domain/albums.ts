@@ -11,7 +11,7 @@ export function themeForAlbumName(value: string): AlbumTheme {
 }
 
 export function themeForAlbum(album: AlbumRecord): AlbumTheme {
-  return themeForAlbumName(album.name);
+  return album.savedTheme !== undefined ? "memory" : themeForAlbumName(album.name);
 }
 
 export function buildAlbumCollection(manifest: PhotoAlbumManifest): AlbumCollection {
@@ -25,11 +25,16 @@ export function buildAlbumCollection(manifest: PhotoAlbumManifest): AlbumCollect
     else orphanedPhotoCount += 1;
   }
 
-  const albums = manifest.albums.map((album) => ({
-    ...album,
-    photos: photosByAlbum.get(album.id) ?? [],
-    theme: themeForAlbum(album),
-  }));
+  const albums = manifest.albums.map((album) => {
+    const photos = photosByAlbum.get(album.id) ?? [];
+    // Use membership, including in mixed galleries and when advancing through the lightbox.
+    const savedTheme = album.savedTheme;
+    return {
+      ...album,
+      photos: savedTheme !== undefined ? photos.map(photo => ({ ...photo, savedTheme })) : photos,
+      theme: themeForAlbum(album),
+    };
+  });
 
   return {
     albums,

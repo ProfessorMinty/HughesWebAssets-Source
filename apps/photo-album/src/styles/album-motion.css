@@ -1,0 +1,338 @@
+/* Painted page ornaments live outside the photo grid. */
+.hrv-photo-album .hrv-gallery-header[data-pieces~="top-trim"] .hrv-gallery-header__art {display:none}
+.hrv-photo-album .hrv-gallery-header[data-pieces~="divider"] {padding-bottom:65px}
+.hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-gallery-header__theme-label {position:relative;z-index:4}
+.hrv-photo-album .hrv-album-trim,.hrv-photo-album .hrv-album-divider {
+  pointer-events:none;display:block;position:absolute;background-repeat:no-repeat;background-size:contain;background-position:center
+}
+.hrv-photo-album .hrv-gallery-header .hrv-album-trim {
+  inset:13% 3.5% auto auto;width:34%;max-width:420px;height:73%;background-image:var(--hrv-slot-top-trim);
+  background-position:center top;filter:drop-shadow(0 6px 9px #0004)
+}
+.hrv-photo-album .hrv-gallery-header .hrv-album-divider {
+  height:48px;bottom:13px;left:35%;right:35%;background-image:var(--hrv-slot-divider)
+}
+.hrv-photo-album .hrv-gallery[data-pieces~="bottom-trim"] {position:relative;padding-bottom:136px}
+.hrv-photo-album .hrv-gallery .hrv-album-trim {
+  inset:auto 0 4px;height:111px;max-width:92%;margin:auto;background-image:var(--hrv-slot-bottom-trim);background-position:center bottom
+}
+.hrv-photo-album .hrv-gallery[data-pieces~="bottom-trim"]::after {display:none}
+.hrv-photo-album .hrv-album-return[data-pieces~="divider"] {border-top:none;border-image:none}
+@media(max-width:650px) {
+  .hrv-photo-album .hrv-gallery[data-pieces~="bottom-trim"] {padding-bottom:92px}
+  .hrv-photo-album .hrv-gallery .hrv-album-trim {height:73px;bottom:4px}
+}
+/* Artwork has its own play state. The featured carousel is a separate surface. */
+.hrv-photo-album .hrv-motion-actions { position:relative; z-index:9; display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.hrv-photo-album .hrv-gallery-header .hrv-motion-actions { margin:0 0 16px; width:max-content; max-width:100% }
+.hrv-photo-album .hrv-motion-actions .hrv-back-link {margin:0}
+.hrv-photo-album button.hrv-motion-toggle {
+  display:inline-flex; flex:none; align-items:center; gap:8px; line-height:1.25!important; min-height:36px;
+  padding:8px 13px!important; border:1px solid rgba(203,241,232,.34); border-radius:100px;
+  background:rgba(2,17,30,.48); color:#eafffc!important; font:650 var(--text-ui,16px)/1.25 system-ui,sans-serif!important;
+  box-shadow:none; letter-spacing:0; text-transform:none; cursor:pointer;
+}
+.hrv-photo-album button.hrv-motion-toggle:before { content:"";flex:none;width:9px;height:11px;box-sizing:border-box;
+  border:0 solid currentColor;border-inline-width:3px }
+.hrv-photo-album button.hrv-motion-toggle[data-paused=true]:before { width:0; height:0; border:6px solid transparent; border-right:0; border-left:9px solid currentColor }
+.hrv-photo-album button.hrv-motion-toggle:hover { background:rgba(25,66,77,.82);border-color:#b6e7dc }
+.hrv-photo-album button.hrv-motion-toggle:focus-visible { outline:3px solid #f6ce75;outline-offset:3px }
+.hrv-photo-album .hrv-album-shelf .hrv-motion-actions {flex-shrink:0;max-width:100%}
+.hrv-photo-album .hrv-album-shelf .hrv-motion-toggle {min-height:43px}
+.hrv-photo-album .hrv-gallery-header[data-album-motion] { isolation:isolate;min-height:232px }
+.hrv-photo-album .hrv-gallery-header[data-album-motion]>:is(h1,p,a) { position:relative;z-index:5 }
+.hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-gallery-header__art {z-index:2}
+.hrv-photo-album .hrv-album-card[data-album-motion] {isolation:isolate}
+.hrv-photo-album .hrv-magic, .hrv-photo-album .hrv-magic * {display:block; position:absolute; pointer-events:none!important; user-select:none}
+.hrv-photo-album .hrv-magic {inset:0; z-index:6; overflow:hidden;overflow:clip;isolation:isolate; contain:layout paint;
+ --shine:var(--art-gold,var(--theme-accent,#ffe598)); --tint:var(--art-leaf,var(--theme-accent-2,#b3e6ff));}
+.hrv-photo-album .hrv-gallery-header .hrv-magic {inset:21px 1px 5px;border-radius:27px;z-index:3;--flight-size:clamp(53px,5.1vw,86px)}
+.hrv-photo-album .hrv-album-card__portal .hrv-magic {--flight-size:43px}
+.hrv-photo-album .hrv-album-card[data-album-motion] .hrv-magic:after { content:"";position:absolute;z-index:2;inset:0;
+  background:linear-gradient(111deg,transparent 38%,#fff5cb10 42%,#ffffed7c 49%,#ffe9a433 53%,transparent 61%);
+  transform:translateX(-105%);mix-blend-mode:screen; opacity:.7;animation:hrv-luster 7.2s ease-in-out infinite;
+  mask-image:linear-gradient(black 0 14%,transparent 23% 76%,black 89% 100%) }
+.hrv-photo-album .hrv-album-card:nth-child(2n) .hrv-magic:after {animation-delay:-2.6s}
+.hrv-photo-album .hrv-album-card:nth-child(3n) .hrv-magic:after {animation-delay:-4.5s}
+.hrv-photo-album .hrv-album-card:nth-child(4n) .hrv-magic:after {animation-delay:-6.1s}
+@keyframes hrv-luster {0%,59%{transform:translateX(-100%)}87%,100%{transform:translateX(100%)}}
+.hrv-photo-album .hrv-magic-sprite {background-image:url(./album-actors.webp);background-size:400% 400%;background-repeat:no-repeat;background-position:var(--mx) var(--my)}
+.hrv-photo-album .hrv-magic-aura {right:1%;top:0; width:49%;height:100%; opacity:.78;
+  background:radial-gradient(ellipse at center, color-mix(in srgb,var(--tint) 30%,transparent),transparent 66%);
+  mix-blend-mode:screen; animation:hrv-theme-halo 5.4s ease-in-out infinite alternate}
+.hrv-photo-album .hrv-album-card__portal .hrv-magic-aura {width:38%;height:42%;right:-6%;top:68%}
+.hrv-photo-album .hrv-magic-flight {z-index:4;width:var(--flight-size);aspect-ratio:1;top:51%;right:28%;
+  animation:hrv-flight-bob 5s ease-in-out infinite;transform:translate3d(0,0,0);perspective:260px}
+.hrv-photo-album .hrv-magic-figure {inset:0;z-index:4;filter:drop-shadow(0 4px 4px #0b112960)}
+.hrv-photo-album .hrv-magic-bit {width:var(--s);height:var(--s);top:var(--y);left:var(--x);opacity:0;z-index:2;
+  animation:hrv-glint var(--t) ease-in-out var(--delay) infinite}
+.hrv-photo-album .hrv-magic-bit:not(.hrv-magic-sprite) {border-radius:50%;background:#fffbd0;
+ box-shadow:0 0 5px 1px var(--shine),0 0 11px 1px var(--shine)}
+.hrv-photo-album .hrv-gallery-header .hrv-magic-bit {left:calc(44% + var(--x) * .56)}
+.hrv-photo-album .hrv-album-card .hrv-magic-bit {top:calc(var(--y)*.15)}
+.hrv-photo-album .hrv-album-card .hrv-magic-bit:nth-of-type(2n) {top:calc(83% + var(--y)*.15)}
+.hrv-photo-album .hrv-magic-bit.hrv-magic-sprite {filter:drop-shadow(0 0 4px #ffe38b77)}
+@keyframes hrv-glint { 0%,100% {opacity:.08; transform:scale(.42) rotate(-15deg)} 45% {opacity:1;transform:scale(1.12) rotate(12deg)} 65%{opacity:.52;transform:scale(.78) rotate(5deg)}}
+@keyframes hrv-flight-bob {0%,100%{transform:rotate(-9deg) translateY(9%)}50%{transform:translate(15%,-21%) rotate(9deg)}}
+.hrv-photo-album [data-sky=stardust] .hrv-magic-streak,.hrv-photo-album [data-sky=clouds] .hrv-magic-streak{
+ top:1%; right:8%; width:142px; height:2px; opacity:0; transform-origin:100% 50%;
+ background:linear-gradient(90deg,white,#ffe1a6 4%,#ffe8bc88 32%,transparent);
+ filter:drop-shadow(0 0 5px #ffcb74);animation:hrv-falling-star 5.9s linear -1.4s infinite }
+.hrv-photo-album .hrv-album-card .hrv-magic-streak {display:none}
+@keyframes hrv-falling-star {0%,59%{opacity:0;transform:translate3d(165px,-32px,0) rotate(-24deg)}
+ 65%{opacity:.96} 75%{opacity:.85} 86%,100%{transform:translate3d(-350px,181px,0) rotate(-24deg);opacity:0} }
+.hrv-photo-album .hrv-magic-flight[data-path=orbit] {animation:hrv-flight-orbit 7.6s ease-in-out infinite}
+.hrv-photo-album .hrv-magic-flight:has([data-actor=rocket]){right:34%; top:49%; animation:hrv-rocket-arc 6.8s cubic-bezier(.32,0,.46,1) -1.4s infinite}
+.hrv-photo-album .hrv-magic-figure[data-actor=rocket]+.hrv-magic-wake {
+ top:79%;right:80%;height:15%;width:96%; transform-origin:100% 50%; transform:rotate(-43deg);filter:blur(2px);
+ background:linear-gradient(90deg,transparent,#ff642a77 72%,#fff3a3);border-radius:50%;animation:hrv-jet .49s ease-in-out infinite alternate}
+@keyframes hrv-jet {to{transform:rotate(-46deg) scaleX(.62);opacity:.76}}
+@keyframes hrv-rocket-arc {
+  0%{opacity:0;transform:translate3d(-150%,130%,0) rotate(9deg) scale(.58)}
+  12%{opacity:1} 35%{transform:translate3d(-20%,5%,0) rotate(-8deg) scale(1)}
+  57%{transform:translate3d(31%,-18%,0) rotate(10deg)}
+  86%{opacity:1} 100%{opacity:0;transform:translate3d(217%,-312%,0) rotate(-12deg) scale(.52)}
+}
+@keyframes hrv-flight-orbit {0%,100%{transform:translate3d(-21%,4%,0) rotate(-10deg) scale(.96)}
+ 26%{transform:translate3d(-8%,-43%,0) rotate(4deg) scale(.89)}
+ 50%{transform:translate3d(44%,-20%,0) rotate(13deg) scale(.97)}
+ 78%{transform:translate3d(16%,16%,0) rotate(3deg) scale(1.08)}}
+.hrv-photo-album [data-sky=scan] .hrv-magic-streak {top:0;left:44%;right:-1%;height:2px;opacity:0;
+ background:linear-gradient(90deg,transparent,#93faff,transparent);box-shadow:0 0 11px #55e4fb;
+ animation:hrv-prism 4.8s linear -1.2s infinite}
+@keyframes hrv-prism {0%,100%{transform:translateY(0);opacity:0}18%,64%{opacity:.67}82%,99%{transform:translateY(245px);opacity:0}}
+.hrv-photo-album [data-sky=scan] .hrv-magic-bit:not(.hrv-magic-sprite){box-shadow:0 0 5px 1px #85e9ff,0 0 20px 2px #99c3ff}
+.hrv-photo-album .hrv-magic-flight[data-path=turn]{animation:hrv-flight-bob 4.7s ease-in-out infinite}
+.hrv-photo-album .hrv-magic-flight[data-path=turn] .hrv-magic-figure{animation:hrv-medal 6s ease-in-out infinite}
+@keyframes hrv-medal {0%,55%,100%{transform:rotateY(0deg)} 86%,100%{transform:rotateY(360deg)}}
+.hrv-photo-album .hrv-magic-flight[data-path=swim] {right:0;top:60%;animation:hrv-current 8.4s linear -3.1s infinite}
+.hrv-photo-album .hrv-magic-flight[data-path=swim] .hrv-magic-figure {animation:hrv-fin 1.7s ease-in-out infinite alternate}
+@keyframes hrv-current {
+ 0%{transform:translate3d(120%,18%,0)}18%{transform:translate3d(-4vw,-5%,0)}
+ 36%{transform:translate3d(-12vw,21%,0)}65%{transform:translate3d(-26vw,-9%,0);opacity:1}
+ 87%{transform:translate3d(-37vw,-41%,0);opacity:1}98%,100%{transform:translate3d(-43vw,-64%,0);opacity:0}
+}
+@keyframes hrv-fin {from{transform:rotate(-8deg) rotateY(-18deg)}to{transform:rotate(4deg) rotateY(19deg)}}
+.hrv-photo-album [data-sky=bubbles] .hrv-magic-bit:not(.hrv-magic-sprite) {
+ border:1px solid #c9f6ff9f;box-shadow:0 0 6px #6ce5ef65,inset -2px -3px 3px #5eeaff60;
+ background:radial-gradient(circle at 28% 25%,#fff 0 9%,transparent 17%),radial-gradient(circle at 60% 80%,#6dcff64a,transparent);animation-name:hrv-bubbles;top:100%}
+.hrv-photo-album .hrv-magic-current {top:-36%;right:-8%;height:182%;width:59%;opacity:.55;transform:skew(-19deg);
+ background:repeating-linear-gradient(90deg,transparent,#74e4ec35 3%,#90fff719 6%,transparent 14%);mask-image:linear-gradient(black,transparent);animation:hrv-tide 5.5s ease-in-out infinite alternate}
+@keyframes hrv-tide {to{transform:skew(-9deg) translateX(-8%);opacity:.95}}
+@keyframes hrv-bubbles { 0%{opacity:0;transform:scale(.58)} 12%,78%{opacity:.9}
+ 38%{transform:translate3d(var(--wind),-100px,0) scale(.8)} 72%{transform:translate3d(calc(-.4 * var(--wind)),-175px,0) scale(1)}
+ 100%{opacity:0;transform:translate3d(var(--wind),-251px,0) scale(1.16)} }
+.hrv-photo-album [data-sky=leaves] .hrv-magic-bit.hrv-magic-sprite,
+.hrv-photo-album [data-sky=snowfall] .hrv-magic-bit,
+.hrv-photo-album [data-sky=petals] .hrv-magic-bit.hrv-magic-sprite,
+.hrv-photo-album [data-sky=confetti] .hrv-magic-bit {top:0;animation-name:hrv-swirls;animation-timing-function:linear}
+.hrv-photo-album [data-sky=confetti] .hrv-magic-bit:not(.hrv-magic-sprite) {width:6px;height:10px;box-shadow:none;border-radius:1px;background:var(--shine)}
+.hrv-photo-album [data-sky=confetti] .hrv-magic-bit:nth-of-type(2n) {background:var(--tint)}
+.hrv-photo-album [data-sky=confetti] .hrv-magic-bit:nth-of-type(5n) {background:#ff90a0}
+@keyframes hrv-swirls {
+ 0%{transform:translate3d(0,-20px,0) rotate(20deg);opacity:0} 10%{opacity:1}
+ 29%{transform:translate3d(var(--wind),54px,0) rotate(-51deg) rotateY(48deg)}
+ 60%{transform:translate3d(calc(-.5 * var(--wind)),142px,0) rotate(108deg) rotateY(-24deg)}
+ 78%{opacity:.96} 100%{transform:translate3d(var(--wind),275px,0) rotate(210deg) rotateY(35deg);opacity:0}
+}
+.hrv-photo-album .hrv-magic-flight[data-path=tumble],.hrv-photo-album .hrv-magic-flight[data-path=fall]{animation:hrv-swirls 8.4s linear -4s infinite;top:0;--wind:44px}
+.hrv-photo-album .hrv-magic-flight[data-path=flutter] {animation:hrv-flutter 7.3s ease-in-out infinite}
+.hrv-photo-album .hrv-magic-figure[data-actor=butterfly] {background-image:none;perspective:220px}
+.hrv-photo-album .hrv-magic-wing {inset:0;transform-origin:50% 50%;animation:hrv-wing .43s ease-in-out infinite alternate}
+.hrv-photo-album .hrv-magic-wing--left {clip-path:inset(0 50% 0 0);--wing:55deg}
+.hrv-photo-album .hrv-magic-wing--right {clip-path:inset(0 0 0 50%);--wing:-55deg}
+@keyframes hrv-wing {from{transform:rotateY(0deg)}to{transform:rotateY(var(--wing))}}
+@keyframes hrv-flutter {0%,100%{transform:translate3d(6%,10%,0) rotate(-22deg)} 26%{transform:translate3d(-107%,-53%,0) rotate(-24deg)}
+ 57%{transform:translate3d(-10%,-89%,0) rotate(36deg)} 78%{transform:translate3d(76%,-27%,0) rotate(13deg)} }
+.hrv-photo-album .hrv-magic-flight[data-path=hover] { animation:hrv-hover 5.5s ease-in-out infinite;right:32% }
+@keyframes hrv-hover {0%,100%{transform:translate3d(0,10%,0) rotate(1deg)} 24%{transform:translate3d(-76%,-38%,0) rotate(-8deg)}
+ 37%{transform:translate3d(-70%,-32%,0) rotate(-2deg)} 65%{transform:translate3d(20%,-15%,0) rotate(14deg)}78%{transform:translate3d(24%,-21%,0) rotate(8deg)}}
+.hrv-photo-album [data-sky=spores] .hrv-magic-bit:not(.hrv-magic-sprite),
+.hrv-photo-album [data-sky=pollen] .hrv-magic-bit:not(.hrv-magic-sprite),.hrv-photo-album [data-sky=embers] .hrv-magic-bit:not(.hrv-magic-sprite) {animation-name:hrv-pollen;box-shadow:0 0 5px 2px #ffde74b8,0 0 13px 2px #c1ff5599}
+@keyframes hrv-pollen {0%,100%{opacity:0;transform:translate3d(0,40px,0) scale(.4)}
+ 31%{opacity:.95;transform:translate3d(var(--wind),9px,0) scale(1.2)}
+ 73%{opacity:.74;transform:translate3d(calc(-.4 * var(--wind)),-40px,0) scale(.65)}98%{opacity:0;transform:translate3d(6px,-96px,0)}}
+.hrv-photo-album .hrv-magic-flight[data-path=firefly]{animation:hrv-glowflight 7.6s ease-in-out infinite;right:31%;top:52%}
+@keyframes hrv-glowflight {0%,100%{transform:translate3d(1%,0,0) rotate(23deg)}24%{transform:translate3d(90%,-42%,0) rotate(28deg)}
+ 52%{transform:translate3d(-22%,-112%,0) rotate(-29deg)}83%{transform:translate3d(-160%,9%,0) rotate(-36deg)} }
+.hrv-photo-album .hrv-magic-figure[data-actor=firefly]+.hrv-magic-wake{width:64%;height:64%;left:18%;bottom:-1%;z-index:6;
+ background:radial-gradient(circle,white,#fff59d77 28%,transparent 69%);border-radius:50%;animation:hrv-tailglow 1.7s ease-in-out infinite alternate}
+@keyframes hrv-tailglow {from{box-shadow:0 0 16px 8px #ffe6693b;opacity:.18}to{box-shadow:0 0 24px 9px #fee35466;opacity:1}}
+.hrv-photo-album .hrv-magic-flight[data-path=rise]{animation:hrv-wind 8s ease-in-out infinite}
+@keyframes hrv-wind {0%,100%{transform:translate3d(-50%,18%,0) rotate(-6deg)}50%{transform:translate3d(40%,-62%,0) rotate(4deg)}}
+.hrv-photo-album .hrv-magic-flight[data-path=fly]{animation:hrv-rocket-arc 6.3s ease-in-out -1.6s infinite}
+.hrv-photo-album [data-sky=melody] .hrv-magic-bit.hrv-magic-sprite {animation-name:hrv-bubbles;top:100%}
+.hrv-photo-album .hrv-magic-flight[data-path=waltz]{animation:hrv-dance 3.9s ease-in-out infinite}
+@keyframes hrv-dance {0%,100%{transform:translate(0,10%) rotate(7deg)}28%{transform:translate(-25%,-32%) rotate(-13deg)}60%{transform:translate(42%,-63%) rotate(5deg)}82%{transform:translate(32%,-25%) rotate(10deg)}}
+/* Keep the cover window still. Characters move around the perimeter only. */
+.hrv-photo-album .hrv-album-card .hrv-magic .hrv-magic-flight {
+ right:2%;top:auto; bottom:3%; animation:hrv-corner 4.9s ease-in-out -.9s infinite alternate;opacity:1 }
+.hrv-photo-album .hrv-album-card[data-album-motion=stars] .hrv-magic .hrv-magic-flight {
+  right:45%;bottom:auto;top:0%;--flight-size:36px;animation:hrv-cover-orbit 5.6s ease-in-out -1.2s infinite alternate }
+.hrv-photo-album .hrv-album-card .hrv-magic .hrv-magic-flight[data-path=swim] {right:0;bottom:.5%;animation:hrv-reef-pass 7.9s linear -2.4s infinite}
+.hrv-photo-album .hrv-album-card .hrv-magic .hrv-magic-flight[data-path=firefly] {right:1%;bottom:1%;animation:hrv-trace 6.2s ease-in-out infinite alternate}
+.hrv-photo-album .hrv-album-card .hrv-magic .hrv-magic-flight[data-path=hover],
+.hrv-photo-album .hrv-album-card .hrv-magic .hrv-magic-flight[data-path=flutter] {animation:hrv-buzz 6.3s ease-in-out infinite}
+.hrv-photo-album .hrv-album-card .hrv-magic .hrv-magic-flight:has([data-actor=apple]) {top:0;right:1%;bottom:auto;transform-origin:center top;animation:hrv-swing 3.4s ease-in-out infinite alternate}
+.hrv-photo-album .hrv-album-card .hrv-magic-bit:nth-of-type(2n+1){left:3%}
+.hrv-photo-album .hrv-album-card .hrv-magic-bit:nth-of-type(2n){left:92%}
+.hrv-photo-album .hrv-album-card .hrv-magic-bit {--wind:6px!important}
+.hrv-photo-album .hrv-album-card .hrv-magic-bit.hrv-magic-sprite {width:14px;height:14px}
+.hrv-photo-album .hrv-album-card .hrv-magic-current {width:36%;right:-14%}
+.hrv-photo-album .hrv-album-card[data-album-motion] .hrv-album-card__portal::after {mask-image:linear-gradient(black,transparent 24% 76%,black)}
+@keyframes hrv-corner {from{transform:translate(-15%,0) rotate(-7deg)}to{transform:translate(14%,-29%) rotate(9deg)}}
+@keyframes hrv-swing {from{transform:rotate(-21deg)}to{transform:rotate(20deg)}}
+@keyframes hrv-buzz {0%,100%{transform:translate(0,4%) rotate(-18deg)}25%{transform:translate(-76%,6%) rotate(-14deg)}55%{transform:translate(10%,-26%) rotate(28deg)}77%{transform:translate(10%,-81%) rotate(-11deg)}}
+@keyframes hrv-cover-orbit {
+  0%{transform:translate(-138%,24%) rotate(-12deg)}
+  50%{transform:translate(0,4%) rotate(0)}
+  100%{transform:translate(147%,23%) rotate(15deg)}}
+@keyframes hrv-reef-pass {0%{transform:translate(120%,-15%)}25%{transform:translate(-93%,8%)}55%{transform:translate(-301%,-9%)}80%{transform:translate(-510%,12%)}100%{transform:translate(-730%,-8%)}}
+@keyframes hrv-trace {0%{transform:translate(-90%,0) rotate(32deg)}29%{transform:translate(-12%,-27%) rotate(14deg)}65%{transform:translate(19%,-160%) rotate(-17deg)}100%{transform:translate(0,-353%) rotate(-31deg)}}
+/* Hold animated page art outside the photograph grid. */
+.hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-album-trim {z-index:2;transform-origin:50% 1%;animation:hrv-sway 4.6s ease-in-out infinite alternate}
+.hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-album-divider {z-index:3;animation:hrv-lilt 4.8s ease-in-out infinite}
+.hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-album-divider:before {position:absolute;content:"";inset:35% 19%;filter:blur(8px);background:var(--art-gold,var(--theme-accent));z-index:-1;animation:hrv-lantern 2.7s ease-in-out infinite alternate}
+.hrv-photo-album .hrv-gallery-header[data-sky=leaves] .hrv-album-trim {animation-duration:6.5s}
+.hrv-photo-album .hrv-gallery-header[data-sky=petals] .hrv-album-trim {animation-duration:5.6s}
+.hrv-photo-album .hrv-gallery-header[data-sky=spores] .hrv-album-trim {animation-duration:6.2s}
+.hrv-photo-album .hrv-gallery-header[data-sky=scan] .hrv-album-trim {animation-duration:5.4s}
+.hrv-photo-album .hrv-gallery-header[data-sky=bubbles] .hrv-album-trim {animation-duration:3.4s}
+.hrv-photo-album .hrv-gallery-header[data-sky=stardust] .hrv-album-trim {animation-duration:4.2s}
+.hrv-photo-album .hrv-gallery-header[data-album-motion]:not([data-pieces~="top-trim"]) .hrv-magic-flight {--flight-size:clamp(77px,8vw,123px);right:19%;top:32%}
+.hrv-photo-album .hrv-gallery-header[data-album-motion]:not([data-pieces~="top-trim"]) .hrv-magic-flight[data-path=swim] {right:0}
+@keyframes hrv-sway {from{transform:rotate(-3deg)}to{transform:rotate(3.3deg)}}
+@keyframes hrv-lilt {0%,100%{transform:translateY(3px)}50%{transform:translateY(-4px)}}
+@keyframes hrv-lantern {from{opacity:.12}to{opacity:.44}}
+.hrv-photo-album .hrv-gallery[data-album-motion]>.hrv-album-trim {animation:hrv-lilt 6.2s ease-in-out infinite}
+.hrv-photo-album .hrv-gallery[data-album-motion]::before {background:linear-gradient(90deg,transparent,var(--theme-accent) 32%,#fff5ca 50%,var(--theme-accent) 68%,transparent) 0 0 / 50% 100% no-repeat;
+ animation:hrv-reflection 7s ease-in-out infinite alternate}
+@keyframes hrv-reflection {from{background-position:-80% 0}to{background-position:175% 0}}
+.hrv-photo-album .hrv-album-return[data-album-motion] .hrv-magic-badge {
+ width:74px;aspect-ratio:1;display:block;position:absolute;right:5%;top:calc(50% - 38px);
+ pointer-events:none;animation:hrv-return-art 6.2s ease-in-out infinite alternate;filter:drop-shadow(0 5px 8px #07121966) }
+.hrv-photo-album .hrv-album-return[data-album-motion] .hrv-album-return__art {display:none}
+.hrv-photo-album .hrv-album-return[data-album-motion] {padding-right:clamp(130px,14vw,188px)!important}
+.hrv-photo-album .hrv-album-card[data-album-motion] .hrv-album-card__art {display:none}
+.hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-gallery-header__art-layer--primary {animation:hrv-sway 5.2s ease-in-out infinite alternate}
+.hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-gallery-header__art-layer--secondary {animation:hrv-lilt 6.2s ease-in-out infinite}
+.hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-gallery-header__art {max-width:30%;right:4%}
+@media(min-width:651px) {
+ .hrv-photo-album .hrv-gallery-header[data-album-motion]>:is(h1,p){max-width:min(51vw,740px)}
+ .hrv-photo-album .hrv-gallery-header[data-album-motion] {min-height:240px;padding-top:44px;padding-left:32px}
+ .hrv-photo-album .hrv-gallery-header[data-album-motion][data-pieces~="top-trim"] {min-height:265px}
+ .hrv-photo-album .hrv-gallery-header .hrv-magic {clip-path:inset(0 0 0 max(52%,100% - 690px))}
+}
+@media(max-width:900px){
+ .hrv-photo-album .hrv-album-shelf__heading:has(.hrv-motion-actions) {flex-wrap:wrap;gap:14px;min-width:0}
+ .hrv-photo-album .hrv-motion-actions {gap:6px}
+ .hrv-photo-album .hrv-album-return[data-album-motion] {padding-right:103px!important;padding-bottom:28px!important}
+ .hrv-photo-album .hrv-album-return[data-album-motion] .hrv-magic-badge {right:2%;width:66px}
+}
+@media(max-width:650px){
+ .hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-motion-actions {margin-bottom:15px;gap:6px;justify-content:space-between;width:100%}
+ .hrv-photo-album .hrv-gallery-header .hrv-motion-actions .hrv-back-link,.hrv-photo-album .hrv-gallery-header button.hrv-motion-toggle {
+   font-size:var(--text-ui,16px)!important;min-height:40px;box-sizing:border-box;padding:7px 9px!important;gap:5px}
+ .hrv-photo-album .hrv-album-shelf .hrv-motion-actions {flex-wrap:wrap;gap:7px}
+ .hrv-photo-album .hrv-album-shelf .hrv-motion-actions :is(.hrv-motion-toggle,.hrv-button) {min-height:40px!important;padding-inline:12px!important;font-size:var(--text-ui,16px)!important}
+ .hrv-photo-album .hrv-gallery-header[data-album-motion] {padding:34px 16px 115px;min-height:261px}
+ .hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-eyebrow {margin-top:0!important}
+ .hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-gallery-header__art,
+ .hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-album-trim {top:auto;bottom:9px;width:56%;right:2%;max-width:222px;height:91px;background-position:center}
+ .hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-album-divider {bottom:24px;left:4%;right:61%;height:37px}
+ .hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-magic {inset:auto 0 5px 0;height:106px;--flight-size:45px}
+ .hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-magic-bit {left:var(--x)}
+ .hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-magic-flight {top:23%;right:48%}
+ .hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-magic-flight[data-path=swim] {right:0;top:47%;animation-name:hrv-mobile-swim}
+ .hrv-photo-album .hrv-gallery-header[data-album-motion]:not([data-pieces~="top-trim"]) .hrv-magic-flight {top:21%;right:37%;--flight-size:57px}
+ .hrv-photo-album .hrv-gallery-header .hrv-magic-flight:is([data-path=tumble],[data-path=fall]){top:0;animation-name:hrv-swing}
+ .hrv-photo-album .hrv-gallery-header .hrv-magic-flight[data-path=firefly]{top:50%;right:43%;--flight-size:39px}
+ .hrv-photo-album .hrv-album-return[data-album-motion] {padding:26px 18px!important}
+ .hrv-photo-album .hrv-album-return[data-album-motion] .hrv-magic-badge {top:16px;right:12px;width:34px}
+ .hrv-photo-album .hrv-album-return[data-album-motion] .hrv-album-return__title {padding-right:29px}
+}
+@keyframes hrv-mobile-swim {0%{transform:translate(115%,6%)}36%{transform:translate(-33vw,-30%)}72%{transform:translate(-69vw,14%)}100%{transform:translate(-107vw,-35%)}}
+/* Covers from prior years and new themes share one artwork control.
+   Never freeze the carousel, thumbnail loading, lightbox or navigation. */
+.hrv-photo-album[data-art-paused=true] .hrv-album-shelf:has(.hrv-motion-toggle) .hrv-album-card__portal::after,
+.hrv-photo-album[data-art-paused=true] .hrv-album-shelf:has(.hrv-motion-toggle) .hrv-album-card__art,
+.hrv-photo-album[data-art-paused=true] :is(.hrv-magic,.hrv-magic *,.hrv-album-trim,.hrv-album-divider,.hrv-magic-badge),
+.hrv-photo-album[data-art-paused=true] :is(.hrv-magic,.hrv-magic *)::after,
+.hrv-photo-album[data-art-paused=true] :is(.hrv-magic *,.hrv-album-divider,.hrv-gallery[data-album-motion])::before,
+.hrv-photo-album[data-art-paused=true] .hrv-main:has(.hrv-gallery-header .hrv-motion-toggle)::before,
+.hrv-photo-album[data-art-paused=true] .hrv-main:has(.hrv-gallery-header .hrv-motion-toggle)::after,
+.hrv-photo-album[data-art-paused=true] .hrv-gallery-header:has(.hrv-motion-toggle)::after,
+.hrv-photo-album[data-art-paused=true] .hrv-gallery-header:has(.hrv-motion-toggle) .hrv-gallery-header__art::before,
+.hrv-photo-album[data-art-paused=true] .hrv-gallery-header:has(.hrv-motion-toggle) .hrv-gallery-header__art-layer,
+.hrv-photo-album[data-art-paused=true] .hrv-gallery-header:has(.hrv-motion-toggle) ~ .hrv-album-return .hrv-album-return__art {
+  animation-play-state:paused!important
+}
+/* Retain the existing theme colors for unlisted IDs. The selectors here
+   are limited to the animated surfaces, never the featured photographs. */
+.hrv-photo-album [data-album-motion][data-theme-id="100th-day-of-school"] { --art-deep:#122847; --art-base:#184567; --art-gold:#ffd25a; --art-pop:#ff7353; --art-leaf:#65dfc4; }
+.hrv-photo-album [data-album-motion][data-theme-id="apple-orchard"] { --art-deep:#1e352c; --art-base:#274c3c; --art-gold:#ffd174; --art-pop:#f75549; --art-leaf:#b3db6b; }
+.hrv-photo-album [data-album-motion][data-theme-id="autumn-harvest"] { --art-deep:#412532; --art-base:#663b35; --art-gold:#fbb948; --art-pop:#f4793d; --art-leaf:#c7d078; }
+.hrv-photo-album [data-album-motion][data-theme-id="awards-achievement"] { --art-deep:#251e47; --art-base:#453768; --art-gold:#ffb936; --art-pop:#ff666b; --art-leaf:#70d5db; }
+.hrv-photo-album [data-album-motion][data-theme-id="back-to-school"] { --art-deep:#122944; --art-base:#20436b; --art-gold:#ffd04b; --art-pop:#f56e47; --art-leaf:#51d7cd; }
+.hrv-photo-album [data-album-motion][data-theme-id="birthday-friendship"] { --art-deep:#4b2847; --art-base:#753d63; --art-gold:#ffd27b; --art-pop:#ff79a8; --art-leaf:#7be6d7; }
+.hrv-photo-album [data-album-motion][data-theme-id="book-fair"] { --art-deep:#352640; --art-base:#53385b; --art-gold:#f6bc57; --art-pop:#fa7862; --art-leaf:#89d4b8; }
+.hrv-photo-album [data-album-motion][data-theme-id="botanical-garden-greenhouse"] { --art-deep:#103830; --art-base:#115046; --art-gold:#f7c97a; --art-pop:#f99279; --art-leaf:#8fdda9; }
+.hrv-photo-album [data-album-motion][data-theme-id="butterflies-bugs"] { --art-deep:#33265a; --art-base:#4b3971; --art-gold:#ffd05a; --art-pop:#ff8c78; --art-leaf:#7fe3da; }
+.hrv-photo-album [data-album-motion][data-theme-id="classic-classroom-memories"] { --art-deep:#213935; --art-base:#2e4b44; --art-gold:#f1c65a; --art-pop:#ff8865; --art-leaf:#85d9b7; }
+.hrv-photo-album [data-album-motion][data-theme-id="classroom-celebration"] { --art-deep:#143253; --art-base:#18486c; --art-gold:#ffcc62; --art-pop:#ff6981; --art-leaf:#67dfcf; }
+.hrv-photo-album [data-album-motion][data-theme-id="community-helpers"] { --art-deep:#19304b; --art-base:#245577; --art-gold:#ffc95b; --art-pop:#ff6c63; --art-leaf:#77d8c2; }
+.hrv-photo-album [data-album-motion][data-theme-id="coral-reef"] { --art-deep:#062f42; --art-base:#095462; --art-gold:#ffc667; --art-pop:#ff816d; --art-leaf:#58e1c8; }
+.hrv-photo-album [data-album-motion][data-theme-id="cultural-celebration"] { --art-deep:#462046; --art-base:#672b58; --art-gold:#ffbf4c; --art-pop:#ff7262; --art-leaf:#63d6bd; }
+.hrv-photo-album [data-album-motion][data-theme-id="dinosaurs-fossils"] { --art-deep:#333128; --art-base:#484b36; --art-gold:#f6b655; --art-pop:#f58855; --art-leaf:#b6df80; }
+.hrv-photo-album [data-album-motion][data-theme-id="discovery"] { --art-deep:#142d43; --art-base:#1e4860; --art-gold:#f9c657; --art-pop:#ff7856; --art-leaf:#79dcce; }
+.hrv-photo-album [data-album-motion][data-theme-id="fall-festival"] { --art-deep:#422538; --art-base:#6a3434; --art-gold:#ffc355; --art-pop:#fe8452; --art-leaf:#b3ca70; }
+.hrv-photo-album [data-album-motion][data-theme-id="farm-agriculture"] { --art-deep:#223934; --art-base:#334f42; --art-gold:#f3c05f; --art-pop:#f46853; --art-leaf:#a9db79; }
+.hrv-photo-album [data-album-motion][data-theme-id="field-day-sports"] { --art-deep:#19304a; --art-base:#174c60; --art-gold:#ffc842; --art-pop:#ff7047; --art-leaf:#a2e76e; }
+.hrv-photo-album [data-album-motion][data-theme-id="field-trip-adventure"] { --art-deep:#153843; --art-base:#1b5259; --art-gold:#fdc551; --art-pop:#ff7751; --art-leaf:#96d8bd; }
+.hrv-photo-album [data-album-motion][data-theme-id="history-heritage"] { --art-deep:#3c2330; --art-base:#5f3641; --art-gold:#edb862; --art-pop:#e76b54; --art-leaf:#94c6b3; }
+.hrv-photo-album [data-album-motion][data-theme-id="library-reading"] { --art-deep:#302236; --art-base:#542d3c; --art-gold:#eab65e; --art-pop:#ed7258; --art-leaf:#81c8ba; }
+.hrv-photo-album [data-album-motion][data-theme-id="memory-gallery"] { --art-deep:#222a3c; --art-base:#364259; --art-gold:#f8c570; --art-pop:#ff8472; --art-leaf:#93dbd4; }
+.hrv-photo-album [data-album-motion][data-theme-id="museum-adventure"] { --art-deep:#192838; --art-base:#2b4051; --art-gold:#e9b362; --art-pop:#e27e58; --art-leaf:#75caba; }
+.hrv-photo-album [data-album-motion][data-theme-id="music-performance"] { --art-deep:#302049; --art-base:#4b3066; --art-gold:#f5c554; --art-pop:#ff71ac; --art-leaf:#87dbd3; }
+.hrv-photo-album [data-album-motion][data-theme-id="natural-history-museum"] { --art-deep:#2c302a; --art-base:#465044; --art-gold:#f2bd69; --art-pop:#f38956; --art-leaf:#9ed4b6; }
+.hrv-photo-album [data-album-motion][data-theme-id="night-sky-constellations"] { --art-deep:#111c42; --art-base:#232e5b; --art-gold:#ffc652; --art-pop:#b49bff; --art-leaf:#87d7ff; }
+.hrv-photo-album [data-album-motion][data-theme-id="ocean-aquarium"] { --art-deep:#082b4e; --art-base:#134e76; --art-gold:#ffd165; --art-pop:#ff985c; --art-leaf:#64e2ee; }
+.hrv-photo-album [data-album-motion][data-theme-id="park-outdoor-adventure"] { --art-deep:#152f32; --art-base:#234943; --art-gold:#ffc761; --art-pop:#ff8050; --art-leaf:#88dca2; }
+.hrv-photo-album [data-album-motion][data-theme-id="plants-pollinators"] { --art-deep:#302e26; --art-base:#444e35; --art-gold:#ffc431; --art-pop:#ff9171; --art-leaf:#a9dc87; }
+.hrv-photo-album [data-album-motion][data-theme-id="pumpkin-patch"] { --art-deep:#382335; --art-base:#553249; --art-gold:#ffc451; --art-pop:#ff872e; --art-leaf:#9ace70; }
+.hrv-photo-album [data-album-motion][data-theme-id="safari-adventure"] { --art-deep:#372727; --art-base:#5a4031; --art-gold:#f7bf50; --art-pop:#f08953; --art-leaf:#9ece87; }
+.hrv-photo-album [data-album-motion][data-theme-id="school-bus-adventure"] { --art-deep:#182b3d; --art-base:#2e4558; --art-gold:#ffc427; --art-pop:#ff7752; --art-leaf:#78d6d2; }
+.hrv-photo-album [data-album-motion][data-theme-id="school-carnival"] { --art-deep:#28234b; --art-base:#443461; --art-gold:#ffc153; --art-pop:#ff565f; --art-leaf:#62d9d2; }
+.hrv-photo-album [data-album-motion][data-theme-id="science-lab"] { --art-deep:#092f40; --art-base:#154960; --art-gold:#ffd160; --art-pop:#51e4c3; --art-leaf:#9dadef; }
+.hrv-photo-album [data-album-motion][data-theme-id="science-museum"] { --art-deep:#12264a; --art-base:#1e3962; --art-gold:#ffc759; --art-pop:#ff826a; --art-leaf:#76deed; }
+.hrv-photo-album [data-album-motion][data-theme-id="space-planetarium"] { --art-deep:#181939; --art-base:#30295d; --art-gold:#ffd059; --art-pop:#ff8c67; --art-leaf:#98c6ff; }
+.hrv-photo-album [data-album-motion][data-theme-id="spirit-week"] { --art-deep:#1c2250; --art-base:#303f7c; --art-gold:#ffcb42; --art-pop:#ff7759; --art-leaf:#7fdcd7; }
+.hrv-photo-album [data-album-motion][data-theme-id="spring-garden"] { --art-deep:#173634; --art-base:#28594a; --art-gold:#ffd66d; --art-pop:#ff82a4; --art-leaf:#a7df91; }
+.hrv-photo-album [data-album-motion][data-theme-id="summer-send-off"] { --art-deep:#133849; --art-base:#115369; --art-gold:#ffd044; --art-pop:#ff8055; --art-leaf:#7cead3; }
+.hrv-photo-album [data-album-motion][data-theme-id="theater-stage"] { --art-deep:#32182a; --art-base:#621e39; --art-gold:#f7c056; --art-pop:#e85357; --art-leaf:#b6a2e2; }
+.hrv-photo-album [data-album-motion][data-theme-id="weather-earth-science"] { --art-deep:#132e50; --art-base:#245474; --art-gold:#ffd258; --art-pop:#81ccff; --art-leaf:#63e4d5; }
+.hrv-photo-album [data-album-motion][data-theme-id="winter-celebration"] { --art-deep:#0e3333; --art-base:#185047; --art-gold:#f5c25b; --art-pop:#f56669; --art-leaf:#97e1bc; }
+.hrv-photo-album [data-album-motion][data-theme-id="winter-wonderland"] { --art-deep:#102b51; --art-base:#274e79; --art-gold:#f7d289; --art-pop:#8addff; --art-leaf:#b4b8fe; }
+.hrv-photo-album [data-album-motion][data-theme-id="woodland-fungi"] { --art-deep:#18302c; --art-base:#25483c; --art-gold:#ffc25c; --art-pop:#fb6950; --art-leaf:#b7d875; }
+.hrv-photo-album [data-album-motion][data-theme-id="woodland-nature-center"] { --art-deep:#20352c; --art-base:#345541; --art-gold:#efc261; --art-pop:#dc8a51; --art-leaf:#addf84; }
+.hrv-photo-album [data-album-motion][data-theme-id="zoo-wildlife"] { --art-deep:#2d2b29; --art-base:#3c4a41; --art-gold:#f9bf4d; --art-pop:#fa8451; --art-leaf:#8dd6ac; }
+
+.hrv-photo-album .hrv-album-card[data-album-motion] .hrv-album-card__body {
+  background:linear-gradient(125deg,var(--art-deep,#0f2834),var(--art-base,#183443))
+}
+.hrv-photo-album .hrv-gallery-header[data-album-motion][data-pieces~="top-trim"]::before {
+  background:radial-gradient(circle at 86% 50%,color-mix(in srgb,var(--art-pop,#9bbaff) 15%,transparent),transparent 32%),
+    linear-gradient(110deg,var(--art-deep,#0f2834),var(--art-base,#183443))
+}
+.hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-eyebrow {
+  color:color-mix(in srgb,var(--art-gold,var(--theme-accent)) 65%,white)!important
+}
+.hrv-photo-album .hrv-gallery-header[data-album-motion] .hrv-gallery-header__copy {color:#f1f8f1d8!important}
+.hrv-photo-album .hrv-album-return[data-album-motion] {
+  background:linear-gradient(120deg,var(--art-deep,#0f2834),var(--art-base,#183443))
+}
+.hrv-photo-album .hrv-gallery[data-album-motion] {
+  background-image:linear-gradient(120deg,color-mix(in srgb,var(--art-deep,#0a1d22) 77%,transparent),
+    color-mix(in srgb,var(--art-deep,#0a1d22) 69%,transparent)),var(--hrv-slot-background);
+  background-size:cover,310px 310px
+}

@@ -1,0 +1,48 @@
+{
+  "application": "hughes-room-views-photo-album",
+  "releaseId": "2026.12.07.1",
+  "manifestContract": 1,
+  "sourceRepository": "ProfessorMinty/HughesWebAssets-Source",
+  "artifacts": [
+    {
+      "path": "bootstrap.js",
+      "bytes": 1711,
+      "sha256": "c04997502c1c97c3ff9377ec260eb780d4030b5da2262416da467f724224a09d"
+    },
+    {
+      "path": "index.html",
+      "bytes": 614,
+      "sha256": "56973fb8554ef6aa57f435623adcbf2a5d4ede04ac77207190e3b8c3ece2822e"
+    },
+    {
+      "path": "assets/entry-BHrVsCRY.js",
+      "bytes": 45328,
+      "sha256": "82aa3e4d9299f4224846c2ec52d15a69b755e50fe21c75f4d9a5dd9d1769b595"
+    },
+    {
+      "path": "assets/entry-BHrVsCRY.js.map",
+      "bytes": 130112,
+      "sha256": "d972c84fa640b61c6b579bcc2d0f905592b628669dc3633449ae498a1c975e9e"
+    },
+    {
+      "path": "assets/photo-album.css",
+      "bytes": 57572,
+      "sha256": "ab49e7750d4ceed795a8c6b091f078a3f85c14077356ea4ce829c24e7898fac2"
+    },
+    {
+      "path": "assets/photo-album.js",
+      "bytes": 69,
+      "sha256": "05724c125f4c230db398a808dde5277c121b727089cbda1eb15e94fb122e4c1f"
+    },
+    {
+      "path": "assets/standalone.js",
+      "bytes": 889,
+      "sha256": "3425922a95dd6377b1282cadae701d1c07eaadfc09f02b9bc0950cf44c896914"
+    },
+    {
+      "path": "assets/standalone.js.map",
+      "bytes": 488,
+      "sha256": "07e098273c84099a482e62eccc23d75ee5a2da6e6f7c30a2e42f9817df2dbf2d"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { animateAlbum, controlNativeAlbum } from "./album-motion";
 import { PhotoLightbox } from "./components/lightbox";
 import { PhotoGrid } from "./components/photo-grid";
 import { YearHomeV2 } from "./components/year-home-v2";
@@ -84,6 +85,7 @@ export class PhotoAlbumAppV2 {
     this.root.replaceChildren();
     this.root.classList.remove("hrv-photo-album", "hrv-photo-album-v2");
     delete this.root.dataset.layout;
+    delete this.root.dataset.artPaused;
     delete this.root.dataset.state;
     this.root.style.removeProperty("--hrv-viewport-width");
   }
@@ -369,9 +371,9 @@ export class PhotoAlbumAppV2 {
       `${album.photos.length} ${album.photos.length === 1 ? "memory" : "memories"}`,
       year,
     );
-    applyThemeAssets(header, album.theme);
-    const recipe = recipeForTheme(album.theme);
-    const themeLabel = createElement("p", "hrv-gallery-header__theme-label", recipe.label);
+    applyThemeAssets(header, album.theme, album.savedTheme);
+    const themeLabelText = album.savedTheme?.displayName ?? recipeForTheme(album.theme).label;
+    const themeLabel = createElement("p", "hrv-gallery-header__theme-label", themeLabelText);
     const headerArt = createElement("div", "hrv-gallery-header__art");
     headerArt.setAttribute("aria-hidden", "true");
     headerArt.append(
@@ -382,14 +384,14 @@ export class PhotoAlbumAppV2 {
 
     const gallery = createElement("section", "hrv-gallery");
     gallery.setAttribute("aria-label", "Photos");
-    applyThemeAssets(gallery, album.theme);
+    applyThemeAssets(gallery, album.theme, album.savedTheme);
     const grid = new PhotoGrid(gallery, album.photos, {
       emptyMessage: "This album is ready, but no photos have been published into it yet.",
       onOpen: (index, button) => this.lightbox?.open(album.photos, index, button, (returnIndex) => grid.focusItem(returnIndex)),
     });
 
     const albumReturn = createElement("section", "hrv-album-return");
-    applyThemeAssets(albumReturn, album.theme);
+    applyThemeAssets(albumReturn, album.theme, album.savedTheme);
     const returnArt = createElement("span", "hrv-album-return__art");
     returnArt.setAttribute("aria-hidden", "true");
     const returnCopy = createElement("div", "hrv-album-return__copy");
@@ -409,6 +411,11 @@ export class PhotoAlbumAppV2 {
     );
 
     this.main.append(header, gallery, albumReturn);
+    if (album.savedTheme) {
+      animateAlbum(header, gallery, albumReturn, album.savedTheme);
+    } else if (year.collection.albums.some(candidate => candidate.savedTheme)) {
+      controlNativeAlbum(header);
+    }
     this.viewCleanup = () => grid.destroy();
   }
 
