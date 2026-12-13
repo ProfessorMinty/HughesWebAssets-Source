@@ -1,3 +1,4 @@
+import { animateAlbum, controlNativeAlbum } from "./album-motion";
 import { PhotoLightbox } from "./components/lightbox";
 import { PhotoGrid } from "./components/photo-grid";
 import { YearHomeV2 } from "./components/year-home-v2";
@@ -84,6 +85,7 @@ export class PhotoAlbumAppV2 {
     this.root.replaceChildren();
     this.root.classList.remove("hrv-photo-album", "hrv-photo-album-v2");
     delete this.root.dataset.layout;
+    delete this.root.dataset.artPaused;
     delete this.root.dataset.state;
     this.root.style.removeProperty("--hrv-viewport-width");
   }
@@ -409,6 +411,11 @@ export class PhotoAlbumAppV2 {
     );
 
     this.main.append(header, gallery, albumReturn);
+    if (album.savedTheme) {
+      animateAlbum(header, gallery, albumReturn, album.savedTheme);
+    } else if (year.collection.albums.some(candidate => candidate.savedTheme)) {
+      controlNativeAlbum(header);
+    }
     this.viewCleanup = () => grid.destroy();
   }
 

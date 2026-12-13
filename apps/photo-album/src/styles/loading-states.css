@@ -1,13 +1,7 @@
 /* Photo loading should look intentional while the synthetic/runtime image bytes arrive. */
 
-.hrv-photo-card {
-  background:
-    radial-gradient(circle at 24% 18%, color-mix(in srgb, var(--photo-accent) 20%, transparent), transparent 34%),
-    var(--hrv-theme-art-primary, none) 74% 52% / min(54%, 150px) auto no-repeat,
-    linear-gradient(145deg, #122a31, #071a22);
-}
-
 .hrv-photo-card.is-photo-loading {
+  background: linear-gradient(145deg, #122a31, #071a22);
   cursor: wait;
 }
 

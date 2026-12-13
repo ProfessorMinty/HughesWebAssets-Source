@@ -1,0 +1,1 @@
+import{t as e}from"./entry-r5eU1GaS.js";export{e as mountPhotoAlbum};

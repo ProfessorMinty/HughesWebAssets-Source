@@ -1,3 +1,4 @@
+import { animateCover, animateShelf } from "../album-motion";
 import type { PhotoYearDescriptor } from "../data/year-catalog";
 import type { PhotoAlbumRoute } from "../runtime/router-v2";
 import { applyThemeAssets, recipeForTheme } from "../theme-recipes";
@@ -80,6 +81,8 @@ export class YearHomeV2 {
 
     hero.append(copy, memoryMount);
     mount.append(hero, this.createAlbumSection(options), this.createYearDoorway(options));
+    const shelf = mount.querySelector<HTMLElement>(".hrv-album-shelf");
+    if (shelf) animateShelf(shelf);
   }
 
   destroy(): void {
@@ -220,6 +223,7 @@ export class YearHomeV2 {
     );
 
     card.replaceChildren(portal, body);
+    if (album.savedTheme) animateCover(card, album.savedTheme);
     return card;
   }
 

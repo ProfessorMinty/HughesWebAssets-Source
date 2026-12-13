@@ -1,3 +1,4 @@
+import { motionForTheme } from "../album-motion-plan";
 import { themeSlotNames, type SavedAlbumTheme } from "../theme-recipes";
 
 type ListEntry = { themeId: string; version: string };
@@ -27,20 +28,26 @@ function publicArt(value: unknown): value is { id: string; version: string; url:
 }
 
 function parseRecipe(value: JsonObject & ListEntry): SavedAlbumTheme | null {
-  if (value.readiness !== "ready" || typeof value.displayName !== "string" ||
+  if (value.themeId === "memory" || value.readiness !== "ready" || typeof value.displayName !== "string" ||
       !value.displayName.trim() || value.displayName.length > 160 || !object(value.slots) ||
       !reference(value.fallback) || !object(value.accessibility)) return null;
   const { minimumContrast, decorativeAltPolicy, reducedMotionFallback } = value.accessibility;
   if ((minimumContrast !== "AA" && minimumContrast !== "AAA") ||
-      decorativeAltPolicy !== "empty" || !token(reducedMotionFallback)) return null;
+      decorativeAltPolicy !== "empty" || reducedMotionFallback !== "stable") return null;
 
   const slots = {} as SavedAlbumTheme["slots"];
   for (const role of themeSlotNames) {
     const values = value.slots[role];
-    if (!Array.isArray(values) || !values.length || values.length > 16 || !values.every(publicArt)) return null;
+    if (!Array.isArray(values) || !values.length || values.length > 8 || !values.every(publicArt)) return null;
     slots[role] = values.map(({ id, version, url }) => ({ id, version, url }));
   }
-  return { themeId: value.themeId, version: value.version, displayName: value.displayName.trim(), slots };
+  return {
+    themeId: value.themeId,
+    version: value.version,
+    displayName: value.displayName.trim(),
+    slots,
+    motion: motionForTheme(value.themeId),
+  };
 }
 
 // The Album owner publishes this small public projection with the album's selected revisions.
