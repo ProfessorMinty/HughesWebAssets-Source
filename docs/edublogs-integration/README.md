@@ -1,7 +1,7 @@
 # Edublogs Photo Album three-box contract
 
-**Current visual candidate release:** `2026.08.18.8`  
-**Immutable release commit:** `a38a2eb2eb7a9f5e9300b4861bfeae721ec74eb6`  
+**School-year release:** `2026.12.15.1`  
+**Immutable release commit:** `68c08d91a5bc1aa0340acb35817221bb0c17bedd`  
 **Host requirement:** the Edublogs Photo Album Page uses the **Full Width** page template.
 
 The permanent law is:
@@ -17,18 +17,24 @@ The three Edublogs boxes are intentionally tiny:
 The immutable repository bootstrap then loads:
 
 ```text
-releases/photo-album/2026.08.18.8/bootstrap.js
-releases/photo-album/2026.08.18.8/assets/photo-album.css
-releases/photo-album/2026.08.18.8/assets/photo-album.js
+releases/photo-album/2026.12.15.1/bootstrap.js
+releases/photo-album/2026.12.15.1/assets/photo-album.css
+releases/photo-album/2026.12.15.1/assets/photo-album.js
 ```
 
-The application consumes the existing synthetic/test Worker manifest:
+Page 109 keeps its existing HTML and fallback CSS. Update only the commit and release ID in the JavaScript box. The shell uses a separate pin.
 
-```text
-https://hrv-photo-album.drminty17.workers.dev/manifest.json
-```
+The album Worker serves these documents at https://hrv-photo-album.drminty17.workers.dev
 
-## Verified automated proof
+- `/manifest.json` contains the current school year.
+- `/years.json` lists published years and their manifest URLs.
+- `/years/2025-2026/manifest.json` contains the approved archive and the selected version of each theme.
+
+The album opens the current year by default. With zero photos the hero offers an archive link. A single photo is static. Two or more enable the carousel. The archive keeps its navigation and photo viewer in the selected year. The 60-photo grid preserves the full lightbox sequence. This release does not change the WordPress media library, the homepage ribbon or Drive.
+
+The public viewer passed 64 tests and a production build. The ten release files were checked against the immutable CDN pin. The previous live pin on the Full Width page was `e524301c12b2298102a7ed59de3c8d765b39755f`, release `2026.08.19.1`. To restore it, replace only the two pin values in the injector. Reverting the reader is a separate operation.
+
+## Historical verification for the August 18 candidate
 
 The `2026.08.18.8` QA run completed successfully against the exact candidate release. It verified:
 
