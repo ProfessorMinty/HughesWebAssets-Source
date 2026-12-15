@@ -2,6 +2,7 @@ import { animateCover, animateAlbum } from "../apps/photo-album/src/album-motion
 import { themeMotions, families } from "../apps/photo-album/src/album-motion-plan";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import fixture from "../fixtures/manifests/current-v1.fixture.json";
+import { DEFAULT_MANIFEST_URL } from "../apps/photo-album/src/config";
 import { PhotoGrid } from "../apps/photo-album/src/components/photo-grid";
 import { PhotoAlbumAppV2 } from "../apps/photo-album/src/app-v2";
 import { parseManifest } from "../apps/photo-album/src/data/manifest";
@@ -33,6 +34,30 @@ function manifest(themes = [publishedRecipe()], selection = selected) {
 afterEach(() => vi.restoreAllMocks());
 
 describe("saved album presentation", () => {
+  it("accepts HRV WebP artwork only with the exact host, shard, digest and version", () => {
+    const recipe = publishedRecipe();
+    const digest = "de" + "a".repeat(62);
+    const url = `https://cdn.nlightlabs.com/hrv/nl-assets/v1/art/de/${digest}.webp`;
+    const version = `sha256:${digest}`;
+    const art = recipe.slots.banner[0]!;
+    Object.assign(art, { url, version });
+    const read = () => parseManifest(manifest([recipe])).albums[0]!.savedTheme;
+    expect(read()?.slots.banner[0]).toEqual(art);
+
+    for (const invalid of [
+      url.replace("/de/", "/ab/"), url.replace("cdn.", "other."), url.replace("v1", "v2"),
+      url.replace(".webp", ".jpg"), url + "?raw", url + "#extra", url.replace("https:", "http:"),
+    ]) {
+      art.url = invalid;
+      expect(read()).toBeNull();
+    }
+    art.url = url;
+    for (const invalid of [digest, `sha256:${"a".repeat(64)}`, version + "0"]) {
+      art.version = invalid;
+      expect(read()).toBeNull();
+    }
+  });
+
   it.each(["themeId", "version", "assetId", "assetVersion"] as const)(
     "reads a 160-character %s and falls back safely at 161", field => {
       for (const length of [160, 161]) {
@@ -213,7 +238,7 @@ describe("saved album presentation", () => {
     }
   });
 
-  it("keeps the published revision on the shelf, gallery and lightbox and reopens it from the cached manifest", async () => {
+  it("keeps the published revision on the shelf, gallery and lightbox and never replays stale photos offline", async () => {
     const data = manifest();
     const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(async input =>
       String(input).endsWith("years.json") ? new Response(null, { status: 404 }) : Response.json(data));
@@ -252,13 +277,17 @@ describe("saved album presentation", () => {
       app.destroy();
     }
 
+    const oldKey = `hrv.photo-album.manifest.v1:${DEFAULT_MANIFEST_URL}`;
+    expect(localStorage.getItem(oldKey)).toBeNull();
+    localStorage.setItem(oldKey, JSON.stringify({ cachedAt: new Date().toISOString(), manifest: data }));
     fetcher.mockRejectedValue(new TypeError("offline"));
     window.location.hash = "#hrv-photo-album";
     const reopened = new PhotoAlbumAppV2(root);
     try {
       await reopened.start();
-      expect(root.querySelector(".hrv-album-card[data-theme-version='v1']")?.textContent).toContain("Classroom art");
-      expect(root.querySelector("[role='status']")?.textContent).toContain("last available album");
+      expect(root.querySelector("img[src], .hrv-album-card")).toBeNull();
+      expect(root.querySelector('[role="alert"]')).not.toBeNull();
+      expect(root.textContent).not.toContain("Classroom art");
     } finally {
       reopened.destroy();
     }

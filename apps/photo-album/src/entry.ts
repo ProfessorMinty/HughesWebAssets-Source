@@ -4,6 +4,7 @@ import "./styles/loading-states.css";
 import "./styles/album-cover-sizing.css";
 import "./styles/host-compat.css";
 import "./styles/album-motion.css";
+import "./styles/production-readiness.css";
 import { PhotoAlbumAppV2 } from "./app-v2";
 import type { PhotoAlbumOptions } from "./config";
 

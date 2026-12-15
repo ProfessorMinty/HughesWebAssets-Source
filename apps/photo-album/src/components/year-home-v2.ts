@@ -40,9 +40,12 @@ export class YearHomeV2 {
     const label = yearLabel(manifest.schoolYear);
     mount.classList.add("hrv-year-home");
     mount.dataset.yearKind = kind;
+    const hasPhotos = collection.photos.length > 0;
+    mount.dataset.hasPhotos = String(hasPhotos);
 
     const hero = createElement("section", "hrv-memory-stage");
     hero.setAttribute("aria-labelledby", "hrv-featured-title");
+    if (!hasPhotos) hero.classList.add("hrv-memory-stage--empty");
 
     const copy = createElement("div", "hrv-memory-stage__copy");
     const eyebrow = createElement(
@@ -61,26 +64,28 @@ export class YearHomeV2 {
       "p",
       "hrv-memory-stage__description",
       kind === "current"
-        ? "A living collection of classroom adventures, discoveries, field trips, celebrations, and the small moments worth keeping."
-        : "Open the albums from this school year and revisit the classroom moments that made it unforgettable.",
+        ? "Explore our classroom adventures, from everyday discoveries to field trips and celebrations."
+        : "Revisit our classroom discoveries, field trips, and celebrations from this school year.",
     );
     const glimmer = createElement("span", "hrv-memory-stage__glimmer");
     glimmer.setAttribute("aria-hidden", "true");
     copy.append(eyebrow, title, description, glimmer);
 
     const memoryMount = createElement("div", "hrv-memory-stage__carousel");
-    if (collection.photos.length > 0) {
+    if (hasPhotos) {
       this.carousel = new MemoryCarouselV2(memoryMount, collection.photos, (photo) => {
         options.openPhoto(collection.photos, photo);
-      });
+      }, label);
     } else {
       this.carousel = null;
-      memoryMount.classList.add("hrv-carousel", "hrv-v2-memory-empty-wrap");
+      memoryMount.classList.add("hrv-v2-memory-empty-wrap");
       memoryMount.append(this.createEmptyMemory(options));
     }
 
     hero.append(copy, memoryMount);
-    mount.append(hero, this.createAlbumSection(options), this.createYearDoorway(options));
+    mount.append(hero);
+    if (hasPhotos) mount.append(this.createAlbumSection(options));
+    if (kind === "archive" || options.previousYear) mount.append(this.createYearDoorway(options));
     const shelf = mount.querySelector<HTMLElement>(".hrv-album-shelf");
     if (shelf) animateShelf(shelf);
   }
@@ -95,18 +100,19 @@ export class YearHomeV2 {
     glow.setAttribute("aria-hidden", "true");
     const copy = createElement("div", "hrv-v2-memory-empty__copy");
     copy.append(
-      createElement("p", "hrv-eyebrow", "The first memory is still ahead"),
-      createElement("h2", "hrv-v2-memory-empty__title", "This year is just getting started."),
-      createElement("p", "hrv-v2-memory-empty__text", "New photographs will appear here as classroom adventures begin."),
+      createElement("h2", "hrv-v2-memory-empty__title", "No albums yet"),
+      createElement("p", "hrv-v2-memory-empty__text", options.kind === "current"
+        ? "Check back soon for our first classroom photos of the school year."
+        : "There are no photos to share from this school year."),
     );
     empty.append(glow, copy);
 
-    if (options.previousYear) {
+    if (options.kind === "current" && options.previousYear) {
       empty.append(
         options.createLink(
-          `Explore ${options.previousYear.label} memories`,
+          `Open the ${options.previousYear.label} archive`,
           { name: "year", schoolYear: options.previousYear.schoolYear },
-          "hrv-button hrv-button--ghost",
+          "hrv-button",
         ),
       );
     }
@@ -128,8 +134,8 @@ export class YearHomeV2 {
         "p",
         "hrv-album-shelf__intro",
         kind === "current"
-          ? "Each cover opens into its own decorated memory world."
-          : "Every album keeps the personality of the day it remembers.",
+          ? "Choose an album to see the photos inside."
+          : "Choose an album to see the photos inside.",
       ),
     );
     headingCopy.querySelector("h2")!.id = "hrv-current-albums-title";
@@ -138,19 +144,6 @@ export class YearHomeV2 {
       options.createLink("View All Photos", yearAllRoute(kind, manifest.schoolYear), "hrv-button hrv-button--memory"),
     );
     section.append(heading);
-
-    if (collection.albums.length === 0) {
-      section.append(
-        createElement(
-          "p",
-          "hrv-empty__copy",
-          kind === "current"
-            ? "Albums will appear here as this school year begins."
-            : "No albums are published for this archived year yet.",
-        ),
-      );
-      return section;
-    }
 
     const row = createElement("div", "hrv-album-row");
     for (const album of collection.albums) {
@@ -232,36 +225,27 @@ export class YearHomeV2 {
     const prior = createElement("section", "hrv-year-doorway");
     const copy = createElement("div", "hrv-year-doorway__copy");
 
-    if (kind === "current") {
-      if (previousYear) {
-        copy.append(
-          createElement("p", "hrv-eyebrow", "Memory archive"),
-          createElement("h2", "hrv-year-doorway__title", `${previousYear.label} Memories`),
-          createElement("p", "hrv-year-doorway__text", "Turn back a year and reopen the albums that came before."),
-        );
-        prior.append(
-          copy,
-          options.createLink(
-            "Open previous school year",
-            { name: "year", schoolYear: previousYear.schoolYear },
-            "hrv-button hrv-button--light",
-          ),
-        );
-      } else {
-        copy.append(
-          createElement("p", "hrv-eyebrow", "Memory archive"),
-          createElement("h2", "hrv-year-doorway__title", "Previous School Years"),
-          createElement("p", "hrv-year-doorway__text", "Older school years will appear here as their published catalogs come online."),
-        );
-        prior.append(copy, options.createLink("Browse school years", { name: "years" }, "hrv-button hrv-button--light"));
-      }
+    if (kind === "current" && previousYear) {
+      copy.append(
+        createElement("p", "hrv-eyebrow", "Memory archive"),
+        createElement("h2", "hrv-year-doorway__title", `${previousYear.label} Memories`),
+        createElement("p", "hrv-year-doorway__text", "Browse last year’s albums and photos."),
+      );
+      prior.append(
+        copy,
+        options.createLink(
+          "Open archive",
+          { name: "year", schoolYear: previousYear.schoolYear },
+          "hrv-button hrv-button--light",
+        ),
+      );
       return prior;
     }
 
     copy.append(
       createElement("p", "hrv-eyebrow", "Back to today"),
       createElement("h2", "hrv-year-doorway__title", `${currentYear.label} Memories`),
-      createElement("p", "hrv-year-doorway__text", "Return to the newest classroom albums and the memories being made now."),
+      createElement("p", "hrv-year-doorway__text", "Visit our current school year."),
     );
     prior.append(copy, options.createLink("Return to current year", { name: "home" }, "hrv-button hrv-button--light"));
     return prior;

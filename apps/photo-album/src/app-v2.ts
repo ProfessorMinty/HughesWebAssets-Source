@@ -65,7 +65,7 @@ export class PhotoAlbumAppV2 {
         collection: buildAlbumCollection(loaded.manifest),
       });
 
-      this.renderShell(loaded.origin === "cache" ? loaded.cachedAt : null);
+      this.renderShell();
       this.router = new PhotoAlbumRouter((route) => void this.renderRoute(route));
       this.router.start();
     } catch (error) {
@@ -132,12 +132,16 @@ export class PhotoAlbumAppV2 {
     this.root.replaceChildren(state);
   }
 
-  private renderShell(cachedAt: string | null): void {
+  private renderShell(): void {
     this.root.dataset.state = "ready";
     this.root.removeAttribute("aria-busy");
 
     const skip = createElement("a", "hrv-skip-link", "Skip to photo album content");
     skip.href = "#hrv-photo-album-main";
+    skip.addEventListener("click", (event) => {
+      event.preventDefault();
+      this.main?.focus();
+    });
 
     const shell = createElement("div", "hrv-shell");
     const header = createElement("header", "hrv-site-header");
@@ -149,23 +153,9 @@ export class PhotoAlbumAppV2 {
 
     this.nav = createElement("nav", "hrv-nav");
     this.nav.setAttribute("aria-label", "Photo album");
-    this.nav.append(
-      this.createRouteLink("Featured", { name: "home" }, "hrv-nav__link"),
-      this.createRouteLink("View All", { name: "all", albumIds: [] }, "hrv-nav__link"),
-      this.createRouteLink("Years", { name: "years" }, "hrv-nav__link"),
-    );
     headerInner.append(brand, this.nav);
     header.append(headerInner);
     shell.append(header);
-
-    if (cachedAt) {
-      const notice = createElement("div", "hrv-notice");
-      notice.setAttribute("role", "status");
-      const time = new Date(cachedAt);
-      const timestamp = Number.isNaN(time.valueOf()) ? "an earlier visit" : time.toLocaleString();
-      notice.textContent = `Showing the last available album from ${timestamp} while the live gallery reconnects.`;
-      shell.append(notice);
-    }
 
     this.main = createElement("main", "hrv-main");
     this.main.id = "hrv-photo-album-main";
@@ -179,6 +169,7 @@ export class PhotoAlbumAppV2 {
   private async renderRoute(route: PhotoAlbumRoute): Promise<void> {
     if (!this.main || !this.catalog) return;
     const generation = ++this.renderGeneration;
+    this.lightbox?.close();
     this.viewCleanup?.();
     this.viewCleanup = null;
     this.main.replaceChildren();
@@ -192,7 +183,11 @@ export class PhotoAlbumAppV2 {
         const year = await this.loadYear(schoolYear);
         if (this.destroyed || generation !== this.renderGeneration) return;
 
-        if (route.name === "home" || route.name === "year") {
+        // Drop the loading notice only for the route that is still active.
+        this.main.replaceChildren();
+        this.updateNavigation(route, year);
+        if (route.name === "home" || route.name === "year" ||
+            ((route.name === "all" || route.name === "year-all") && !year.collection.photos.length)) {
           this.renderYearHome(year);
         } else if (route.name === "all" || route.name === "year-all") {
           this.renderAll(year, route.albumIds);
@@ -206,6 +201,7 @@ export class PhotoAlbumAppV2 {
     }
 
     window.requestAnimationFrame(() => {
+      if (this.destroyed || generation !== this.renderGeneration) return;
       this.main?.querySelector<HTMLElement>("h1")?.focus();
       if (this.layout === "viewport") this.updateViewportWidth();
     });
@@ -291,7 +287,7 @@ export class PhotoAlbumAppV2 {
       const route: PhotoAlbumRoute = year.kind === "current" ? { name: "home" } : { name: "year", schoolYear: year.schoolYear };
       const card = this.createRouteLink(year.label, route, "hrv-v2-year-card");
       card.dataset.kind = year.kind;
-      card.append(
+      card.replaceChildren(
         createElement("span", "hrv-v2-year-card__spark", "✦"),
         createElement("span", "hrv-v2-year-card__label", year.label),
         createElement("span", "hrv-v2-year-card__kind", year.kind === "current" ? "Current year" : "Open archive"),
@@ -306,7 +302,7 @@ export class PhotoAlbumAppV2 {
         createElement(
           "p",
           "hrv-v2-years__notice",
-          "The archive renderer is ready. Historical years will appear here as soon as the public year catalog is published.",
+          "No previous school years are available right now.",
         ),
       );
     }
@@ -474,17 +470,29 @@ export class PhotoAlbumAppV2 {
     return link;
   }
 
-  private updateNavigation(route: PhotoAlbumRoute): void {
-    const active = route.name === "years"
-      ? "years"
-      : route.name === "all" || route.name === "album" || route.name === "year-all" || route.name === "year-album"
-        ? "all"
-        : "home";
-    for (const link of this.nav?.querySelectorAll<HTMLAnchorElement>("[data-route]") ?? []) {
-      const linkRole = link.dataset.route === "years" ? "years" : link.dataset.route === "all" ? "all" : "home";
-      if (linkRole === active) link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
+  private updateNavigation(route: PhotoAlbumRoute, year?: LoadedYear): void {
+    if (!this.nav || !this.catalog) return;
+    const archive = year?.descriptor.kind === "archive";
+    const featured: PhotoAlbumRoute = archive
+      ? { name: "year", schoolYear: year.descriptor.schoolYear }
+      : { name: "home" };
+    const links = [this.createRouteLink("Featured", featured, "hrv-nav__link")];
+    if (year?.collection.photos.length) {
+      links.push(this.createRouteLink("View All", this.allRoute(year, []), "hrv-nav__link"));
     }
+    const previous = this.previousYearDescriptor();
+    if (archive || route.name === "years") {
+      links.push(this.createRouteLink("Current year", { name: "home" }, "hrv-nav__link"));
+    } else if (previous) {
+      links.push(this.createRouteLink("Archive", { name: "year", schoolYear: previous.schoolYear }, "hrv-nav__link"));
+    }
+    if (this.catalog.years.length > 2 && route.name !== "years") {
+      links.push(this.createRouteLink("Years", { name: "years" }, "hrv-nav__link"));
+    }
+    for (const link of links) {
+      if (link.dataset.route === route.name) link.setAttribute("aria-current", "page");
+    }
+    this.nav.replaceChildren(...links);
   }
 
   private openPhoto(photos: readonly PhotoRecord[], photo: PhotoRecord): void {

@@ -32,16 +32,17 @@ export class MemoryCarouselV2 {
   private pointerStartX = 0;
   private pointerStartY = 0;
 
-  constructor(mount: HTMLElement, photos: readonly PhotoRecord[], onOpen?: (photo: PhotoRecord) => void) {
+  constructor(mount: HTMLElement, photos: readonly PhotoRecord[], onOpen?: (photo: PhotoRecord) => void, year?: string) {
     this.photos = [...photos];
     this.onOpen = onOpen;
     this.root = createElement("div", "hrv-carousel hrv-carousel--memories");
     this.root.tabIndex = -1;
-    this.root.setAttribute("aria-label", "Current memories");
+    this.root.setAttribute("role", "region");
+    this.root.setAttribute("aria-label", year ? `${year} memories` : "Current memories");
 
     this.stage = createElement("div", "hrv-carousel__stage");
     this.stage.setAttribute("aria-live", "off");
-    this.slides = INITIAL_SLOTS.map((slot) => this.createSlide(slot));
+    this.slides = (photos.length === 1 ? [0] : INITIAL_SLOTS).map((slot) => this.createSlide(slot));
     this.stage.append(...this.slides.map((slide) => slide.button));
 
     const controls = createElement("div", "hrv-carousel__controls");
@@ -60,12 +61,15 @@ export class MemoryCarouselV2 {
     this.pauseButton.addEventListener("click", () => this.togglePause());
     controls.append(previous, this.status, next, this.pauseButton);
 
-    this.root.append(this.stage, controls);
+    this.root.append(this.stage);
+    if (photos.length > 1) this.root.append(controls);
     mount.append(this.root);
     this.renderInitialTrack();
-    this.bindPointer();
-    this.bindVisibility();
-    this.startAutoplay();
+    if (photos.length > 1) {
+      this.bindPointer();
+      this.bindVisibility();
+      this.startAutoplay();
+    }
   }
 
   destroy(): void {
@@ -81,7 +85,9 @@ export class MemoryCarouselV2 {
       this.pointerId = event.pointerId;
       this.pointerStartX = event.clientX;
       this.pointerStartY = event.clientY;
-      this.stage.setPointerCapture?.(event.pointerId);
+      // Capturing on the stage steals a real click from the slide button.
+      const slide = event.target instanceof Element ? event.target.closest("button") : null;
+      (slide ?? this.stage).setPointerCapture?.(event.pointerId);
     });
     this.stage.addEventListener("pointerup", (event) => {
       if (this.pointerId !== event.pointerId) return;
@@ -144,7 +150,7 @@ export class MemoryCarouselV2 {
     const hasMultiple = this.photos.length > 1;
     for (let index = 0; index < this.slides.length; index += 1) {
       const slide = this.slides[index];
-      const slot = INITIAL_SLOTS[index];
+      const slot = hasMultiple ? INITIAL_SLOTS[index] : 0;
       if (!slide || slot === undefined) continue;
       this.applySlot(slide, slot);
       const photo = this.photoAtOffset(slot);

@@ -1,0 +1,114 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { PhotoAlbumAppV2 } from "../apps/photo-album/src/app-v2";
+import { DEFAULT_MANIFEST_URL, DEFAULT_YEAR_CATALOG_URL } from "../apps/photo-album/src/config";
+import fixture from "../fixtures/manifests/current-v1.fixture.json";
+
+const current = {
+  version: 1, schoolYear: "2026-2027", albumId: "current",
+  albums: [{ id: "classroom", name: "General Classroom", photoCount: 0 }], photos: [],
+};
+const archive = { ...fixture, schoolYear: "2025-2026", albumId: "previous" };
+const archiveUrl = "https://photos.example.test/years/2025-2026/manifest.json";
+const catalog = {
+  version: 1, currentSchoolYear: current.schoolYear,
+  years: [
+    { schoolYear: current.schoolYear, manifestUrl: DEFAULT_MANIFEST_URL },
+    { schoolYear: archive.schoolYear, manifestUrl: archiveUrl },
+  ],
+};
+const home = "#hrv-photo-album";
+const prior = home + "/year/2025-2026";
+const root = document.createElement("div");
+const link = (selector: string) => root.querySelector<HTMLAnchorElement>(selector)!;
+let app: PhotoAlbumAppV2 | undefined;
+
+function render(options: { current?: unknown; archive?: unknown; catalog?: unknown; hash?: string } = {}) {
+  window.history.replaceState(null, "", options.hash ?? home);
+  document.body.append(root);
+  const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+    expect(init?.credentials).toBe("omit");
+    expect(init?.cache).toBe("no-store");
+    if (url === DEFAULT_MANIFEST_URL) return Response.json(options.current ?? current);
+    if (url === DEFAULT_YEAR_CATALOG_URL) {
+      return options.catalog === null ? new Response(null, { status: 404 }) : Response.json(options.catalog ?? catalog);
+    }
+    if (url === archiveUrl) return Response.json(options.archive ?? archive);
+    throw new Error("Unexpected request");
+  });
+  app = new PhotoAlbumAppV2(root);
+  return { ready: app.start(), fetcher };
+}
+
+afterEach(() => {
+  app?.destroy();
+  app = undefined;
+  vi.restoreAllMocks();
+});
+
+function checkEmpty() {
+  expect(root.querySelector('.hrv-year-home[data-year-kind="current"]')?.textContent).toContain("No albums yet");
+  expect(root.querySelector(".hrv-memory-stage--empty")).not.toBeNull();
+  expect(root.querySelector(".hrv-carousel, .hrv-carousel__controls, .hrv-album-card, .hrv-main img, .hrv-photo-grid")).toBeNull();
+  expect(root.textContent).not.toContain("View All");
+}
+
+describe("School years in the public album", () => {
+  it.each([".hrv-nav", ".hrv-memory-stage", ".hrv-year-doorway"])(
+    "opens the same archive from %s and keeps Featured and View All in that year", async surface => {
+      const { ready, fetcher } = render();
+      await ready;
+      checkEmpty();
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      const open = link(surface + ' a[data-route="year"]');
+      expect(open.textContent).toMatch(/archive/i);
+      expect(open.hash).toBe(prior);
+      open.click();
+      await vi.waitFor(() => expect(root.querySelector('.hrv-year-home[data-year-kind="archive"]')).not.toBeNull());
+      expect(root.querySelector(".hrv-state--loading, .hrv-memory-stage--empty")).toBeNull();
+      expect(root.querySelectorAll(".hrv-album-card")).toHaveLength(2);
+      expect(root.querySelector(".hrv-carousel")?.getAttribute("aria-label")).toBe("2025–2026 memories");
+      expect(link(".hrv-year-doorway a").hash).toBe(home);
+      expect(link('.hrv-nav [data-route="year"]').hash).toBe(prior);
+      expect(link('.hrv-nav [data-route="year-all"]').hash).toBe(prior + "/all");
+      link('.hrv-nav [data-route="year-all"]').click();
+      await vi.waitFor(() => expect(root.querySelectorAll(".hrv-photo-card")).toHaveLength(4));
+      link('.hrv-nav [data-route="year"]').click();
+      await vi.waitFor(() => expect(root.querySelectorAll(".hrv-album-card")).toHaveLength(2));
+      link(".hrv-album-card").click();
+      await vi.waitFor(() => expect(root.querySelectorAll(".hrv-photo-card")).toHaveLength(2));
+      expect(link(".hrv-back-link").hash).toBe(prior);
+      expect(link(".hrv-album-return a").hash).toBe(prior);
+      link('.hrv-nav [data-route="home"]').click();
+      await vi.waitFor(checkEmpty);
+      expect(fetcher).toHaveBeenCalledTimes(3);
+    },
+  );
+
+  it("opens an empty current-year deep link without a dead gallery or invented pictures", async () => {
+    await render({ hash: home + "/all", current: { ...current, albums: [] } }).ready;
+    checkEmpty();
+  });
+
+  it("keeps an unavailable archive off the current page", async () => {
+    await render({ catalog: null }).ready;
+    checkEmpty();
+    expect(root.querySelector('a[data-route="year"], .hrv-year-doorway')).toBeNull();
+  });
+
+  it("rejects archive data for the wrong year", async () => {
+    await render({ hash: prior, archive: { ...archive, schoolYear: "2024-2025" } }).ready;
+    await vi.waitFor(() => expect(root.textContent).toContain("different school year"));
+    expect(root.querySelector(".hrv-main img, .hrv-state--loading")).toBeNull();
+  });
+
+  it("offers one static photo and no carousel arrows or pause button until a second photo arrives", async () => {
+    const one = { ...archive, schoolYear: current.schoolYear, albums: fixture.albums.slice(0, 1), photos: fixture.photos.slice(0, 1) };
+    await render({ current: one }).ready;
+    expect(root.querySelectorAll(".hrv-memory-stage img")).toHaveLength(1);
+    expect(root.querySelector(".hrv-carousel__controls, .hrv-memory-stage--empty")).toBeNull();
+    root.querySelector<HTMLButtonElement>(".hrv-carousel__slide")!.click();
+    expect(root.querySelector("dialog[open]")).not.toBeNull();
+    expect(root.querySelector(".hrv-lightbox__next:not([hidden]), .hrv-lightbox__previous:not([hidden])")).toBeNull();
+    expect(link('.hrv-nav [data-route="all"]').hash).toBe(home + "/all");
+  });
+});

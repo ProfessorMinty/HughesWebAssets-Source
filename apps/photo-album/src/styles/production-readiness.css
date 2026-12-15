@@ -1,0 +1,123 @@
+/* Production-readiness states for the Hughes Room Views Photo Album.
+   This layer does not redefine the approved visual system. */
+
+.hrv-memory-stage--empty .hrv-memory-stage__carousel {
+  align-self: stretch;
+}
+
+.hrv-memory-stage--empty .hrv-v2-memory-empty-wrap {
+  display: grid;
+  min-height: 286px;
+  align-items: stretch;
+}
+
+.hrv-memory-stage--empty .hrv-v2-memory-empty {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(123 232 218 / 12%);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 50% 35%, rgb(100 227 212 / 9%), transparent 38%),
+    linear-gradient(145deg, rgb(2 19 26 / 70%), rgb(6 37 45 / 78%));
+  box-shadow: inset 0 0 50px rgb(0 0 0 / 18%);
+}
+
+.hrv-memory-stage--empty .hrv-v2-memory-empty::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  opacity: .34;
+  background:
+    radial-gradient(circle at 18% 28%, #fff 0 1px, transparent 1.7px) 0 0 / 112px 112px,
+    radial-gradient(circle at 74% 66%, #8de7e0 0 1px, transparent 1.7px) 0 0 / 164px 164px;
+  animation: hrv-carousel-depth 18s linear infinite;
+}
+
+.hrv-memory-stage--empty .hrv-v2-memory-empty > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hrv-photo-grid__more {
+  display: block !important;
+  margin: 30px auto 0 !important;
+}
+
+@media (max-width: 760px) {
+  .hrv-memory-stage--empty .hrv-v2-memory-empty-wrap,
+  .hrv-memory-stage--empty .hrv-v2-memory-empty {
+    min-height: 230px;
+  }
+}
+
+/* The animated rings must never cover a live link on the right edge. */
+.hrv-photo-album .hrv-year-doorway::before {
+  pointer-events: none;
+}
+
+.hrv-photo-album .hrv-year-doorway > .hrv-button {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  max-width: 100%;
+  text-align: center;
+}
+
+.hrv-photo-album .hrv-v2-memory-empty__title {
+  margin: 0 0 8px !important;
+  color: #fff7e2 !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-weight: 500;
+  line-height: 1.15 !important;
+}
+
+.hrv-photo-album .hrv-v2-memory-empty__text {
+  max-width: 42ch;
+  line-height: 1.55 !important;
+  text-wrap: balance;
+}
+
+.hrv-photo-album .hrv-v2-memory-empty .hrv-button {
+  margin-top: 4px;
+  text-wrap: balance;
+}
+
+.hrv-photo-album .hrv-year-home[data-has-photos="false"] .hrv-memory-stage {
+  margin-bottom: 24px;
+}
+
+.hrv-photo-album .hrv-lightbox [hidden] {
+  display: none !important;
+}
+
+.hrv-photo-album .hrv-nav {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.hrv-photo-album .hrv-nav__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.hrv-photo-album .hrv-main :is(h1, a, button) {
+  scroll-margin-top: 96px;
+}
+
+/* Keep the approved cover width and avoid five narrow columns on tablets. */
+@media (min-width: 1041px) and (max-width: 1320px) {
+  .hrv-photo-album .hrv-album-row:has(> .hrv-album-card:nth-child(5)) {
+    grid-template-columns: repeat(auto-fit, minmax(0, 292px));
+    justify-content: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .hrv-photo-album .hrv-site-header__inner { gap: 6px; }
+  .hrv-photo-album .hrv-v2-memory-empty { padding: 22px 12px; }
+  .hrv-photo-album .hrv-v2-memory-empty .hrv-button { padding-inline: 12px !important; }
+}

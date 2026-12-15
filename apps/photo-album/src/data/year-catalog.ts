@@ -79,6 +79,7 @@ export async function loadYearCatalog(
   try {
     const response = await fetch(catalogUrl, {
       credentials: "omit",
+      cache: "no-store",
       headers: { Accept: "application/json" },
       signal: controller.signal,
     });

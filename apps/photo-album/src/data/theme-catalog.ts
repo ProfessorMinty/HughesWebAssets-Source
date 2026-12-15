@@ -22,6 +22,9 @@ function key(ref: ListEntry): string {
 
 function publicArt(value: unknown): value is { id: string; version: string; url: string } {
   if (!object(value) || !token(value.id) || !token(value.version) || typeof value.url !== "string") return false;
+  const hrv = /^https:\/\/cdn\.nlightlabs\.com\/hrv\/nl-assets\/v1\/art\/([a-f0-9]{2})\/([a-f0-9]{64})\.webp$/.exec(value.url);
+  if (hrv) return hrv[2]!.startsWith(hrv[1]!) && value.version === `sha256:${hrv[2]}`;
+  // Retain compatibility with the original versioned object store.
   const path = /^https:\/\/cdn\.nlightlabs\.com\/objects\/sha256\/([a-f0-9]{2})\/([a-f0-9]{64})\.(?:svg|webp|png|jpe?g|avif)$/;
   const match = path.exec(value.url);
   return !!match && match[2]!.startsWith(match[1]!);

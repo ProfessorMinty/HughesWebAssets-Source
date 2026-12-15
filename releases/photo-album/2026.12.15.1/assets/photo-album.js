@@ -1,0 +1,1 @@
+import{t as e}from"./entry-Cd5lLIfC.js";export{e as mountPhotoAlbum};

@@ -172,6 +172,9 @@ export class PhotoLightbox {
     const photo = this.photos[this.index];
     if (!photo) return;
     applyThemeAssets(this.dialog, themeForAlbumName(photo.albumName), photo.savedTheme);
+    for (const button of this.dialog.querySelectorAll<HTMLButtonElement>(".hrv-lightbox__previous, .hrv-lightbox__next")) {
+      button.hidden = this.photos.length === 1;
+    }
     this.image.src = photo.galleryUrl;
     this.image.alt = photo.alt;
     this.albumLabel.textContent = photo.albumName;
@@ -186,6 +189,7 @@ export class PhotoLightbox {
       this.fullSizeLink.setAttribute("aria-disabled", "true");
     }
 
+    if (this.photos.length === 1) return;
     for (const adjacent of [
       this.photos[(this.index + 1) % this.photos.length],
       this.photos[(this.index - 1 + this.photos.length) % this.photos.length],

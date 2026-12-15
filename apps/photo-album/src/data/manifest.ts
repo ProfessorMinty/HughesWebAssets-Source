@@ -197,13 +197,16 @@ export async function loadManifest(
   options: ManifestClientOptions = {},
 ): Promise<LoadedManifest> {
   const fetchImpl = options.fetchImpl ?? fetch;
-  const storage = options.storage === undefined ? window.localStorage : options.storage;
+  // Cached photos from an old test workspace or a withdrawn release must
+  // never replace the public collection. Offline storage is explicit opt-in.
+  const storage = options.storage ?? null;
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), options.timeoutMs ?? MANIFEST_TIMEOUT_MS);
 
   try {
     const response = await fetchImpl(url, {
       credentials: "omit",
+      cache: "no-store",
       headers: { Accept: "application/json" },
       signal: controller.signal,
     });
