@@ -35,11 +35,11 @@ The adapter implements live manifest version 1 without adding backend fields. `p
 
 - The hero maintains persistent previous/current/next slides and moves them between real positions.
 - Album discovery mounts one gallery derivative per album.
-- The current gallery keeps its complete lightweight card DOM stable. The first 12 images load eagerly; remaining images use native `loading="lazy"`, `decoding="async"`, and a 3,000px IntersectionObserver look-ahead that promotes incoming images before their rows enter the viewport.
+- The gallery starts the first four images immediately. The observer assigns the other URLs within 320 pixels of the viewport. Browsers without the observer open twelve images eagerly and use native lazy loading for the rest. The current manifest and year catalog load together, with the validated manifest authoritative.
 - The grid never destroys visible rows or changes page height during ordinary scrolling. If future manifests materially exceed current classroom-scale collections, use explicit stable chunking rather than custom scroll-window replacement.
-- The lightbox starts with a gallery derivative and preloads only adjacent gallery derivatives.
+- The lightbox uses the exact gallery image already mounted for that record and returns it when switching or closing. Standalone navigation keeps at most the current and adjacent images during the open dialog. This adds no persistent media storage. A verified removal still closes the viewer. Both grid tracks in the enlarged view are bounded, with a contained image and separate controls.
 - A full derivative is requested only if the visitor activates Open Full Size.
-- Artwork follows the visitor’s reduced-motion preference on first use. The hero retains its own Pause/Resume control and playback behavior. See the [motion contract](photo-album-design-authority.md#motion-control-law).
+- Every album theme starts its looping artwork as it renders. The global HRV shell owns site-wide effects preferences. The hero retains its own Pause/Resume control for slideshow playback. See the [motion contract](photo-album-design-authority.md#motion-control-law).
 
 ## Live-host compatibility rules
 

@@ -64,7 +64,7 @@ Do not implement a hidden alternate reduced-motion carousel mode without a visib
 
 The launch carousel uses the explicit Pause/Resume control as its user-facing motion control. Do not add a `prefers-reduced-motion` branch that silently replaces the approved carousel travel with a different presentation while no Full/Reduced motion setting exists in the interface.
 
-If a future release adds reduced-motion behavior, expose a clear user-facing control such as `Motion: Full / Reduced`, remember the user's choice, document the behavior, and test both modes explicitly.
+All themes start their decorative loops on first render. The global HRV shell owns site-wide motion preferences. Keep effects switches, storage keys and device preference checks out of the album viewer.
 
 ## Album row
 

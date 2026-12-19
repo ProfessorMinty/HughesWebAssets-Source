@@ -1,8 +1,6 @@
 import type { SavedAlbumTheme } from "./theme-recipes";
 import { actorNames, families, type ActorName } from "./album-motion-plan";
 
-const storageKey = "hrv.album.artwork.paused.v1";
-
 function spritePosition(n: number) {
   return (n % 4) * 100 / 3 + "%";
 }
@@ -21,50 +19,6 @@ function span(host: HTMLElement, name: string) {
   part.setAttribute("aria-hidden", "true");
   host.append(part);
   return part;
-}
-
-function initiallyPaused() {
-  try {
-    if (location.protocol === "https:") {
-      const saved = localStorage.getItem(storageKey);
-      if (saved === "true" || saved === "false") return saved === "true";
-    }
-  } catch { /* Storage can be disabled on a school device. */ }
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-}
-
-function controls(root: HTMLElement, header: boolean) {
-  const dock = header ? root : root.querySelector<HTMLElement>(".hrv-album-shelf__heading");
-  const app = root.closest<HTMLElement>(".hrv-photo-album");
-  if (!app || !dock || dock.querySelector(".hrv-motion-toggle")) return;
-  app.dataset.artPaused ??= String(initiallyPaused());
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "hrv-motion-toggle";
-  const refresh = () => {
-    const paused = app.dataset.artPaused === "true";
-    toggle.textContent = paused ? "Play artwork" : "Pause artwork";
-    toggle.dataset.paused = String(paused);
-    toggle.title = paused ? "Play album decorations" : "Pause album decorations";
-  };
-  refresh();
-  toggle.addEventListener("click", () => {
-    app.dataset.artPaused = String(app.dataset.artPaused !== "true");
-    try {
-      if (location.protocol === "https:") localStorage.setItem(storageKey, app.dataset.artPaused);
-    } catch { /* The mounted app retains the choice across routes. */ }
-    refresh();
-  });
-  const next = dock.querySelector(header ? ".hrv-back-link" : ".hrv-button");
-  if (!next) {
-    dock.append(toggle);
-    return;
-  }
-  const line = document.createElement("div");
-  line.className = "hrv-motion-actions";
-  next.before(line);
-  if (header) line.append(next, toggle);
-  else line.append(toggle, next);
 }
 
 const particles: ReadonlyMap<string, ActorName> = new Map([
@@ -126,16 +80,6 @@ export function animateCover(card: HTMLElement, theme: SavedAlbumTheme) {
   decorate(card, theme, false);
 }
 
-export function animateShelf(shelf: HTMLElement) {
-  if (shelf.querySelector(".hrv-album-card[data-album-motion]")) controls(shelf, false);
-}
-
-// An older album beside saved themes keeps its own native artwork, but
-// the visitor's artwork control still applies as they enter and leave it.
-export function controlNativeAlbum(header: HTMLElement) {
-  controls(header, true);
-}
-
 export function animateAlbum(
   header: HTMLElement, gallery: HTMLElement, end: HTMLElement, theme: SavedAlbumTheme,
 ) {
@@ -146,8 +90,7 @@ export function animateAlbum(
     surface.dataset.albumMotion = theme.motion;
     surface.dataset.sky = atmosphere;
   }
-  controls(header, true);
-  actor(span(end, "hrv-magic-badge"), subject);
+  actor(end.querySelector<HTMLElement>(":scope > .hrv-magic-badge") ?? span(end, "hrv-magic-badge"), subject);
 }
 
 // Only the new, oversized cutouts should be displayed as a single piece.
@@ -158,9 +101,18 @@ function mountPageArt(
   const pieces = (["top-trim", "bottom-trim", "divider"] as const).filter(
     role => theme.slots[role][0]?.id === "hrv-album-" + theme.themeId + "-" + role,
   );
-  if (!pieces.length) return;
-  for (const surface of [header, gallery, end]) surface.dataset.pieces = pieces.join(" ");
-  if (pieces.includes("top-trim")) span(header, "hrv-album-trim");
-  if (pieces.includes("divider")) span(header, "hrv-album-divider");
-  if (pieces.includes("bottom-trim")) span(gallery, "hrv-album-trim");
+  for (const surface of [header, gallery, end]) {
+    if (pieces.length) surface.dataset.pieces = pieces.join(" ");
+    else delete surface.dataset.pieces;
+  }
+  // Keep each running animation intact if the same theme is applied again.
+  for (const [surface, role, name] of [
+    [header, "top-trim", "hrv-album-trim"],
+    [header, "divider", "hrv-album-divider"],
+    [gallery, "bottom-trim", "hrv-album-trim"],
+  ] as const) {
+    const piece = surface.querySelector(":scope > ." + name);
+    if (!pieces.includes(role)) piece?.remove();
+    else if (!piece) span(surface, name);
+  }
 }

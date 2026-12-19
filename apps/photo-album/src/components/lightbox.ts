@@ -1,6 +1,7 @@
 import { themeForAlbumName } from "../domain/albums";
 import { applyThemeAssets } from "../theme-recipes";
 import type { PhotoRecord } from "../types";
+import type { PhotoGrid } from "./photo-grid";
 import { createElement, createIconButton } from "../utils/dom";
 
 interface InlineStyleValue {
@@ -45,7 +46,10 @@ function restoreStyles(element: HTMLElement, styles: readonly InlineStyleValue[]
 
 export class PhotoLightbox {
   private readonly dialog: HTMLDialogElement;
-  private readonly image: HTMLImageElement;
+  private image: HTMLImageElement;
+  private grid: PhotoGrid | null = null;
+  private loan: { slot: HTMLElement; className: string } | null = null;
+  private nearby = new Map<PhotoRecord, HTMLImageElement>();
   private readonly albumLabel: HTMLElement;
   private readonly counter: HTMLElement;
   private readonly fullSizeLink: HTMLAnchorElement;
@@ -91,7 +95,7 @@ export class PhotoLightbox {
       event.preventDefault();
       this.close();
     });
-    this.dialog.addEventListener("close", () => this.finishClose());
+    this.dialog.addEventListener("close", () => { if (!this.isOpen) this.finishClose(); });
     this.dialog.addEventListener("click", (event) => {
       if (event.target === this.dialog) this.close();
     });
@@ -124,8 +128,11 @@ export class PhotoLightbox {
     index: number,
     returnFocus: HTMLElement | null = document.activeElement as HTMLElement | null,
     returnToIndex?: (index: number) => void,
+    grid?: PhotoGrid,
   ): void {
     if (photos.length === 0) return;
+    this.clearImages();
+    this.grid = grid ?? null;
     this.photos = [...photos];
     this.index = Math.min(Math.max(index, 0), this.photos.length - 1);
     this.returnFocus = returnFocus;
@@ -136,6 +143,7 @@ export class PhotoLightbox {
       if (typeof this.dialog.showModal === "function") this.dialog.showModal();
       else this.dialog.setAttribute("open", "");
     } catch (error) {
+      this.clearImages();
       this.unlockPageScroll();
       throw error;
     }
@@ -165,7 +173,66 @@ export class PhotoLightbox {
 
   destroy(): void {
     if (this.isOpen) this.close();
+    this.clearImages();
     this.dialog.remove();
+  }
+
+  private releaseImage(): void {
+    if (!this.loan) return;
+    const { slot, className } = this.loan;
+    this.loan = null;
+    const blank = createElement("img", "hrv-lightbox__image");
+    this.image.before(blank);
+    this.image.className = className;
+    if (slot.isConnected && this.image.isConnected && slot.moveBefore) slot.moveBefore(this.image, null);
+    else slot.append(this.image);
+    this.image = blank;
+  }
+
+  private clearImages(): void {
+    this.releaseImage();
+    this.grid = null;
+    this.nearby.clear();
+    this.image.removeAttribute("src");
+    this.image.alt = "";
+  }
+
+  private showPhoto(photo: PhotoRecord): void {
+    this.releaseImage();
+    const gridImage = this.grid?.imageFor(this.index, photo, "high");
+    const nextIndex = (this.index + 1) % this.photos.length;
+    const previousIndex = (this.index + this.photos.length - 1) % this.photos.length;
+    // For a carousel or an unmounted grid row, keep only the active
+    // image and its two neighbors, and only while this dialog is open.
+    const keep = new Set([photo, this.photos[nextIndex], this.photos[previousIndex]]);
+    for (const record of this.nearby.keys()) if (!keep.has(record)) this.nearby.delete(record);
+    const image = gridImage ?? this.standalone(photo, "high");
+    if (gridImage?.parentElement) this.loan = { slot: gridImage.parentElement, className: gridImage.className };
+    if (image !== this.image) {
+      const parent = this.image.parentElement!;
+      if (image.isConnected && parent.isConnected && parent.moveBefore) parent.moveBefore(image, this.image);
+      else this.image.before(image);
+      this.image.remove();
+      this.image = image;
+    }
+    image.className = "hrv-lightbox__image";
+    image.alt = photo.alt;
+    for (const index of new Set([nextIndex, previousIndex])) {
+      const adjacent = this.photos[index];
+      if (!adjacent || adjacent === photo) continue;
+      if (!this.grid?.imageFor(index, adjacent, "low")) this.standalone(adjacent, "low");
+    }
+  }
+
+  private standalone(photo: PhotoRecord, priority: "high" | "low"): HTMLImageElement {
+    const image = this.nearby.get(photo) ?? new Image();
+    image.fetchPriority = priority;
+    if (!image.hasAttribute("src")) {
+      image.decoding = "async";
+      image.src = photo.galleryUrl;
+      this.nearby.set(photo, image);
+    }
+    return image;
   }
 
   private render(): void {
@@ -175,8 +242,7 @@ export class PhotoLightbox {
     for (const button of this.dialog.querySelectorAll<HTMLButtonElement>(".hrv-lightbox__previous, .hrv-lightbox__next")) {
       button.hidden = this.photos.length === 1;
     }
-    this.image.src = photo.galleryUrl;
-    this.image.alt = photo.alt;
+    this.showPhoto(photo);
     this.albumLabel.textContent = photo.albumName;
     this.counter.textContent = `Photo ${this.index + 1} of ${this.photos.length}`;
     if (photo.fullSizeUrl) {
@@ -189,19 +255,11 @@ export class PhotoLightbox {
       this.fullSizeLink.setAttribute("aria-disabled", "true");
     }
 
-    if (this.photos.length === 1) return;
-    for (const adjacent of [
-      this.photos[(this.index + 1) % this.photos.length],
-      this.photos[(this.index - 1 + this.photos.length) % this.photos.length],
-    ]) {
-      if (!adjacent) continue;
-      const image = new Image();
-      image.decoding = "async";
-      image.src = adjacent.galleryUrl;
-    }
   }
 
   private finishClose(): void {
+    this.clearImages();
+    this.photos = [];
     const position = this.unlockPageScroll();
     if (this.returnFocus?.isConnected) this.returnFocus.focus({ preventScroll: true });
     else this.returnToIndex?.(this.index);

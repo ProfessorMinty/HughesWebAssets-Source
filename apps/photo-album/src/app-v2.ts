@@ -1,4 +1,4 @@
-import { animateAlbum, controlNativeAlbum } from "./album-motion";
+import { animateAlbum } from "./album-motion";
 import { PhotoLightbox } from "./components/lightbox";
 import { PhotoGrid } from "./components/photo-grid";
 import { YearHomeV2 } from "./components/year-home-v2";
@@ -59,11 +59,14 @@ export class PhotoAlbumAppV2 {
     this.renderLoading("Gathering classroom memories…");
 
     try {
-      const loaded = await loadManifest(this.manifestUrl);
+      const manifest = loadManifest(this.manifestUrl);
+      const [loaded, catalog] = await Promise.all([
+        manifest,
+        loadYearCatalog(this.yearCatalogUrl, this.manifestUrl, manifest.then(result => result.manifest)),
+      ]);
       if (this.destroyed) return;
       this.currentManifest = loaded.manifest;
-      this.catalog = await loadYearCatalog(this.yearCatalogUrl, this.manifestUrl, loaded.manifest);
-      if (this.destroyed) return;
+      this.catalog = catalog;
 
       const currentDescriptor = this.currentYearDescriptor();
       this.yearCache.set(loaded.manifest.schoolYear, {
@@ -105,7 +108,6 @@ export class PhotoAlbumAppV2 {
     this.root.replaceChildren();
     this.root.classList.remove("hrv-photo-album", "hrv-photo-album-v2");
     delete this.root.dataset.layout;
-    delete this.root.dataset.artPaused;
     delete this.root.dataset.state;
     this.root.style.removeProperty("--hrv-viewport-width");
   }
@@ -493,7 +495,7 @@ export class PhotoAlbumAppV2 {
     applyThemeAssets(gallery, album.theme, album.savedTheme);
     const grid = new PhotoGrid(gallery, album.photos, {
       emptyMessage: "This album is ready, but no photos have been published into it yet.",
-      onOpen: (index, button) => this.lightbox?.open(album.photos, index, button, (returnIndex) => grid.focusItem(returnIndex)),
+      onOpen: (index, button) => this.lightbox?.open(album.photos, index, button, (returnIndex) => grid.focusItem(returnIndex), grid),
     });
 
     const albumReturn = createElement("section", "hrv-album-return");
@@ -516,12 +518,8 @@ export class PhotoAlbumAppV2 {
       ),
     );
 
+    if (album.savedTheme) animateAlbum(header, gallery, albumReturn, album.savedTheme);
     this.main.append(header, gallery, albumReturn);
-    if (album.savedTheme) {
-      animateAlbum(header, gallery, albumReturn, album.savedTheme);
-    } else if (year.collection.albums.some(candidate => candidate.savedTheme)) {
-      controlNativeAlbum(header);
-    }
     this.viewCleanup = () => grid.destroy();
   }
 
@@ -554,7 +552,7 @@ export class PhotoAlbumAppV2 {
     this.main.append(mount);
     const grid = new PhotoGrid(mount, photos, {
       emptyMessage,
-      onOpen: (index, button) => this.lightbox?.open(photos, index, button, (returnIndex) => grid.focusItem(returnIndex)),
+      onOpen: (index, button) => this.lightbox?.open(photos, index, button, (returnIndex) => grid.focusItem(returnIndex), grid),
     });
     this.viewCleanup = () => grid.destroy();
   }

@@ -1,0 +1,1 @@
+import{t as e}from"./entry-D308vWAK.js";export{e as mountPhotoAlbum};

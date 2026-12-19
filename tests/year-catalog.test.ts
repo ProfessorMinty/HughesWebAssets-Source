@@ -18,6 +18,16 @@ afterEach(() => {
 });
 
 describe("Photo Album year catalog", () => {
+  it("overlaps the catalog read but never treats it as authority for a failed manifest", async () => {
+    const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({years:[]}));
+    let reject!: (reason: Error) => void;
+    const manifest = new Promise<PhotoAlbumManifest>((_, fail) => { reject = fail; });
+    const result = loadYearCatalog("https://photos.example.test/years.json",
+      "https://photos.example.test/manifest.json", manifest);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    reject(Error("withdrawn"));
+    await expect(result).rejects.toThrow("withdrawn");
+  });
   it("falls back safely to the current manifest when years.json is unavailable", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("not found", { status: 404 }));
 

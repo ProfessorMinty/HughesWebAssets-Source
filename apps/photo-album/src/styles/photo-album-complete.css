@@ -61,7 +61,7 @@
     radial-gradient(circle at 74% 32%, rgb(155 232 231 / 36%) 0 1px, transparent 1.7px) 0 0 / 177px 177px,
     radial-gradient(circle at 42% 72%, rgb(198 181 255 / 30%) 0 1.2px, transparent 2px) 0 0 / 231px 231px;
   mask-image: linear-gradient(to bottom, black, rgb(0 0 0 / 48%) 68%, transparent 100%);
-  animation: hrv-memory-stars 26s linear infinite;
+  animation: hrv-memory-stars 56s linear infinite;
 }
 
 .hrv-photo-album::after {
@@ -1085,7 +1085,7 @@
     radial-gradient(circle, rgb(255 255 255 / 46%) 0 1px, transparent 1.6px) 0 0 / 92px 92px,
     radial-gradient(circle, rgb(145 176 255 / 42%) 0 1px, transparent 1.6px) 0 0 / 151px 151px,
     linear-gradient(160deg, #070b22, #10163b 48%, #0a102d);
-  animation: hrv-constellation-field 28s linear infinite;
+  animation: hrv-constellation-field 54s linear infinite;
 }
 
 .hrv-main:has(.hrv-gallery-header[data-theme="harvest"])::after {
@@ -1411,13 +1411,16 @@
 }
 
 .hrv-photo-album > dialog.hrv-lightbox::backdrop {
-  background: rgb(1 5 8 / 90%);
-  backdrop-filter: blur(16px) saturate(110%);
+  /* Avoid repeatedly blurring the full animated gallery behind the viewer. */
+  background: #03090c;
 }
 
 .hrv-lightbox__shell {
+  --viewer-left: max(16px, env(safe-area-inset-left));
+  --viewer-right: max(16px, env(safe-area-inset-right));
   position: relative;
   display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
   grid-template-rows: minmax(0, 1fr) auto !important;
   width: 100% !important;
   height: 100% !important;
@@ -1429,11 +1432,15 @@
 .hrv-lightbox__media {
   position: relative;
   display: grid !important;
+  /* An implicit auto track grows to the photograph's intrinsic height.
+     Bound both axes before asking the image to fit the remaining space. */
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
   width: 100% !important;
   height: 100% !important;
   min-width: 0 !important;
   min-height: 0 !important;
-  padding: 60px 70px 18px !important;
+  padding: 18px calc(var(--viewer-right) + 54px) 18px calc(var(--viewer-left) + 54px) !important;
   place-items: center !important;
   overflow: hidden !important;
   background:
@@ -1442,22 +1449,25 @@
     #050b0e;
 }
 
-.hrv-lightbox__image {
+:is(#hrv-photo-album, .hrv-photo-album) > dialog.hrv-lightbox .hrv-lightbox__media img.hrv-lightbox__image {
   position: relative;
   z-index: 2;
+  grid-area: 1 / 1;
   display: block !important;
-  align-self: center !important;
-  justify-self: center !important;
-  width: auto !important;
-  height: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
   max-width: 100% !important;
   max-height: 100% !important;
-  margin: auto !important;
+  margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
+  border-radius: 0 !important;
   object-fit: contain !important;
   object-position: center !important;
-  box-shadow: 0 18px 68px rgb(0 0 0 / 46%);
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 .hrv-lightbox__close,
@@ -1472,18 +1482,19 @@
 }
 
 .hrv-lightbox__close {
-  top: 16px;
-  right: 16px;
+  top: max(16px, env(safe-area-inset-top));
+  right: var(--viewer-right);
 }
 
 .hrv-lightbox__previous,
 .hrv-lightbox__next {
   top: 50%;
   transform: translateY(-50%);
+  transition-property: background-color, border-color, box-shadow;
 }
 
-.hrv-lightbox__previous { left: 16px; }
-.hrv-lightbox__next { right: 16px; }
+.hrv-lightbox__previous { left: var(--viewer-left); }
+.hrv-lightbox__next { right: var(--viewer-right); }
 
 .hrv-lightbox__previous:is(:hover, :focus-visible),
 .hrv-lightbox__next:is(:hover, :focus-visible) {
@@ -1492,17 +1503,28 @@
 
 .hrv-lightbox__footer {
   display: flex;
-  flex: 0 0 auto;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
   min-height: 78px;
-  padding: 13px 20px;
+  padding: 13px max(20px, var(--viewer-right)) max(13px, env(safe-area-inset-bottom)) max(20px, var(--viewer-left));
   gap: 22px;
   border-top: 1px solid rgb(255 255 255 / 8%);
   background: #091418;
 }
 
+.hrv-lightbox__details {
+  min-width: 0;
+}
+
+.hrv-lightbox__footer > .hrv-button {
+  flex-shrink: 0;
+}
+
 .hrv-lightbox__album {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: white !important;
   font-size: 14px !important;
   font-weight: 760;
@@ -1720,21 +1742,43 @@ body.hrv-lightbox-open {
     border-radius: 0 !important;
   }
 
+  .hrv-lightbox__shell {
+    --viewer-left: max(8px, env(safe-area-inset-left));
+    --viewer-right: max(8px, env(safe-area-inset-right));
+  }
+
   .hrv-lightbox__media {
-    padding: max(56px, env(safe-area-inset-top)) 46px 10px !important;
+    padding: max(8px, env(safe-area-inset-top)) calc(var(--viewer-right) + 48px)
+      8px calc(var(--viewer-left) + 48px) !important;
   }
 
   .hrv-lightbox__footer {
-    align-items: flex-start;
-    flex-direction: column;
-    min-height: 108px;
-    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    min-height: 62px;
+    padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
     gap: 8px;
   }
 
-  .hrv-lightbox__previous { left: 6px; }
-  .hrv-lightbox__next { right: 6px; }
-  .hrv-lightbox__close { top: 8px; right: 8px; }
+  .hrv-lightbox__close { top: max(8px, env(safe-area-inset-top)); }
+}
+
+/* Use the full width of a portrait phone for the picture. Keep navigation
+   and close in their own strip, clear of the image even when focused. */
+@media (max-width: 840px) and (orientation: portrait) {
+  .hrv-lightbox__media {
+    padding: calc(max(8px, env(safe-area-inset-top)) + 50px) var(--viewer-right) 8px var(--viewer-left) !important;
+  }
+  .hrv-lightbox__previous,
+  .hrv-lightbox__next {
+    top: max(8px, env(safe-area-inset-top));
+    transform: none;
+  }
+  .hrv-lightbox__previous { left: calc(50% - 52px); }
+  .hrv-lightbox__next { right: calc(50% - 52px); }
+  .hrv-lightbox__previous:is(:hover, :focus-visible),
+  .hrv-lightbox__next:is(:hover, :focus-visible) {
+    transform: translateY(-2px) scale(1.04);
+  }
 }
 
 @media (max-width: 560px) {
@@ -1809,8 +1853,9 @@ body.hrv-lightbox-open {
 }
 
 /* -------------------- Motion -------------------- */
+/* Travel whole tile widths and heights so the stars wrap without a jump. */
 @keyframes hrv-memory-stars {
-  to { background-position: 56px 92px, -82px 63px, 74px -108px; }
+  to { background-position: 124px 124px, -177px 177px, 231px -231px; }
 }
 
 @keyframes hrv-aurora-breathe {
@@ -1864,7 +1909,7 @@ body.hrv-lightbox-open {
 }
 
 @keyframes hrv-gallery-specks {
-  to { background-position: 54px 31px; }
+  to { background-position: 54px 27px; }
 }
 
 @keyframes hrv-leaf-drift {
@@ -1894,7 +1939,7 @@ body.hrv-lightbox-open {
 }
 
 @keyframes hrv-constellation-field {
-  to { background-position: 40px 82px, -64px 48px, 0 0; }
+  to { background-position: 92px 92px, -151px 151px, 0 0; }
 }
 
 @keyframes hrv-meteor {

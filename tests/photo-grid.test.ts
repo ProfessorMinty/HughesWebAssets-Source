@@ -3,6 +3,30 @@ import { PhotoGrid } from "../apps/photo-album/src/components/photo-grid";
 import { photo } from "./helpers";
 
 describe("photo grid", () => {
+  it("does not queue an entire album before scrolling and prioritizes a selected photo", () => {
+    const mount = document.createElement("div");
+    const photos = Array.from({length:50}, (_, i)=>photo(String(i+1)));
+    const observers: IntersectionObserverCallback[] = [];
+    vi.stubGlobal("IntersectionObserver",class {
+      constructor(callback: IntersectionObserverCallback) { observers.push(callback); }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    try {
+      const grid = new PhotoGrid(mount, photos, { onOpen: () => undefined });
+      expect(mount.querySelectorAll("img[src]")).toHaveLength(4);
+      const images = mount.querySelectorAll("img");
+      const bounds = images[6]!.getBoundingClientRect();
+      observers[0]!([{target:images[6]!, isIntersecting:true, intersectionRatio:1, time:0,
+        rootBounds:null, boundingClientRect:bounds, intersectionRect:bounds}], new IntersectionObserver(()=>{}));
+      expect(images[6]!.src).toBe(photos[6]!.galleryUrl);
+      expect(grid.imageFor(36, photos[36]!, "high")?.src).toBe(photos[36]!.galleryUrl);
+      expect(images[36]!.fetchPriority).toBe("high");
+      expect(mount.querySelectorAll("img[src]")).toHaveLength(6);
+      grid.destroy();
+    } finally { vi.unstubAllGlobals(); }
+  });
   it("progressively mounts large galleries instead of creating the full archive DOM at once", () => {
     const mount = document.createElement("div");
     document.body.append(mount);
@@ -12,10 +36,10 @@ describe("photo grid", () => {
 
     expect(mount.querySelectorAll('[role="listitem"]')).toHaveLength(60);
     expect(images).toHaveLength(60);
-    expect(images.slice(0, 12).every((image) => image.loading === "eager")).toBe(true);
-    expect(images.slice(12).every((image) => image.loading === "lazy")).toBe(true);
+    expect(images.slice(0, 4).every((image) => image.loading === "eager")).toBe(true);
+    expect(images.slice(4).every((image) => image.loading === "lazy" && !image.hasAttribute("src"))).toBe(true);
     expect(images.every((image) => image.decoding === "async")).toBe(true);
-    expect(images.every((image) => image.src.includes("/media/derivatives/gallery/"))).toBe(true);
+    expect(images.slice(0, 4).every((image) => image.src.includes("/media/derivatives/gallery/"))).toBe(true);
     expect(images.every((image) => !image.src.includes("/media/derivatives/full/"))).toBe(true);
 
     const more = mount.querySelector<HTMLButtonElement>(".hrv-photo-grid__more");

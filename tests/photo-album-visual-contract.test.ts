@@ -39,9 +39,20 @@ describe("Photo Album visual completion contract", () => {
     expect(entry).not.toContain("album-card-refinement.css");
     expect(entry).not.toContain("carousel-refinement.css");
 
-    for (const source of [entry, visualCss, lightboxCss, hostCss]) {
-      expect(source).not.toContain("prefers-reduced-motion");
+    const art = read("apps/photo-album/src/album-motion.ts");
+    const artCss = read("apps/photo-album/src/styles/album-motion.css");
+    for (const source of [entry, visualCss, lightboxCss, hostCss, art, artCss]) {
+      expect(source).not.toMatch(/prefers-reduced-motion|animation-play-state|artPaused|art-paused|hrv-motion-toggle/);
     }
+  });
+
+  it("loops theme artwork continuously and reverses the mobile leaf swing at its endpoints", () => {
+    const css = read("apps/photo-album/src/styles/album-motion.css");
+    const loops = Array.from(css.matchAll(/\banimation\s*:\s*([^;}]+)/g), match => match[1]!);
+    expect(loops.length).toBeGreaterThan(0);
+    for (const loop of loops) expect(loop).toMatch(/\binfinite\b/);
+    const mobile = css.slice(css.indexOf("@media(max-width:650px)", css.indexOf("@media(max-width:900px)")));
+    expect(mobile).toMatch(/\[data-path=tumble\],\[data-path=fall\]\)\s*\{[^}]*animation:\s*hrv-swing[^}]*alternate/);
   });
 
   it("does not leak presentation ownership onto the host document root", () => {

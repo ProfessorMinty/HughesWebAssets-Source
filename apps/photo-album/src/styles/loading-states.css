@@ -22,7 +22,7 @@
   z-index: 2;
   opacity: 0;
   background: transparent !important;
-  transition: opacity 280ms ease, transform 190ms ease;
+  transition: opacity 120ms ease, transform 190ms ease;
 }
 
 .hrv-photo-card.is-photo-loaded .hrv-photo-card__image {

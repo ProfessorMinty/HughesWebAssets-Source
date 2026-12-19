@@ -73,7 +73,7 @@
   pointer-events: none;
   opacity: .2;
   background: radial-gradient(circle, #dce5ff 0 1px, transparent 1.5px) 0 0 / 87px 87px;
-  animation: hrv-lightbox-stars 22s linear infinite;
+  animation: hrv-lightbox-stars 32s linear infinite;
 }
 
 @keyframes hrv-lightbox-scan {
@@ -84,5 +84,5 @@
 }
 
 @keyframes hrv-lightbox-stars {
-  to { background-position: 46px 68px; }
+  to { background-position: 87px 87px; }
 }

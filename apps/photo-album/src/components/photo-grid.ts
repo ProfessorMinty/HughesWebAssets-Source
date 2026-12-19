@@ -30,11 +30,12 @@ export class PhotoGrid {
       ? new IntersectionObserver((entries, observer) => {
           for (const entry of entries) {
             if (!entry.isIntersecting || !(entry.target instanceof HTMLImageElement)) continue;
-            entry.target.loading = "eager";
-            entry.target.fetchPriority = "auto";
+            const index = Number(entry.target.parentElement?.dataset.photoIndex);
+            const photo = this.photos[index];
+            if (photo && this.root.contains(entry.target)) this.load(entry.target, photo, "auto");
             observer.unobserve(entry.target);
           }
-        }, { rootMargin: "3000px 0px" })
+        }, { rootMargin: "320px 0px" })
       : null;
     this.progressiveObserver = "IntersectionObserver" in window
       ? new IntersectionObserver((entries, observer) => {
@@ -52,6 +53,24 @@ export class PhotoGrid {
   setPhotos(photos: readonly PhotoRecord[]): void {
     this.photos = [...photos];
     this.render();
+  }
+
+  // The grid and viewer show the very same sanitized derivative. Lend
+  // the mounted element only to this collection and this exact record.
+  // No second URL assignment, persistent cache or access across releases.
+  imageFor(index: number, photo: PhotoRecord, priority: "high" | "low"): HTMLImageElement | null {
+    if (this.photos[index] !== photo) return null;
+    const image = this.root.querySelector<HTMLImageElement>(`[data-photo-index="${index}"]:not(:disabled) > img`);
+    if (!image || (image.hasAttribute("src") && image.getAttribute("src") !== photo.galleryUrl)) return null;
+    this.preloadObserver?.unobserve(image);
+    this.load(image, photo, priority);
+    return image;
+  }
+
+  private load(image: HTMLImageElement, photo: PhotoRecord, priority: "high" | "auto" | "low"): void {
+    image.fetchPriority = priority;
+    image.loading = "eager";
+    if (!image.hasAttribute("src")) image.src = photo.galleryUrl;
   }
 
   focusItem(index: number): void {
@@ -118,10 +137,10 @@ export class PhotoGrid {
 
     const image = createElement("img", "hrv-photo-card__image");
     image.alt = photo.alt;
-    image.loading = index < EAGER_IMAGE_COUNT ? "eager" : "lazy";
+    const eager = index < (this.preloadObserver ? 4 : EAGER_IMAGE_COUNT);
+    image.loading = eager ? "eager" : "lazy";
     image.decoding = "async";
-    image.setAttribute("fetchpriority", index < EAGER_IMAGE_COUNT ? "auto" : "low");
-    if (image.loading === "lazy") this.preloadObserver?.observe(image);
+    image.setAttribute("fetchpriority", eager ? "auto" : "low");
     image.addEventListener("load", () => {
       button.classList.remove("is-photo-loading");
       button.classList.add("is-photo-loaded");
@@ -133,7 +152,10 @@ export class PhotoGrid {
       item.hidden = true;
     });
 
-    image.src = photo.galleryUrl;
+    // Native lazy loading alone can queue an entire album before the first
+    // row is visible. Defer assigning a URL until the row approaches.
+    if (eager || !this.preloadObserver) image.src = photo.galleryUrl;
+    else this.preloadObserver.observe(image);
     button.append(image);
     button.addEventListener("click", () => this.options.onOpen(index, button));
     item.append(button);

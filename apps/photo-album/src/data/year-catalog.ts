@@ -71,21 +71,12 @@ function fallbackCatalog(
 export async function loadYearCatalog(
   catalogUrl: string,
   currentManifestUrl: string,
-  currentManifest: PhotoAlbumManifest,
+  current: PhotoAlbumManifest | Promise<PhotoAlbumManifest>,
 ): Promise<PhotoYearCatalog> {
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), MANIFEST_TIMEOUT_MS);
-
+  // Independent reads, one authority. A catalog failure can fall back to
+  // the current manifest, but a failed or withdrawn manifest never can.
+  const [currentManifest, raw] = await Promise.all([current, readCatalog(catalogUrl)]);
   try {
-    const response = await fetch(catalogUrl, {
-      credentials: "omit",
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-      signal: controller.signal,
-    });
-    if (!response.ok) return fallbackCatalog(currentManifestUrl, currentManifest);
-
-    const raw: unknown = await response.json();
     if (!isObject(raw) || !Array.isArray(raw.years)) {
       return fallbackCatalog(currentManifestUrl, currentManifest);
     }
@@ -125,6 +116,22 @@ export async function loadYearCatalog(
     };
   } catch {
     return fallbackCatalog(currentManifestUrl, currentManifest);
+  }
+}
+
+async function readCatalog(catalogUrl: string): Promise<unknown> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), MANIFEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(catalogUrl, {
+      credentials: "omit",
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
   } finally {
     window.clearTimeout(timer);
   }

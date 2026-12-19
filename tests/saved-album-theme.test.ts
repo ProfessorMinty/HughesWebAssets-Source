@@ -114,16 +114,20 @@ describe("saved album presentation", () => {
     }
   });
 
-  it("assigns every original album design and animates each surface only once", () => {
+  it("starts every original theme on first render and keeps running decorations on reapplication", () => {
     const card = document.createElement("article");
     card.innerHTML = '<div class="hrv-album-card__portal"></div>';
     expect(Object.keys(themeMotions).length).toBeGreaterThanOrEqual(50);
     for (const [themeId, family] of Object.entries(themeMotions)) {
       const recipe = { ...publishedRecipe(), themeId };
+      for (const role of themeSlotNames) recipe.slots[role][0]!.id = "hrv-album-" + themeId + "-" + role;
       const theme = parseManifest(manifest([recipe], { ...selected, themeId })).albums[0]!.savedTheme!;
       expect(theme.motion).toBe(family);
       animateCover(card, theme);
+      const cover = card.querySelector(".hrv-magic-flight");
+      expect(cover?.getAttribute("data-path")).toBe(families[family][2]);
       animateCover(card, theme);
+      expect(card.querySelector(".hrv-magic-flight")).toBe(cover);
       expect(card.dataset.albumMotion).toBe(family);
       expect(card.querySelectorAll(".hrv-magic")).toHaveLength(1);
       const subject = families[family][1];
@@ -133,6 +137,17 @@ describe("saved album presentation", () => {
       const gallery = document.createElement("section");
       const end = document.createElement("footer");
       animateAlbum(header, gallery, end, theme);
+      const flight = header.querySelector(".hrv-magic-flight");
+      expect(flight?.getAttribute("data-path")).toBe(families[family][2]);
+      const trim = header.querySelector(".hrv-album-trim");
+      const badge = end.querySelector(".hrv-magic-badge");
+      animateAlbum(header, gallery, end, theme);
+      expect(header.querySelector(".hrv-magic-flight")).toBe(flight);
+      expect(header.querySelector(".hrv-album-trim")).toBe(trim);
+      expect(header.querySelectorAll(".hrv-album-trim, .hrv-album-divider")).toHaveLength(2);
+      expect(gallery.querySelectorAll(".hrv-album-trim")).toHaveLength(1);
+      expect(end.querySelectorAll(".hrv-magic-badge")).toHaveLength(1);
+      expect(end.querySelector(".hrv-magic-badge")).toBe(badge);
       expect(header.querySelector(".hrv-magic-figure")?.getAttribute("data-actor")).toBe(subject);
       expect(end.querySelector(".hrv-magic-badge")?.getAttribute("data-actor")).toBe(subject);
       expect(gallery.querySelector(".hrv-magic")).toBeNull();
@@ -163,7 +178,7 @@ describe("saved album presentation", () => {
     },
   );
 
-  it("only animates catalog entries with the owner's stable reduced-motion fallback and slot limit", () => {
+  it("preserves the catalog accessibility and slot validation contract", () => {
     const badMotion = publishedRecipe();
     badMotion.accessibility.reducedMotionFallback = "keep-playing";
     expect(parseManifest(manifest([badMotion])).albums[0]!.savedTheme).toBeNull();
@@ -177,7 +192,7 @@ describe("saved album presentation", () => {
     expect(parseManifest(manifest([recipe], { ...selected, themeId: "memory" })).albums[0]!.savedTheme).toBeNull();
   });
 
-  it("keeps artwork paused on a native album on a mixed shelf without adding a saved theme", async () => {
+  it("keeps native artwork and the independent carousel on a mixed shelf without a local effects switch", async () => {
     const data = manifest();
     vi.spyOn(globalThis, "fetch").mockImplementation(async input =>
       String(input).endsWith("years.json") ? new Response(null, { status: 404 }) : Response.json(data));
@@ -187,14 +202,16 @@ describe("saved album presentation", () => {
     const app = new PhotoAlbumAppV2(root);
     try {
       await app.start();
-      root.querySelector<HTMLButtonElement>(".hrv-motion-toggle")!.click();
+      expect(root.querySelector(".hrv-album-shelf__heading > .hrv-button")?.textContent).toBe("View All Photos");
+      expect(root.querySelector(".hrv-motion-toggle, .hrv-motion-actions")).toBeNull();
+      expect(root.dataset.artPaused).toBeUndefined();
       expect(root.querySelector(".hrv-carousel__pause")?.getAttribute("aria-pressed")).toBe("false");
       root.querySelector<HTMLElement>('.hrv-album-card[data-theme="discovery"]')!.click();
       await vi.waitFor(() => expect(root.querySelector(
-        '.hrv-gallery-header[data-theme="discovery"] .hrv-motion-toggle',
-      )?.textContent).toBe("Play artwork"));
-      expect(root.querySelector(".hrv-magic")).toBeNull();
-      expect(root.dataset.artPaused).toBe("true");
+        '.hrv-gallery-header[data-theme="discovery"] > .hrv-back-link',
+      )).not.toBeNull());
+      expect(root.querySelector(".hrv-magic, .hrv-motion-toggle")).toBeNull();
+      expect(root.dataset.artPaused).toBeUndefined();
     } finally {
       app.destroy();
       root.remove();
@@ -202,7 +219,12 @@ describe("saved album presentation", () => {
     }
   });
 
-  it("follows the saved theme after renaming and carries the artwork pause across navigation", async () => {
+  it("starts saved artwork despite a legacy pause value or a device preference across navigation", async () => {
+    const key = "hrv.album.artwork.paused.v1";
+    localStorage.setItem(key, "true");
+    const reads = vi.spyOn(Storage.prototype, "getItem");
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const media = vi.spyOn(window, "matchMedia").mockReturnValue({ ...preference, matches: true });
     const recipe = publishedRecipe();
     recipe.themeId = "coral-reef";
     for (const role of themeSlotNames) recipe.slots[role][0]!.id = "hrv-album-coral-reef-" + role;
@@ -219,16 +241,19 @@ describe("saved album presentation", () => {
       expect(tile.textContent).toContain("Renamed science album");
       expect(tile.querySelector('.hrv-magic [data-actor="fish"]')).not.toBeNull();
       expect(root.querySelector(".hrv-memory-stage .hrv-magic")).toBeNull();
-      root.querySelector<HTMLButtonElement>(".hrv-motion-toggle")!.click();
+      expect(root.querySelector(".hrv-motion-toggle")).toBeNull();
+      expect(root.dataset.artPaused).toBeUndefined();
       tile.click();
       await vi.waitFor(() => expect(root.querySelector(
-        '.hrv-gallery-header[data-album-motion="reef"] .hrv-motion-toggle',
-      )?.textContent).toBe("Play artwork"));
+        '.hrv-gallery-header[data-album-motion="reef"] .hrv-magic-flight[data-path="swim"]',
+      )).not.toBeNull());
+      expect(root.querySelector(".hrv-motion-toggle")).toBeNull();
+      expect(root.dataset.artPaused).toBeUndefined();
+      expect(reads).not.toHaveBeenCalledWith(key);
+      expect(media).not.toHaveBeenCalledWith(expect.stringContaining("prefers-reduced-motion"));
       expect(root.querySelectorAll(".hrv-album-trim")).toHaveLength(2);
       expect(root.querySelectorAll(".hrv-album-divider")).toHaveLength(1);
       expect(root.querySelector(".hrv-photo-grid :is(.hrv-magic,.hrv-album-trim)")).toBeNull();
-      root.querySelector<HTMLButtonElement>(".hrv-motion-toggle")!.click();
-      expect(root.dataset.artPaused).toBe("false");
       root.querySelector<HTMLButtonElement>(".hrv-photo-card")!.click();
       expect(root.querySelector("dialog .hrv-magic")).toBeNull();
     } finally {
