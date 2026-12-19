@@ -42,6 +42,7 @@ function render(options: { current?: unknown; archive?: unknown; catalog?: unkno
 afterEach(() => {
   app?.destroy();
   app = undefined;
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -51,6 +52,107 @@ function checkEmpty() {
   expect(root.querySelector(".hrv-carousel, .hrv-carousel__controls, .hrv-album-card, .hrv-main img, .hrv-photo-grid")).toBeNull();
   expect(root.textContent).not.toContain("View All");
 }
+
+describe("Current-year website refresh", () => {
+  const populated = { ...fixture, schoolYear: current.schoolYear };
+  const focus = () => window.dispatchEvent(new Event("focus"));
+
+  it("replaces the empty year automatically and keeps the same view on unchanged reads", async () => {
+    vi.useFakeTimers();
+    const input = {current:current as unknown};
+    const {ready, fetcher} = render(input);
+    await ready;
+    checkEmpty();
+    input.current = populated;
+    await vi.advanceTimersByTimeAsync(15_000);
+    const card = link(".hrv-album-card");
+    expect(card).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(link(".hrv-album-card")).toBe(card);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    app?.destroy();
+    focus();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  });
+
+  it("coalesces refocus and reconnect, retries a failed fetch and removes withdrawn membership", async () => {
+    vi.useFakeTimers();
+    const {ready,fetcher} = render({current:populated});
+    await ready;
+    fetcher.mockRejectedValueOnce(Error("offline"));
+    focus();
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(link(".hrv-album-card")).not.toBeNull();
+    fetcher.mockResolvedValueOnce(Response.json(current));
+    await vi.advanceTimersByTimeAsync(5000);
+    checkEmpty();
+  });
+
+  it("leaves a photo open on additions and applies them on close, but honors withdrawal immediately", async () => {
+    vi.useFakeTimers();
+    const input = {current:{ ...populated,photos:fixture.photos.slice(0,1) }};
+    await render({...input, hash:home+"/all"}).ready;
+    const first = link(".hrv-photo-card");
+    first.click();
+    expect(root.querySelector("dialog[open]")).not.toBeNull();
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json(populated));
+    focus();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(root.querySelector("dialog[open]")).not.toBeNull();
+    expect(link(".hrv-photo-card")).toBe(first);
+    link(".hrv-lightbox__close").click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(root.querySelectorAll(".hrv-photo-card")).toHaveLength(4);
+    link(".hrv-photo-card").click();
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json(current));
+    focus();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(root.querySelector("dialog[open]")).toBeNull();
+    checkEmpty();
+  });
+
+  it("never replaces a selected historical year or polls while hidden", async () => {
+    const {ready,fetcher} = render({hash:prior});
+    await ready;
+    await vi.waitFor(() => expect(root.querySelector(".hrv-album-card")).not.toBeNull());
+    focus();
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it("replaces an old current year on rollover without retaining its open photo", async () => {
+    vi.useFakeTimers();
+    const { ready, fetcher } = render({ current: populated, hash: home + "/all" });
+    await ready;
+    link(".hrv-photo-card").click();
+    expect(root.querySelector("dialog[open]")).not.toBeNull();
+    fetcher.mockResolvedValueOnce(Response.json({ ...current, schoolYear: "2027-2028" }));
+    focus();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(root.querySelector("dialog[open]")).toBeNull();
+    checkEmpty();
+    expect(root.textContent).toContain("2027–2028");
+  });
+
+  it("ignores results after teardown and cancels the outstanding request", async () => {
+    const {ready,fetcher} = render();
+    await ready;
+    let finish!: (value: Response) => void;
+    const pending = new Promise<Response>(resolve => { finish = resolve; });
+    fetcher.mockReturnValueOnce(pending);
+    focus();
+    app?.destroy();
+    expect(fetcher.mock.calls.at(-1)?.[1]?.signal?.aborted).toBe(true);
+    finish(Response.json(populated));
+    await pending;
+    expect(root.childElementCount).toBe(0);
+  });
+});
 
 describe("School years in the public album", () => {
   it.each([".hrv-nav", ".hrv-memory-stage", ".hrv-year-doorway"])(

@@ -39,6 +39,13 @@ export class PhotoAlbumAppV2 {
   private viewCleanup: Cleanup | null = null;
   private destroyed = false;
   private renderGeneration = 0;
+  private route: PhotoAlbumRoute | null = null;
+  private refreshTimer?: number;
+  private refreshDue = false;
+  private refreshing = false;
+  private retryDelay = 0;
+  private pendingRender = false;
+  private refreshController?: AbortController;
 
   constructor(root: HTMLElement, options: PhotoAlbumOptions = {}) {
     this.root = root;
@@ -68,6 +75,12 @@ export class PhotoAlbumAppV2 {
       this.renderShell();
       this.router = new PhotoAlbumRouter((route) => void this.renderRoute(route));
       this.router.start();
+      document.addEventListener("visibilitychange", this.refresh);
+      window.addEventListener("focus", this.refresh);
+      window.addEventListener("online", this.refresh);
+      window.addEventListener("pageshow", this.refresh);
+      this.root.addEventListener("close", this.afterLightbox, true);
+      this.scheduleRefresh();
     } catch (error) {
       if (!this.destroyed) {
         this.renderFatalError(error instanceof Error ? error.message : "The album could not be loaded.");
@@ -77,6 +90,13 @@ export class PhotoAlbumAppV2 {
 
   destroy(): void {
     this.destroyed = true;
+    window.clearTimeout(this.refreshTimer);
+    this.refreshController?.abort();
+    document.removeEventListener("visibilitychange", this.refresh);
+    window.removeEventListener("focus", this.refresh);
+    window.removeEventListener("online", this.refresh);
+    window.removeEventListener("pageshow", this.refresh);
+    this.root.removeEventListener("close", this.afterLightbox, true);
     this.renderGeneration += 1;
     this.viewCleanup?.();
     this.lightbox?.destroy();
@@ -166,8 +186,93 @@ export class PhotoAlbumAppV2 {
     this.lightbox = new PhotoLightbox(this.root);
   }
 
-  private async renderRoute(route: PhotoAlbumRoute): Promise<void> {
+  private showingCurrentYear(): boolean {
+    const route = this.route;
+    return !!route && route.name !== "years" &&
+      (!("schoolYear" in route) || route.schoolYear === this.currentManifest?.schoolYear);
+  }
+
+  private scheduleRefresh(): void {
+    window.clearTimeout(this.refreshTimer);
+    if (!this.destroyed && !document.hidden) {
+      const interval = this.currentManifest?.photos.length ? 30_000 : 15_000;
+      this.refreshTimer = window.setTimeout(this.refresh, this.retryDelay || interval);
+    }
+  }
+
+  // Reuse the ordinary no-store, validated reader. Never poll a historical year
+  // or use local storage to bring back a previous website selection.
+  private readonly refresh = async (): Promise<void> => {
+    if (this.destroyed || this.refreshing) return;
+    if (document.hidden || !this.showingCurrentYear()) {
+      this.refreshDue = true;
+      return this.scheduleRefresh();
+    }
+    this.refreshDue = false;
+    this.refreshing = true;
+    this.refreshController = new AbortController();
+    try {
+      const { manifest } = await loadManifest(this.manifestUrl, { signal: this.refreshController.signal });
+      if (this.destroyed || !this.currentManifest) return;
+      this.retryDelay = 0;
+      if (manifest.schoolYear !== this.currentManifest.schoolYear) {
+        // A new year requires a fresh catalog and matching descriptors.
+        const catalog = await loadYearCatalog(this.yearCatalogUrl, this.manifestUrl, manifest);
+        if (this.destroyed) return;
+        this.catalog = catalog;
+        this.yearCache.clear();
+      } else if (JSON.stringify(manifest) === JSON.stringify(this.currentManifest)) {
+        return;
+      }
+      const collection = buildAlbumCollection(manifest);
+      const old = this.currentManifest;
+      const viewingLive = this.showingCurrentYear();
+      this.currentManifest = manifest;
+      this.yearCache.set(manifest.schoolYear, { descriptor: this.currentYearDescriptor(), manifest, collection });
+      if (!viewingLive || !this.route) return;
+      if (old.schoolYear !== manifest.schoolYear) {
+        // An explicit year route must resolve again against the new catalog.
+        // Never leave the previous year's photos under current-year authority.
+        return await this.renderRoute(this.route, true);
+      }
+      if (this.lightbox?.isOpen) {
+        const retained = new Map(manifest.photos.map(photo => [photo.id, photo]));
+        // Additions can wait for the reader to close a picture. Withdrawals cannot.
+        if (old.photos.every(photo => {
+          const next = retained.get(photo.id);
+          return next && next.galleryUrl === photo.galleryUrl && next.fullSizeUrl === photo.fullSizeUrl &&
+            next.revision === photo.revision && next.albumId === photo.albumId;
+        })) {
+          this.pendingRender = true;
+          return;
+        }
+      }
+      await this.renderRoute(this.route, true);
+    } catch {
+      // A network failure is not an empty release. Retry without a page reload.
+      this.retryDelay = Math.min(60_000, this.retryDelay ? this.retryDelay * 2 : 5_000);
+    } finally {
+      this.refreshing = false;
+      this.scheduleRefresh();
+    }
+  };
+
+  private readonly afterLightbox = (): void => {
+    queueMicrotask(() => {
+      if (this.pendingRender && this.route && !this.destroyed && !this.lightbox?.isOpen) {
+        void this.renderRoute(this.route, true);
+      }
+    });
+  };
+
+  private async renderRoute(route: PhotoAlbumRoute, background = false): Promise<void> {
     if (!this.main || !this.catalog) return;
+    this.route = route;
+    if (this.refreshDue && this.showingCurrentYear()) void this.refresh();
+    this.pendingRender = false;
+    const active = background && this.root.contains(document.activeElement) ? document.activeElement : null;
+    const focusLink = active?.getAttribute("href");
+    const focusId = active?.getAttribute("data-photo-id");
     const generation = ++this.renderGeneration;
     this.lightbox?.close();
     this.viewCleanup?.();
@@ -202,7 +307,12 @@ export class PhotoAlbumAppV2 {
 
     window.requestAnimationFrame(() => {
       if (this.destroyed || generation !== this.renderGeneration) return;
-      this.main?.querySelector<HTMLElement>("h1")?.focus();
+      if (!background) this.main?.querySelector<HTMLElement>("h1")?.focus();
+      else if (active && document.activeElement === document.body) {
+        const replacement = Array.from(this.root.querySelectorAll<HTMLElement>("a[href], [data-photo-id]"))
+          .find(item => focusId ? item.dataset.photoId === focusId : focusLink && item.getAttribute("href") === focusLink);
+        (replacement ?? this.main)?.focus({ preventScroll: true });
+      }
       if (this.layout === "viewport") this.updateViewportWidth();
     });
   }

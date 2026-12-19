@@ -23,6 +23,7 @@ export interface LoadedManifest {
 }
 
 export interface ManifestClientOptions {
+  signal?: AbortSignal;
   fetchImpl?: typeof fetch;
   storage?: Storage | null;
   timeoutMs?: number;
@@ -201,6 +202,9 @@ export async function loadManifest(
   // never replace the public collection. Offline storage is explicit opt-in.
   const storage = options.storage ?? null;
   const controller = new AbortController();
+  const abort = () => controller.abort();
+  if (options.signal?.aborted) abort();
+  else options.signal?.addEventListener("abort", abort, { once: true });
   const timer = window.setTimeout(() => controller.abort(), options.timeoutMs ?? MANIFEST_TIMEOUT_MS);
 
   try {
@@ -225,5 +229,6 @@ export async function loadManifest(
     throw new ManifestError("The photo manifest is unavailable right now.");
   } finally {
     window.clearTimeout(timer);
+    options.signal?.removeEventListener("abort", abort);
   }
 }

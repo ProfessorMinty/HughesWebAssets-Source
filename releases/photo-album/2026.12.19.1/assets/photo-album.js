@@ -1,0 +1,1 @@
+import{t as e}from"./entry-CY2fN_RN.js";export{e as mountPhotoAlbum};

@@ -59,6 +59,7 @@ afterEach(() => {
   document.body.className = "";
   document.body.removeAttribute("style");
   document.body.replaceChildren();
-  window.location.hash = "";
+  // Reset without queuing a hashchange in the next mounted viewer.
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
   window.localStorage.clear();
 });

@@ -113,6 +113,7 @@ export class PhotoGrid {
     const button = createElement("button", "hrv-photo-card is-photo-loading");
     button.type = "button";
     button.dataset.photoIndex = String(index);
+    button.dataset.photoId = photo.id;
     button.setAttribute("aria-label", `Open photo ${index + 1} of ${this.photos.length} from ${photo.albumName}`);
 
     const image = createElement("img", "hrv-photo-card__image");
