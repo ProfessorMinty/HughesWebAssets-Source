@@ -1,7 +1,11 @@
 # Edublogs Photo Album three-box contract
 
-**School-year release:** `2026.12.15.1`  
-**Immutable release commit:** `68c08d91a5bc1aa0340acb35817221bb0c17bedd`  
+The school-year viewer release is `2026.12.19.1`.
+
+Pin the immutable distribution commit `7dde84287a5d4e8506ffaf03a9f5588cbbbc820e`.
+The distribution contains only the exact release tree from source commit
+`91f30ee95a41c058afb2b1a96f7eb3fa84c0d580` so the CDN can serve all files within its package size limit.
+
 **Host requirement:** the Edublogs Photo Album Page uses the **Full Width** page template.
 
 The permanent law is:
@@ -17,9 +21,9 @@ The three Edublogs boxes are intentionally tiny:
 The immutable repository bootstrap then loads:
 
 ```text
-releases/photo-album/2026.12.15.1/bootstrap.js
-releases/photo-album/2026.12.15.1/assets/photo-album.css
-releases/photo-album/2026.12.15.1/assets/photo-album.js
+releases/photo-album/2026.12.19.1/bootstrap.js
+releases/photo-album/2026.12.19.1/assets/photo-album.css
+releases/photo-album/2026.12.19.1/assets/photo-album.js
 ```
 
 Page 109 keeps its existing HTML and fallback CSS. Update only the commit and release ID in the JavaScript box. The shell uses a separate pin.
@@ -32,7 +36,9 @@ The album Worker serves these documents at https://hrv-photo-album.drminty17.wor
 
 The album opens the current year by default. With zero photos the hero offers an archive link. A single photo is static. Two or more enable the carousel. The archive keeps its navigation and photo viewer in the selected year. The 60-photo grid preserves the full lightbox sequence. This release does not change the WordPress media library, the homepage ribbon or Drive.
 
-The public viewer passed 64 tests and a production build. The ten release files were checked against the immutable CDN pin. The previous live pin on the Full Width page was `e524301c12b2298102a7ed59de3c8d765b39755f`, release `2026.08.19.1`. To restore it, replace only the two pin values in the injector. Reverting the reader is a separate operation.
+Visible current-year views recheck the public manifest after 15 seconds when empty and 30 seconds when populated. Returning to the tab or reconnecting also refreshes the view. An unchanged manifest keeps the current view. Additions can wait for an open photo to close. A verified removal takes effect immediately. Historical years are never polled.
+
+The public viewer passed 70 tests and a production build. All ten CDN files matched the tested release byte for byte. To restore the previous Full Width viewer, replace only the two pin values in the injector with `68c08d91a5bc1aa0340acb35817221bb0c17bedd` and `2026.12.15.1`. Leave the reader, shell, HTML and fallback CSS in place.
 
 ## Historical verification for the August 18 candidate
 
