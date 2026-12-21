@@ -1,10 +1,10 @@
 # Edublogs Photo Album three-box contract
 
-The school-year viewer release is `2026.12.19.2`.
+The school-year viewer release is `2026.12.21.1`.
 
-Pin the immutable distribution commit `a8f55c0528a8a191de9b687ed91a164807f41ed9`.
+Pin the immutable distribution commit `36b2f4d7cb590c5007afee9ba78f0c8e82742b43`.
 The distribution contains only the exact release tree from source commit
-`b4a78a89bc237f3e9f2ea2811978cf99e726f7f7` so the CDN can serve all files within its package size limit.
+`10d01763d5cc6ed138b644506ca83b30821c3773` so the CDN can serve all files within its package size limit.
 
 **Host requirement:** the Edublogs Photo Album Page uses the **Full Width** page template.
 
@@ -21,9 +21,9 @@ The three Edublogs boxes are intentionally tiny:
 The immutable repository bootstrap then loads:
 
 ```text
-releases/photo-album/2026.12.19.2/bootstrap.js
-releases/photo-album/2026.12.19.2/assets/photo-album.css
-releases/photo-album/2026.12.19.2/assets/photo-album.js
+releases/photo-album/2026.12.21.1/bootstrap.js
+releases/photo-album/2026.12.21.1/assets/photo-album.css
+releases/photo-album/2026.12.21.1/assets/photo-album.js
 ```
 
 Page 109 keeps its existing HTML and fallback CSS. Update only the commit and release ID in the JavaScript box. The shell uses a separate pin.
@@ -38,7 +38,9 @@ The album opens the current year by default. With zero photos the hero offers an
 
 Visible current-year views recheck the public manifest after 15 seconds when empty and 30 seconds when populated. Returning to the tab or reconnecting also refreshes the view. An unchanged manifest keeps the current view. Additions can wait for an open photo to close. A verified removal takes effect immediately. Historical years are never polled.
 
-Page 109 now uses the same looping artwork across themes. The viewer fits whole photos inside a bounded frame and reuses the mounted gallery image. The anonymous page response and live editor both matched the new pin. The public viewer passed 76 tests and a production build. All ten CDN files matched the tested release byte for byte. To restore the previous Full Width viewer, replace only the two pin values in the injector with `7dde84287a5d4e8506ffaf03a9f5588cbbbc820e` and `2026.12.19.1`. Leave the reader, shell, HTML and fallback CSS in place.
+Page 109 uses the same animated themes. The carousel fits each complete gallery JPEG in its original colors. The viewer requests visible tiles immediately, uses lower priority for nearby tiles, and shows each photo as soon as it loads. On direct album links it aligns the gallery when the first row would be offscreen, preserving restored scroll positions. The current manifest authorizes the photos independently of the optional year menu.
+
+The 91 viewer tests, TypeScript check and production build passed. All nine CDN files matched the staged release byte for byte. To roll back, restore only the commit `a8f55c0528a8a191de9b687ed91a164807f41ed9` and release `2026.12.19.2` in the JavaScript injector. Preserve the reader, shell, HTML, fallback CSS and album visibility.
 
 ## Historical verification for the August 18 candidate
 
