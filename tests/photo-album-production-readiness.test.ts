@@ -171,6 +171,64 @@ describe("Current-year website refresh", () => {
     checkEmpty();
   });
 
+  it.each(["/all", "/album/fixture-garden"])("updates %s in place and opens the new order in the lightbox", async suffix => {
+    vi.useFakeTimers();
+    const { ready, fetcher } = render({ current: populated, hash: home + suffix });
+    await ready;
+    const header = root.querySelector(".hrv-gallery-header");
+    const first = link(".hrv-photo-card");
+    const original = first.querySelector("img");
+    const removed = root.querySelectorAll(".hrv-photo-card")[1]!;
+    first.focus();
+    const added = { ...fixture.photos[0]!, id: "added", url: fixture.photos[0]!.url.replace("fixture-photo-1", "added") };
+    fetcher.mockResolvedValueOnce(Response.json({ ...populated, photos: [added, fixture.photos[0]] }));
+    const src = vi.spyOn(HTMLImageElement.prototype, "src", "set");
+    focus();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(root.querySelector(".hrv-gallery-header")).toBe(header);
+    expect(document.activeElement).toBe(first);
+    expect(first.querySelector("img")).toBe(original);
+    expect(first.dataset.photoIndex).toBe("1");
+    expect(removed.isConnected).toBe(false);
+    expect(src).toHaveBeenCalledTimes(1);
+    first.click();
+    expect(root.querySelector<HTMLImageElement>(".hrv-lightbox__image")?.src).toBe(fixture.photos[0]!.url);
+    link(".hrv-lightbox__previous").click();
+    expect(root.querySelector<HTMLImageElement>(".hrv-lightbox__image")?.src).toBe(added.url);
+  });
+
+  it.each(["fresh", "failed", "withdrawn", "new library"])(
+    "reuses a successful image only within an authorized current release (%s)", async scenario => {
+      vi.useFakeTimers();
+      const direct = home + "/album/fixture-garden";
+      const { ready, fetcher } = render({ current: populated, hash: direct });
+      await ready;
+      const original = root.querySelector<HTMLImageElement>(".hrv-photo-card__image")!;
+      Object.defineProperties(original, { complete: { value: true }, naturalWidth: { value: 640 }, naturalHeight: { value: 480 } });
+      original.dispatchEvent(new Event("load"));
+      const navigate = async (hash: string) => {
+        window.history.replaceState(null, "", hash);
+        window.dispatchEvent(new Event("hashchange"));
+        await vi.advanceTimersByTimeAsync(0);
+      };
+      await navigate(home);
+      expect(original.isConnected).toBe(false);
+      if (scenario === "failed") fetcher.mockRejectedValueOnce(Error("offline"));
+      if (scenario === "withdrawn") fetcher.mockResolvedValueOnce(Response.json(current));
+      if (scenario === "new library") fetcher.mockResolvedValueOnce(Response.json({ ...populated, albumId: "new" }));
+      focus();
+      await vi.advanceTimersByTimeAsync(0);
+      if (scenario === "withdrawn") {
+        focus();
+        await vi.advanceTimersByTimeAsync(0);
+      }
+      await navigate(direct);
+      const next = root.querySelector(".hrv-photo-card__image");
+      expect(next).not.toBeNull();
+      expect(next === original).toBe(scenario === "fresh");
+    },
+  );
+
   it("never replaces a selected historical year or polls while hidden", async () => {
     const {ready,fetcher} = render({hash:prior});
     await ready;
@@ -188,12 +246,36 @@ describe("Current-year website refresh", () => {
     await ready;
     link(".hrv-photo-card").click();
     expect(root.querySelector("dialog[open]")).not.toBeNull();
+    let complete!: (response: Response) => void;
+    const delayed = new Promise<Response>(resolve => { complete = resolve; });
     fetcher.mockResolvedValueOnce(Response.json({ ...current, schoolYear: "2027-2028" }));
+    fetcher.mockReturnValueOnce(delayed);
     focus();
     await vi.advanceTimersByTimeAsync(0);
     expect(root.querySelector("dialog[open]")).toBeNull();
+    expect(root.querySelector(".hrv-photo-card")).toBeNull();
+    complete(Response.json(catalog));
+    await vi.advanceTimersByTimeAsync(0);
     checkEmpty();
     expect(root.textContent).toContain("2027–2028");
+  });
+
+  it("restores keyboard focus after replacement and withdrawal of the focused photo", async () => {
+    vi.useFakeTimers();
+    const { ready, fetcher } = render({ current: populated, hash: home + "/album/fixture-garden" });
+    await ready;
+    const first = link(".hrv-photo-card");
+    first.focus();
+    const photos = [{ ...fixture.photos[0]!, revision: "changed" }, ...fixture.photos.slice(1)];
+    fetcher.mockResolvedValueOnce(Response.json({ ...populated, photos }));
+    focus();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(first.isConnected).toBe(false);
+    expect(document.activeElement).toBe(link(".hrv-photo-card"));
+    fetcher.mockResolvedValueOnce(Response.json({ ...populated, photos: photos.slice(1) }));
+    focus();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(document.activeElement).toBe(root.querySelector(".hrv-main"));
   });
 
   it("ignores results after teardown and cancels the outstanding request", async () => {

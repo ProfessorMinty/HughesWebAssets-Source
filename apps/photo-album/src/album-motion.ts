@@ -1,15 +1,8 @@
 import type { SavedAlbumTheme } from "./theme-recipes";
-import { actorNames, families, type ActorName } from "./album-motion-plan";
-
-function spritePosition(n: number) {
-  return (n % 4) * 100 / 3 + "%";
-}
+import { families, type ActorName } from "./album-motion-plan";
 
 function actor(node: HTMLElement, key: ActorName) {
-  const index = actorNames.indexOf(key);
   node.dataset.actor = key;
-  node.style.setProperty("--mx", spritePosition(index));
-  node.style.setProperty("--my", spritePosition(Math.floor(index / 4)));
   node.classList.add("hrv-magic-sprite");
 }
 

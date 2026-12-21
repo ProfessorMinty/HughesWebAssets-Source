@@ -196,9 +196,18 @@ export class PhotoLightbox {
     this.image.alt = "";
   }
 
+  private galleryImage(index: number, photo: PhotoRecord, priority: "high" | "low"): HTMLImageElement | null {
+    const image = this.grid?.imageFor(index, photo, priority);
+    // A tile may still display a preview while switching to its gallery source.
+    // Reuse only an unambiguous match, including for adjacent slides.
+    if (!image || image.hasAttribute("srcset") || image.getAttribute("src") !== photo.galleryUrl ||
+        (image.currentSrc && image.currentSrc !== image.src)) return null;
+    return image;
+  }
+
   private showPhoto(photo: PhotoRecord): void {
     this.releaseImage();
-    const gridImage = this.grid?.imageFor(this.index, photo, "high");
+    const gridImage = this.galleryImage(this.index, photo, "high");
     const nextIndex = (this.index + 1) % this.photos.length;
     const previousIndex = (this.index + this.photos.length - 1) % this.photos.length;
     // For a carousel or an unmounted grid row, keep only the active
@@ -219,7 +228,7 @@ export class PhotoLightbox {
     for (const index of new Set([nextIndex, previousIndex])) {
       const adjacent = this.photos[index];
       if (!adjacent || adjacent === photo) continue;
-      if (!this.grid?.imageFor(index, adjacent, "low")) this.standalone(adjacent, "low");
+      if (!this.galleryImage(index, adjacent, "low")) this.standalone(adjacent, "low");
     }
   }
 

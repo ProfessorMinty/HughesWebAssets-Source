@@ -4,6 +4,46 @@ import { PhotoGrid } from "../apps/photo-album/src/components/photo-grid";
 import { photo } from "./helpers";
 
 describe("lightbox", () => {
+  it("opens the exact gallery image first and leaves previews and responsive tiles mounted", () => {
+    const root = document.createElement("div");
+    document.body.append(root);
+    const photos = ["a", "b", "c"].map(letter => {
+      const item = photo(letter.repeat(64));
+      item.galleryUrl = `https://hrv-photo-album.drminty17.workers.dev/media/derivatives/gallery/2026-2027/${item.id}.jpg`;
+      return item;
+    });
+    const grid = new PhotoGrid(root, photos, { onOpen: () => undefined });
+    const lightbox = new PhotoLightbox(root);
+    const cards = [...root.querySelectorAll<HTMLImageElement>(".hrv-photo-card__image")];
+    const preview = photos[0]!.galleryUrl + "?tile=288";
+    cards[0]!.src = preview;
+    cards[1]!.srcset = photos[1]!.galleryUrl + "?tile=576 1x";
+    Object.defineProperty(cards[2]!, "currentSrc", { value: photos[2]!.galleryUrl + "?tile=288" });
+    vi.spyOn(grid, "imageFor").mockImplementation(index => cards[index] ?? null);
+    const setSource = vi.spyOn(HTMLImageElement.prototype, "src", "set");
+    try {
+      lightbox.open(photos, 0, null, undefined, grid);
+      const enlarged = () => root.querySelector<HTMLImageElement>(".hrv-lightbox__image")!;
+      expect(setSource.mock.calls.map(([url]) => url)).toEqual(photos.map(item => item.galleryUrl));
+      expect(enlarged().fetchPriority).toBe("high");
+      expect(enlarged().decoding).toBe("sync");
+      for (const item of photos) {
+        expect(enlarged().src).toBe(item.galleryUrl);
+        expect(enlarged().hasAttribute("srcset")).toBe(false);
+        expect(root.querySelector<HTMLAnchorElement>(".hrv-lightbox__footer a")?.href).toBe(item.fullSizeUrl);
+        lightbox.next();
+      }
+      expect(setSource).toHaveBeenCalledTimes(3);
+      expect([...root.querySelectorAll(".hrv-photo-card__image")]).toEqual(cards);
+      expect(cards[0]!.src).toBe(preview);
+    } finally {
+      setSource.mockRestore();
+      lightbox.destroy();
+      grid.destroy();
+      root.remove();
+    }
+  });
+
   it("uses the exact mounted grid derivative, returning it on navigation and close without another src assignment", () => {
     const root = document.createElement("div");
     document.body.append(root);

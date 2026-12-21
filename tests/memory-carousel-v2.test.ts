@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryCarouselV2 } from "../apps/photo-album/src/components/memory-carousel-v2";
 import { photo } from "./helpers";
@@ -17,6 +18,31 @@ describe("Photo Album V2 memory carousel", () => {
     image.dispatchEvent(new Event("load"));
     return { finish, fail };
   }
+
+  it("keeps the entire featured gallery image and opens that exact photo without a tile candidate", () => {
+    const style = document.createElement("style");
+    style.textContent = readFileSync("apps/photo-album/src/styles/photo-album-complete.css", "utf8");
+    const mount = document.createElement("div");
+    mount.className = "hrv-photo-album";
+    document.body.append(style, mount);
+    const record = photo("featured");
+    const open = vi.fn();
+    const carousel = new MemoryCarouselV2(mount, [record], open);
+    try {
+      const image = imageAt(mount, 0);
+      expect(image.src).toBe(record.galleryUrl);
+      expect(image.hasAttribute("srcset")).toBe(false);
+      expect(image.fetchPriority).toBe("high");
+      expect(getComputedStyle(image).objectFit).toBe("contain");
+      image.dispatchEvent(new Event("load"));
+      image.click();
+      expect(open).toHaveBeenCalledWith(record);
+    } finally {
+      carousel.destroy();
+      style.remove();
+      mount.remove();
+    }
+  });
 
   it("keeps five physical slides and moves photographs through persistent slots", () => {
     vi.useFakeTimers();

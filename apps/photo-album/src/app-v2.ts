@@ -1,4 +1,5 @@
 import { animateAlbum } from "./album-motion";
+import { CURRENT_REFRESH_MS, GridImages, sameImage } from "./components/grid-images";
 import { PhotoLightbox } from "./components/lightbox";
 import { PhotoGrid } from "./components/photo-grid";
 import { YearHomeV2 } from "./components/year-home-v2";
@@ -37,6 +38,8 @@ export class PhotoAlbumAppV2 {
   private currentManifest: PhotoAlbumManifest | null = null;
   private catalog: PhotoYearCatalog | null = null;
   private viewCleanup: Cleanup | null = null;
+  private gridImages = new GridImages();
+  private patchGallery: ((year: LoadedYear) => boolean) | null = null;
   private home: YearHomeV2 | null = null;
   private destroyed = false;
   private renderGeneration = 0;
@@ -75,10 +78,12 @@ export class PhotoAlbumAppV2 {
       this.catalog = catalog ?? fallbackCatalog(this.manifestUrl, loaded.manifest);
 
       const currentDescriptor = this.currentYearDescriptor();
+      const collection = buildAlbumCollection(loaded.manifest);
+      this.gridImages.verify(collection.photos);
       this.yearCache.set(loaded.manifest.schoolYear, {
         descriptor: currentDescriptor,
         manifest: loaded.manifest,
-        collection: buildAlbumCollection(loaded.manifest),
+        collection,
       });
 
       this.renderShell();
@@ -120,6 +125,8 @@ export class PhotoAlbumAppV2 {
     window.removeEventListener("pageshow", this.refresh);
     this.root.removeEventListener("close", this.afterLightbox, true);
     this.renderGeneration += 1;
+    this.gridImages.clear();
+    this.patchGallery = null;
     this.viewCleanup?.();
     this.lightbox?.destroy();
     this.router?.stop();
@@ -216,7 +223,7 @@ export class PhotoAlbumAppV2 {
   private scheduleRefresh(): void {
     window.clearTimeout(this.refreshTimer);
     if (!this.destroyed && !document.hidden) {
-      const interval = this.currentManifest?.photos.length ? 30_000 : 15_000;
+      const interval = this.currentManifest?.photos.length ? CURRENT_REFRESH_MS : 15_000;
       this.refreshTimer = window.setTimeout(this.refresh, this.retryDelay || interval);
     }
   }
@@ -224,11 +231,13 @@ export class PhotoAlbumAppV2 {
   // Reuse the ordinary no-store, validated reader. Never poll a historical year
   // or use local storage to bring back a previous website selection.
   private readonly refresh = async (): Promise<void> => {
-    if (this.destroyed || this.refreshing) return;
+    if (this.destroyed) return;
     if (document.hidden || !this.showingCurrentYear()) {
+      this.gridImages.clear();
       this.refreshDue = true;
       return this.scheduleRefresh();
     }
+    if (this.refreshing) return;
     this.refreshDue = false;
     this.refreshing = true;
     this.refreshController = new AbortController();
@@ -236,33 +245,56 @@ export class PhotoAlbumAppV2 {
       const { manifest } = await loadManifest(this.manifestUrl, { signal: this.refreshController.signal });
       if (this.destroyed || !this.currentManifest) return;
       this.retryDelay = 0;
-      if (manifest.schoolYear !== this.currentManifest.schoolYear) {
-        // A new year requires a fresh catalog and matching descriptors.
+      const old = this.currentManifest;
+      const newLibrary = manifest.version !== old.version || manifest.schoolYear !== old.schoolYear ||
+        manifest.albumId !== old.albumId || manifest.source?.type !== old.source?.type ||
+        manifest.source?.rootFolderId !== old.source?.rootFolderId;
+      if (newLibrary) {
+        this.gridImages.clear();
+        this.gridImages = new GridImages();
+        this.patchGallery = null;
+      }
+      if (manifest.schoolYear !== old.schoolYear) {
+        // Old current-year membership expires immediately, even if the
+        // catalog that will tell us which archives exist is still in flight.
+        this.yearCache.clear();
+        this.catalog = fallbackCatalog(this.manifestUrl, manifest);
+        if (this.showingCurrentYear()) {
+          this.pendingRender = false;
+          this.renderGeneration += 1;
+          this.lightbox?.close();
+          this.viewCleanup?.();
+          this.viewCleanup = null;
+          const status = createElement("p", "hrv-state__title", "Opening the new school year…");
+          status.setAttribute("role", "status");
+          this.main?.replaceChildren(status);
+        }
         const catalog = await loadYearCatalog(this.yearCatalogUrl, this.manifestUrl, manifest);
         if (this.destroyed) return;
         this.catalog = catalog;
-        this.yearCache.clear();
-      } else if (JSON.stringify(manifest) === JSON.stringify(this.currentManifest)) {
+      } else if (!newLibrary && JSON.stringify(manifest.photos) === JSON.stringify(old.photos) &&
+                 JSON.stringify(manifest.albums) === JSON.stringify(old.albums)) {
+        const current = this.yearCache.get(manifest.schoolYear);
+        if (current && !document.hidden && this.showingCurrentYear()) this.gridImages.verify(current.collection.photos);
         return;
       }
       const collection = buildAlbumCollection(manifest);
-      const old = this.currentManifest;
       const viewingLive = this.showingCurrentYear();
+      if (viewingLive && !document.hidden) this.gridImages.verify(collection.photos);
       this.currentManifest = manifest;
       this.yearCache.set(manifest.schoolYear, { descriptor: this.currentYearDescriptor(), manifest, collection });
       if (!viewingLive || !this.route) return;
-      if (old.schoolYear !== manifest.schoolYear) {
+      if (newLibrary) {
         // An explicit year route must resolve again against the new catalog.
         // Never leave the previous year's photos under current-year authority.
         return await this.renderRoute(this.route, true);
       }
       if (this.lightbox?.isOpen) {
-        const retained = new Map(manifest.photos.map(photo => [photo.id, photo]));
+        const retained = new Map(collection.photos.map(photo => [photo.id, photo]));
         // Additions can wait for the reader to close a picture. Withdrawals cannot.
         if (old.photos.every(photo => {
           const next = retained.get(photo.id);
-          return next && next.galleryUrl === photo.galleryUrl && next.fullSizeUrl === photo.fullSizeUrl &&
-            next.revision === photo.revision && next.albumId === photo.albumId;
+          return next && sameImage(next, photo);
         })) {
           this.pendingRender = true;
           return;
@@ -271,6 +303,7 @@ export class PhotoAlbumAppV2 {
       await this.renderRoute(this.route, true);
     } catch {
       // A network failure is not an empty release. Retry without a page reload.
+      this.gridImages.clear();
       this.retryDelay = Math.min(60_000, this.retryDelay ? this.retryDelay * 2 : 5_000);
     } finally {
       this.refreshing = false;
@@ -291,13 +324,29 @@ export class PhotoAlbumAppV2 {
     const initial = !this.route;
     const startY = window.scrollY;
     this.route = route;
+    if (!this.showingCurrentYear()) this.gridImages.clear();
     if (this.refreshDue && this.showingCurrentYear()) void this.refresh();
     this.pendingRender = false;
     const active = background && this.root.contains(document.activeElement) ? document.activeElement : null;
     const focusLink = active?.getAttribute("href");
     const focusId = active?.getAttribute("data-photo-id");
+    const restoreFocus = () => {
+      if (!active || document.activeElement !== document.body) return;
+      const replacement = Array.from(this.root.querySelectorAll<HTMLElement>("a[href], [data-photo-id]"))
+        .find(item => focusId ? item.dataset.photoId === focusId : focusLink && item.getAttribute("href") === focusLink);
+      (replacement ?? this.main)?.focus({ preventScroll: true });
+    };
+    if (background && this.showingCurrentYear() && this.currentManifest && !this.lightbox?.isOpen && this.patchGallery) {
+      const year = this.yearCache.get(this.currentManifest.schoolYear);
+      if (year && this.patchGallery(year)) {
+        if (!!year.collection.photos.length !== !!this.nav?.querySelector('[data-route="all"]')) this.updateNavigation(route, year);
+        restoreFocus();
+        return;
+      }
+    }
     const generation = ++this.renderGeneration;
     this.lightbox?.close();
+    this.patchGallery = null;
     this.viewCleanup?.();
     this.viewCleanup = null;
     let grid: PhotoGrid | undefined;
@@ -339,11 +388,7 @@ export class PhotoAlbumAppV2 {
     window.requestAnimationFrame(() => {
       if (this.destroyed || generation !== this.renderGeneration) return;
       if (!background) this.main?.querySelector<HTMLElement>("h1")?.focus();
-      else if (active && document.activeElement === document.body) {
-        const replacement = Array.from(this.root.querySelectorAll<HTMLElement>("a[href], [data-photo-id]"))
-          .find(item => focusId ? item.dataset.photoId === focusId : focusLink && item.getAttribute("href") === focusLink);
-        (replacement ?? this.main)?.focus({ preventScroll: true });
-      }
+      else restoreFocus();
       if (this.layout === "viewport") this.updateViewportWidth();
     });
   }
@@ -478,9 +523,9 @@ export class PhotoAlbumAppV2 {
     const knownIds = new Set(year.collection.albums.map((album) => album.id));
     const selected = requestedAlbumIds.filter((id) => knownIds.has(id));
     const selectedSet = new Set(selected);
-    const photos = selected.length === 0
-      ? year.collection.photos
-      : year.collection.albums.filter((album) => selectedSet.has(album.id)).flatMap((album) => album.photos);
+    const select = (collection: AlbumCollection) => selected.length === 0
+      ? collection.photos
+      : collection.albums.filter((album) => selectedSet.has(album.id)).flatMap((album) => album.photos);
 
     const header = this.createGalleryHeader(
       `All ${schoolYearLabel(year.manifest.schoolYear)} memories`,
@@ -512,7 +557,18 @@ export class PhotoAlbumAppV2 {
       filters.append(chip);
     }
     this.main.append(filters);
-    return this.mountGallery(photos, "No photos match the selected albums.");
+    const grid = this.mountGallery(year, select(year.collection), "No photos match the selected albums.");
+    if (grid) this.patchGallery = ({ collection }) => {
+      // New, renamed or removed albums also need new filter controls.
+      if (!collection.photos.length || year.collection.albums.length !== collection.albums.length ||
+          year.collection.albums.some((album, index) => {
+            const next = collection.albums[index]!;
+            return next.id !== album.id || next.name !== album.name || next.theme !== album.theme;
+          })) return false;
+      grid.setPhotos(select(collection));
+      return true;
+    };
+    return grid;
   }
 
   private renderAlbum(year: LoadedYear, albumId: string): PhotoGrid | undefined {
@@ -547,8 +603,19 @@ export class PhotoAlbumAppV2 {
     applyThemeAssets(gallery, album.theme, album.savedTheme);
     const grid = new PhotoGrid(gallery, album.photos, {
       emptyMessage: "This album is ready, but no photos have been published into it yet.",
-      onOpen: (index, button) => this.lightbox?.open(album.photos, index, button, (returnIndex) => grid.focusItem(returnIndex), grid),
+      images: year.descriptor.kind === "current" ? this.gridImages : null,
+      currentYear: year.descriptor.kind === "current" ? year.manifest.schoolYear : null,
+      onOpen: (index, button) => this.lightbox?.open(grid.records, index, button, (returnIndex) => grid.focusItem(returnIndex), grid),
     });
+    this.patchGallery = ({ collection }) => {
+      const next = collection.albums.find(candidate => candidate.id === albumId);
+      if (!next || next.name !== album.name || next.theme !== album.theme ||
+          JSON.stringify(next.savedTheme) !== JSON.stringify(album.savedTheme)) return false;
+      grid.setPhotos(next.photos);
+      const count = next.photos.length;
+      header.querySelector(".hrv-gallery-header__copy")!.textContent = `${count} ${count === 1 ? "memory" : "memories"}`;
+      return true;
+    };
 
     const albumReturn = createElement("section", "hrv-album-return");
     applyThemeAssets(albumReturn, album.theme, album.savedTheme);
@@ -598,14 +665,16 @@ export class PhotoAlbumAppV2 {
       : { name: "year-all", schoolYear: year.manifest.schoolYear, albumIds };
   }
 
-  private mountGallery(photos: readonly PhotoRecord[], emptyMessage: string): PhotoGrid | undefined {
+  private mountGallery(year: LoadedYear, photos: readonly PhotoRecord[], emptyMessage: string): PhotoGrid | undefined {
     if (!this.main) return;
     const mount = createElement("section", "hrv-gallery");
     mount.setAttribute("aria-label", "Photos");
     this.main.append(mount);
     const grid = new PhotoGrid(mount, photos, {
       emptyMessage,
-      onOpen: (index, button) => this.lightbox?.open(photos, index, button, (returnIndex) => grid.focusItem(returnIndex), grid),
+      images: year.descriptor.kind === "current" ? this.gridImages : null,
+      currentYear: year.descriptor.kind === "current" ? year.manifest.schoolYear : null,
+      onOpen: (index, button) => this.lightbox?.open(grid.records, index, button, (returnIndex) => grid.focusItem(returnIndex), grid),
     });
     this.viewCleanup = () => grid.destroy();
     return grid;

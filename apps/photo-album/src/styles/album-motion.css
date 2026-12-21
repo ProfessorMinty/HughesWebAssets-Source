@@ -1,3 +1,5 @@
+@import "./album-actors.css";
+
 /* Painted page ornaments live outside the photo grid. */
 .hrv-photo-album .hrv-gallery-header[data-pieces~="top-trim"] .hrv-gallery-header__art {display:none}
 .hrv-photo-album .hrv-gallery-header[data-pieces~="divider"] {padding-bottom:65px}
@@ -39,7 +41,7 @@
 .hrv-photo-album .hrv-album-card:nth-child(3n) .hrv-magic:after {animation-delay:-4.5s}
 .hrv-photo-album .hrv-album-card:nth-child(4n) .hrv-magic:after {animation-delay:-6.1s}
 @keyframes hrv-luster {0%,59%{transform:translateX(-100%)}87%,100%{transform:translateX(100%)}}
-.hrv-photo-album .hrv-magic-sprite {background-image:url(./album-actors.webp);background-size:400% 400%;background-repeat:no-repeat;background-position:var(--mx) var(--my)}
+.hrv-photo-album .hrv-magic-sprite {background-repeat:no-repeat}
 .hrv-photo-album .hrv-magic-aura {right:1%;top:0; width:49%;height:100%; opacity:.78;
   background:radial-gradient(ellipse at center, color-mix(in srgb,var(--tint) 30%,transparent),transparent 66%);
   mix-blend-mode:screen; animation:hrv-theme-halo 5.4s ease-in-out infinite alternate}

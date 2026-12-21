@@ -1,9 +1,14 @@
+import { previewUrl } from "../grid-preview";
 import type { PhotoRecord } from "../types";
 import { clamp, createElement } from "../utils/dom";
+import { type GridImages, sameImage } from "./grid-images";
+import { GridPrefetch } from "./grid-prefetch";
 
 export interface PhotoGridOptions {
   onOpen: (index: number, button: HTMLButtonElement) => void;
   emptyMessage?: string;
+  images?: GridImages | null;
+  currentYear?: string | null;
 }
 
 const NATIVE_EAGER_COUNT = 12;
@@ -18,6 +23,9 @@ export class PhotoGrid {
   private readonly root: HTMLElement;
   private readonly preloadObserver: IntersectionObserver | null;
   private readonly progressiveObserver: IntersectionObserver | null;
+  private readonly prefetch: GridPrefetch | null;
+  private readonly resizeObserver?: ResizeObserver;
+  private resizeTimer?: number;
   private loadMoreButton: HTMLButtonElement | null = null;
   private renderedCount = 0;
 
@@ -30,12 +38,12 @@ export class PhotoGrid {
     this.root.setAttribute("aria-label", "Photo gallery");
     this.preloadObserver = "IntersectionObserver" in window
       ? new IntersectionObserver((entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting || !(entry.target instanceof HTMLImageElement)) continue;
-            this.requestTile(entry.target, "auto");
-          }
+          const images = entries.flatMap(entry =>
+            entry.isIntersecting && entry.target instanceof HTMLImageElement ? [entry.target] : []);
+          this.requestTiles(images);
         }, { rootMargin: `${PREFETCH_PX}px 0px` })
       : null;
+    this.prefetch = this.preloadObserver ? new GridPrefetch(this.root, images => this.requestTiles([], images)) : null;
     this.progressiveObserver = "IntersectionObserver" in window
       ? new IntersectionObserver((entries, observer) => {
           for (const entry of entries) {
@@ -46,12 +54,62 @@ export class PhotoGrid {
         }, { rootMargin: "1200px 0px" })
       : null;
     mount.append(this.root);
+    if (options.currentYear && this.preloadObserver) {
+      window.addEventListener("resize", this.scheduleUpgrade);
+      window.visualViewport?.addEventListener("resize", this.scheduleUpgrade);
+      if (typeof ResizeObserver === "function") {
+        this.resizeObserver = new ResizeObserver(this.scheduleUpgrade);
+        this.resizeObserver.observe(this.root);
+      }
+    }
     this.render();
   }
 
+  get records(): readonly PhotoRecord[] {
+    return this.photos;
+  }
+
+  // Reconcile a newly verified collection without replacing the buttons or
+  // images of unchanged photos. Positions, labels and click targets can move.
   setPhotos(photos: readonly PhotoRecord[]): void {
+    const previous = this.photos;
     this.photos = [...photos];
-    this.render();
+    if (!photos.length || !this.renderedCount) return this.render();
+    const active = document.activeElement;
+    const focused = active instanceof HTMLButtonElement && this.root.contains(active) ? active : null;
+    const focusIndex = focused ? photos.findIndex(photo => photo.id === focused.dataset.photoId) : -1;
+    const count = Math.min(photos.length, Math.max(this.renderedCount, RENDER_BATCH_SIZE, focusIndex + 1));
+    const next = new Map(photos.slice(0, count).map(photo => [photo.id, photo]));
+    const kept = new Map<string, HTMLElement>();
+    Array.from(this.root.children).forEach((item, index) => {
+      const old = previous[index]!;
+      const photo = next.get(old.id);
+      if (item instanceof HTMLElement && !item.hidden && photo && sameImage(old, photo)) {
+        kept.set(old.id, item);
+      } else {
+        const image = item.querySelector("img");
+        if (image) this.preloadObserver?.unobserve(image);
+        item.remove();
+      }
+    });
+    if (!kept.size) return this.render();
+    for (let index = 0; index < count; index += 1) {
+      const photo = photos[index]!;
+      const existing = kept.get(photo.id);
+      const item = existing ?? this.createPhotoItem(photo, index);
+      if (existing) {
+        const button = item.querySelector("button")!;
+        this.labelItem(item, button, photo, index);
+        const image = button.querySelector("img");
+        if (image && image.alt !== photo.alt) image.alt = photo.alt;
+      }
+      const at = this.root.children.item(index);
+      if (item !== at) this.root.insertBefore(item, at);
+    }
+    if (focused?.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
+    this.renderedCount = count;
+    this.updateLoadMoreButton();
+    this.loadViewport();
   }
 
   // Album routes build the grid offscreen. Measure after mounting and
@@ -82,39 +140,84 @@ export class PhotoGrid {
         visible.push(image);
       }
     }
-    for (const image of visible) this.requestTile(image, "auto");
-    for (const image of nearby) this.requestTile(image, "low");
+    this.requestTiles(visible, nearby);
+    this.prefetch?.queue();
   }
 
-  private requestTile(image: HTMLImageElement, priority: "auto" | "low"): void {
+  private requestTiles(visible: HTMLImageElement[], nearby: HTMLImageElement[] = []): void {
     // An already queued observer callback may refer to a replaced collection
-    // or a tile promoted to the lightbox between frames.
-    if (image.hasAttribute("src") || !this.root.contains(image)) return;
-    const photo = this.photos[Number(image.parentElement?.dataset.photoIndex)];
-    if (!photo) return;
-    this.preloadObserver?.unobserve(image);
-    this.load(image, photo, priority);
+    // or a tile promoted to the lightbox between frames. Measure all preview
+    // eligibility before changing any loading states.
+    const batch = [...visible, ...nearby].flatMap((image, index) => {
+      if (!this.root.contains(image)) return [];
+      const photo = this.photos[Number(image.parentElement?.dataset.photoIndex)];
+      if (!photo) return [];
+      const current = image.getAttribute("src");
+      if (current && current !== photo.galleryUrl + "?tile=288" && current !== photo.galleryUrl + "?tile=576") return [];
+      const preview = this.options.currentYear && previewUrl(photo, image, this.options.currentYear);
+      const url = preview || photo.galleryUrl;
+      return [{ image, photo, visible: index < visible.length, url, current }];
+    });
+    for (const entry of batch) {
+      this.preloadObserver?.unobserve(entry.image);
+      if (entry.current) {
+        // Keep the displayed image while its larger replacement loads. Never
+        // downgrade a tile or restart an already requested high-res image.
+        if (entry.current !== entry.url && (entry.current.endsWith("?tile=288") || entry.url === entry.photo.galleryUrl)) {
+          entry.image.src = entry.url;
+        }
+        continue;
+      }
+      this.load(entry.image, entry.photo, entry.visible ? "auto" : "low", entry.url);
+    }
   }
 
-  // The grid and viewer show the very same sanitized derivative. Lend
-  // the mounted element only to this collection and this exact record.
-  // No second URL assignment, persistent cache or access across releases.
+  // CSS layout, desktop zoom and pinch zoom can all change the physical
+  // pixels needed. Upgrade offscreen rows only when they approach again.
+  private readonly scheduleUpgrade = (): void => {
+    window.clearTimeout(this.resizeTimer);
+    this.resizeTimer = window.setTimeout(() => {
+      if (!this.root.isConnected) return;
+      const visible: HTMLImageElement[] = [];
+      for (const image of this.root.querySelectorAll<HTMLImageElement>('.hrv-photo-card__image[src*="?tile="]')) {
+        const box = image.getBoundingClientRect();
+        if (box.width && box.height && box.top < window.innerHeight && box.bottom > 0) visible.push(image);
+        else this.preloadObserver?.observe(image);
+      }
+      this.requestTiles(visible);
+    }, 100);
+  };
+
+  // Never lend a smaller tile preview to a full-resolution lightbox.
   imageFor(index: number, photo: PhotoRecord, priority: "high" | "low"): HTMLImageElement | null {
     if (this.photos[index] !== photo) return null;
     const image = this.root.querySelector<HTMLImageElement>(`[data-photo-index="${index}"]:not(:disabled) > img`);
-    if (!image || (image.hasAttribute("src") && image.getAttribute("src") !== photo.galleryUrl)) return null;
+    if (!image || image.hasAttribute("srcset") || (image.currentSrc && image.currentSrc !== photo.galleryUrl) ||
+        (image.hasAttribute("src") && image.getAttribute("src") !== photo.galleryUrl)) return null;
     this.preloadObserver?.unobserve(image);
-    this.load(image, photo, priority);
-    return image;
+    return this.load(image, photo, priority, photo.galleryUrl);
   }
 
-  private load(image: HTMLImageElement, photo: PhotoRecord, priority: "high" | "auto" | "low"): void {
+  private load(image: HTMLImageElement, photo: PhotoRecord, priority: "high" | "auto" | "low", url: string): HTMLImageElement {
+    if (!image.hasAttribute("src")) {
+      const saved = this.options.images?.take(photo, url);
+      if (saved) {
+        const button = image.parentElement!;
+        saved.alt = photo.alt;
+        saved.onload = image.onload;
+        saved.onerror = image.onerror;
+        button.classList.add("is-photo-loaded");
+        image.replaceWith(saved);
+        image = saved;
+      }
+    }
     image.fetchPriority = priority;
     image.loading = "eager";
     if (!image.hasAttribute("src")) {
       image.parentElement?.classList.add("is-photo-loading");
-      image.src = photo.galleryUrl;
+      image.src = url;
     }
+    return image;
   }
 
   focusItem(index: number): void {
@@ -125,9 +228,22 @@ export class PhotoGrid {
   }
 
   destroy(): void {
+    this.resizeObserver?.disconnect();
+    window.removeEventListener("resize", this.scheduleUpgrade);
+    window.visualViewport?.removeEventListener("resize", this.scheduleUpgrade);
+    window.clearTimeout(this.resizeTimer);
+    this.prefetch?.destroy();
     this.preloadObserver?.disconnect();
     this.progressiveObserver?.disconnect();
     this.removeLoadMoreButton();
+    // Keep the opening rows last so they win the bounded reuse budget.
+    if (this.options.images) {
+      const loaded = this.root.querySelectorAll<HTMLImageElement>(".is-photo-loaded:not(:disabled) > img");
+      for (const image of Array.from(loaded).reverse()) {
+        const photo = this.photos[Number(image.parentElement?.dataset.photoIndex)];
+        if (photo) this.options.images.keep(photo, image);
+      }
+    }
     this.root.replaceChildren();
   }
 
@@ -168,18 +284,20 @@ export class PhotoGrid {
     this.loadViewport();
   }
 
-  private createPhotoItem(photo: PhotoRecord, index: number): HTMLElement {
-    const item = createElement("div", "hrv-photo-grid__item");
-    item.setAttribute("role", "listitem");
+  private labelItem(item: HTMLElement, button: HTMLButtonElement, photo: PhotoRecord, index: number): void {
     item.setAttribute("aria-posinset", String(index + 1));
     item.setAttribute("aria-setsize", String(this.photos.length));
-
-    // Only animate placeholders with a pending request.
-    const button = createElement("button", "hrv-photo-card");
-    button.type = "button";
     button.dataset.photoIndex = String(index);
     button.dataset.photoId = photo.id;
     button.setAttribute("aria-label", `Open photo ${index + 1} of ${this.photos.length} from ${photo.albumName}`);
+  }
+
+  private createPhotoItem(photo: PhotoRecord, index: number): HTMLElement {
+    const item = createElement("div", "hrv-photo-grid__item");
+    item.setAttribute("role", "listitem");
+    const button = createElement("button", "hrv-photo-card");
+    button.type = "button";
+    this.labelItem(item, button, photo, index);
 
     const image = createElement("img", "hrv-photo-card__image");
     image.alt = photo.alt;
@@ -189,16 +307,25 @@ export class PhotoGrid {
     // still start separately as each row approaches the viewport.
     image.decoding = "sync";
     image.setAttribute("fetchpriority", eager ? "auto" : "low");
-    image.addEventListener("load", () => {
+    image.onload = () => {
       button.classList.remove("is-photo-loading");
       button.classList.add("is-photo-loaded");
-    });
-    image.addEventListener("error", () => {
-      this.preloadObserver?.unobserve(image);
+      this.prefetch?.settled();
+    };
+    image.onerror = (event) => {
+      if (!this.root.contains(button) || typeof event === "string" || !(event.target instanceof HTMLImageElement)) return;
+      const failed = event.target;
+      this.preloadObserver?.unobserve(failed);
+      button.classList.remove("is-photo-loaded");
+      if (failed.getAttribute("src") !== photo.galleryUrl) {
+        failed.src = photo.galleryUrl;
+        return;
+      }
       button.disabled = true;
       item.classList.add("hrv-photo-grid__item--unavailable");
       item.hidden = true;
-    });
+      this.prefetch?.settled();
+    };
 
     // Native lazy loading alone can queue an entire album before the first
     // row is visible. Defer assigning a URL until the row approaches.
@@ -207,7 +334,7 @@ export class PhotoGrid {
       image.src = photo.galleryUrl;
     } else this.preloadObserver.observe(image);
     button.append(image);
-    button.addEventListener("click", () => this.options.onOpen(index, button));
+    button.addEventListener("click", () => this.options.onOpen(Number(button.dataset.photoIndex), button));
     item.append(button);
     return item;
   }
