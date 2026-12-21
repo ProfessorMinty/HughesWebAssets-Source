@@ -20,8 +20,8 @@
 
     loader.src =
       "https://cdn.jsdelivr.net/gh/ProfessorMinty/HughesWebAssets-Source@" +
-      "b8a185fd8cfef5e2aa73e7f2effd4c07d5bf00ab/" +
-      "releases/photo-album/2026.12.21.3/bootstrap.js";
+      "a520fb57363b38b9c9f99b9ce6cc34f063cea2c1/" +
+      "releases/photo-album/2026.12.21.4/bootstrap.js";
 
     loader.crossOrigin = "anonymous";
 
