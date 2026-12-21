@@ -49,7 +49,7 @@ function parseYear(value: unknown, currentSchoolYear: string): PhotoYearDescript
   return { schoolYear, label, manifestUrl, kind };
 }
 
-function fallbackCatalog(
+export function fallbackCatalog(
   currentManifestUrl: string,
   currentManifest: PhotoAlbumManifest,
 ): PhotoYearCatalog {

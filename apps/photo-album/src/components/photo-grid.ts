@@ -6,7 +6,9 @@ export interface PhotoGridOptions {
   emptyMessage?: string;
 }
 
-const EAGER_IMAGE_COUNT = 12;
+const NATIVE_EAGER_COUNT = 12;
+const UNMEASURED_EAGER_COUNT = 4;
+const PREFETCH_PX = 128;
 const RENDER_BATCH_SIZE = 60;
 
 export class PhotoGrid {
@@ -27,15 +29,12 @@ export class PhotoGrid {
     this.root.setAttribute("role", "list");
     this.root.setAttribute("aria-label", "Photo gallery");
     this.preloadObserver = "IntersectionObserver" in window
-      ? new IntersectionObserver((entries, observer) => {
+      ? new IntersectionObserver((entries) => {
           for (const entry of entries) {
             if (!entry.isIntersecting || !(entry.target instanceof HTMLImageElement)) continue;
-            const index = Number(entry.target.parentElement?.dataset.photoIndex);
-            const photo = this.photos[index];
-            if (photo && this.root.contains(entry.target)) this.load(entry.target, photo, "auto");
-            observer.unobserve(entry.target);
+            this.requestTile(entry.target, "auto");
           }
-        }, { rootMargin: "320px 0px" })
+        }, { rootMargin: `${PREFETCH_PX}px 0px` })
       : null;
     this.progressiveObserver = "IntersectionObserver" in window
       ? new IntersectionObserver((entries, observer) => {
@@ -53,6 +52,48 @@ export class PhotoGrid {
   setPhotos(photos: readonly PhotoRecord[]): void {
     this.photos = [...photos];
     this.render();
+  }
+
+  // Album routes build the grid offscreen. Measure after mounting and
+  // positioning it so visible tiles never have to wait for an observer frame.
+  loadViewport(): void {
+    if (!this.preloadObserver || !this.root.isConnected) return;
+    const visible: HTMLImageElement[] = [];
+    const nearby: HTMLImageElement[] = [];
+    const { innerWidth, innerHeight } = window;
+    const pending = this.root.querySelectorAll<HTMLImageElement>(".hrv-photo-card__image:not([src])");
+    let measured = false;
+
+    // Read all tile geometry before making writes, including after a resize
+    // or scroll restoration into the middle of an album.
+    for (const image of pending) {
+      const box = image.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      measured = true;
+      if (box.left >= innerWidth || box.right <= 0) continue;
+      if (box.top < innerHeight && box.bottom > 0) visible.push(image);
+      else if (box.top < innerHeight + PREFETCH_PX && box.bottom > -PREFETCH_PX) nearby.push(image);
+    }
+    if (!measured) {
+      // A slow stylesheet can leave every tile without a box. Give only a
+      // few initial photos a head start until the observer has a real layout.
+      for (const image of pending) {
+        if (Number(image.parentElement?.dataset.photoIndex) >= UNMEASURED_EAGER_COUNT) break;
+        visible.push(image);
+      }
+    }
+    for (const image of visible) this.requestTile(image, "auto");
+    for (const image of nearby) this.requestTile(image, "low");
+  }
+
+  private requestTile(image: HTMLImageElement, priority: "auto" | "low"): void {
+    // An already queued observer callback may refer to a replaced collection
+    // or a tile promoted to the lightbox between frames.
+    if (image.hasAttribute("src") || !this.root.contains(image)) return;
+    const photo = this.photos[Number(image.parentElement?.dataset.photoIndex)];
+    if (!photo) return;
+    this.preloadObserver?.unobserve(image);
+    this.load(image, photo, priority);
   }
 
   // The grid and viewer show the very same sanitized derivative. Lend
@@ -121,6 +162,7 @@ export class PhotoGrid {
     this.root.append(fragment);
     this.renderedCount = end;
     this.updateLoadMoreButton();
+    this.loadViewport();
   }
 
   private createPhotoItem(photo: PhotoRecord, index: number): HTMLElement {
@@ -137,7 +179,7 @@ export class PhotoGrid {
 
     const image = createElement("img", "hrv-photo-card__image");
     image.alt = photo.alt;
-    const eager = index < (this.preloadObserver ? 4 : EAGER_IMAGE_COUNT);
+    const eager = !this.preloadObserver && index < NATIVE_EAGER_COUNT;
     image.loading = eager ? "eager" : "lazy";
     image.decoding = "async";
     image.setAttribute("fetchpriority", eager ? "auto" : "low");
@@ -154,7 +196,7 @@ export class PhotoGrid {
 
     // Native lazy loading alone can queue an entire album before the first
     // row is visible. Defer assigning a URL until the row approaches.
-    if (eager || !this.preloadObserver) image.src = photo.galleryUrl;
+    if (!this.preloadObserver) image.src = photo.galleryUrl;
     else this.preloadObserver.observe(image);
     button.append(image);
     button.addEventListener("click", () => this.options.onOpen(index, button));

@@ -22,7 +22,7 @@ const root = document.createElement("div");
 const link = (selector: string) => root.querySelector<HTMLAnchorElement>(selector)!;
 let app: PhotoAlbumAppV2 | undefined;
 
-function render(options: { current?: unknown; archive?: unknown; catalog?: unknown; hash?: string } = {}) {
+function render(options: { current?: unknown; archive?: unknown; catalog?: unknown; hash?: string; delayedCatalog?: Promise<Response> } = {}) {
   window.history.replaceState(null, "", options.hash ?? home);
   document.body.append(root);
   const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
@@ -30,6 +30,7 @@ function render(options: { current?: unknown; archive?: unknown; catalog?: unkno
     expect(init?.cache).toBe("no-store");
     if (url === DEFAULT_MANIFEST_URL) return Response.json(options.current ?? current);
     if (url === DEFAULT_YEAR_CATALOG_URL) {
+      if (options.delayedCatalog) return options.delayedCatalog;
       return options.catalog === null ? new Response(null, { status: 404 }) : Response.json(options.catalog ?? catalog);
     }
     if (url === archiveUrl) return Response.json(options.archive ?? archive);
@@ -44,6 +45,7 @@ afterEach(() => {
   app = undefined;
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 function checkEmpty() {
@@ -52,6 +54,61 @@ function checkEmpty() {
   expect(root.querySelector(".hrv-carousel, .hrv-carousel__controls, .hrv-album-card, .hrv-main img, .hrv-photo-grid")).toBeNull();
   expect(root.textContent).not.toContain("View All");
 }
+
+describe("First visible photos", () => {
+  const populated = { ...fixture, schoolYear: current.schoolYear };
+  const direct = home + "/album/fixture-garden";
+  function slowCatalog() {
+    let resolve!: (response: Response) => void;
+    const promise = new Promise<Response>(done => { resolve = done; });
+    return { promise, resolve };
+  }
+
+  it.each([[home, ".hrv-carousel__image"], [direct, ".hrv-photo-card__image"]])(
+    "shows %s before the catalog returns and attaches navigation without replacing photos", async (hash, selector) => {
+      const delayed = slowCatalog();
+      const { ready } = render({ current: populated, hash, delayedCatalog: delayed.promise });
+      await vi.waitFor(() => expect(root.querySelector(selector + "[src]")).not.toBeNull());
+      const image = root.querySelector(selector);
+      expect(root.querySelector('.hrv-nav [data-route="year"]')).toBeNull();
+      delayed.resolve(Response.json(catalog));
+      await ready;
+      expect(root.querySelector(selector)).toBe(image);
+      expect(link('.hrv-nav [data-route="year"]').hash).toBe(prior);
+      if (hash === home) expect(root.querySelectorAll(".hrv-year-doorway")).toHaveLength(1);
+    });
+
+  it("does not restore a withdrawn photo when the previous catalog finally arrives", async () => {
+    const delayed = slowCatalog();
+    const {ready,fetcher} = render({current: populated, hash: direct, delayedCatalog: delayed.promise});
+    await vi.waitFor(() => expect(root.querySelector(".hrv-photo-card")).not.toBeNull());
+    fetcher.mockResolvedValueOnce(Response.json(current));
+    window.dispatchEvent(new Event("focus"));
+    await vi.waitFor(() => expect(root.querySelector(".hrv-photo-card")).toBeNull());
+    delayed.resolve(Response.json(catalog));
+    await ready;
+    expect(root.querySelector(".hrv-photo-card")).toBeNull();
+    expect(root.textContent).toContain("not published");
+  });
+
+  it.each([0, 610])("aligns a direct gallery unless the browser already restored scroll position %i", async start => {
+    let y = start;
+    const scroll = vi.fn((options: ScrollToOptions) => {
+      y = options.top!;
+      vi.stubGlobal("scrollY", y);
+    });
+    vi.stubGlobal("scrollY", y);
+    vi.stubGlobal("scrollTo", scroll);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const top = this === root ? 650 : this.tagName === "H1" ? 870 : 1040;
+      return new DOMRect(0, top - y, 250, 200);
+    });
+    await render({ hash: direct, current: populated }).ready;
+    expect(scroll).toHaveBeenCalledTimes(start ? 0 : 1);
+    if (!start) expect(scroll).toHaveBeenCalledWith({ top: 650, behavior: "instant" });
+    expect(root.querySelector(".hrv-photo-card__image[src]")).not.toBeNull();
+  });
+});
 
 describe("Current-year website refresh", () => {
   const populated = { ...fixture, schoolYear: current.schoolYear };

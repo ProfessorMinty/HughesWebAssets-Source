@@ -1,10 +1,98 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PhotoGrid } from "../apps/photo-album/src/components/photo-grid";
 import { photo } from "./helpers";
 
+function mockGridLayout(columns: number, width: number, top: number) {
+  const layout = { columns, width, top };
+  vi.spyOn(HTMLImageElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLImageElement) {
+    const index = Number(this.parentElement?.dataset.photoIndex);
+    const height = Math.round(layout.width * .75);
+    return new DOMRect(
+      (index % layout.columns) * (layout.width + 7),
+      layout.top + Math.floor(index / layout.columns) * (height + 7),
+      layout.width,
+      height,
+    );
+  });
+  return layout;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
 describe("photo grid", () => {
-  it("does not queue an entire album before scrolling and prioritizes a selected photo", () => {
+  it.each([
+    { viewport: [1920, 911], columns: 5, width: 282, top: 335, visible: 15, nearby: 5 },
+    { viewport: [390, 844], columns: 2, width: 164, top: 319, visible: 10, nearby: 2 },
+  ])("starts the complete visible rows at $columns columns before any observer callback", ({
+    viewport, columns, width, top, visible, nearby,
+  }) => {
+    vi.stubGlobal("innerWidth", viewport[0]);
+    vi.stubGlobal("innerHeight", viewport[1]);
+    mockGridLayout(columns, width, top);
     const mount = document.createElement("div");
+    const photos = Array.from({ length: 50 }, (_, i) => photo(String(i)));
+    const grid = new PhotoGrid(mount, photos, { onOpen: () => undefined });
+    expect(mount.querySelector("img[src]")).toBeNull();
+    document.body.append(mount);
+    const setSource = vi.spyOn(HTMLImageElement.prototype, "src", "set");
+    grid.loadViewport();
+    const images = [...mount.querySelectorAll("img")];
+    expect(images.slice(0, visible).every((image) => image.loading === "eager" && image.fetchPriority === "auto")).toBe(true);
+    expect(images.slice(visible, visible + nearby).every((image) => image.fetchPriority === "low")).toBe(true);
+    expect(images.slice(0, visible + nearby).map((image) => image.src)).toEqual(
+      photos.slice(0, visible + nearby).map((item) => item.galleryUrl),
+    );
+    expect(images.slice(visible + nearby).every((image) => !image.hasAttribute("src"))).toBe(true);
+    grid.loadViewport();
+    grid.imageFor(0, photos[0]!, "high");
+    grid.loadViewport();
+    expect(setSource).toHaveBeenCalledTimes(visible + nearby);
+    expect(images[0]!.fetchPriority).toBe("high");
+    grid.destroy();
+  });
+
+  it("respects a restored scroll position and recalculates after the layout changes", () => {
+    vi.stubGlobal("innerWidth", 1920);
+    vi.stubGlobal("innerHeight", 911);
+    const layout = mockGridLayout(5, 282, -665);
+    const mount = document.createElement("div");
+    document.body.append(mount);
+    const photos = Array.from({ length: 50 }, (_, i) => photo(String(i)));
+    const grid = new PhotoGrid(mount, photos, { onOpen: () => undefined });
+    const requested = () => [...mount.querySelectorAll<HTMLImageElement>("img[src]")].map((image) => image.src);
+    expect(requested()).toEqual(photos.slice(10, 40).map((item) => item.galleryUrl));
+    Object.assign(layout, { top: 319, columns: 2, width: 164 });
+    vi.stubGlobal("innerWidth", 390);
+    vi.stubGlobal("innerHeight", 844);
+    grid.loadViewport();
+    expect(requested()).toEqual(photos.slice(0, 40).map((item) => item.galleryUrl));
+    const replacement = photos.map((item) => photo("new-" + item.id));
+    grid.setPhotos(replacement);
+    expect(requested()).toEqual(replacement.slice(0, 12).map((item) => item.galleryUrl));
+    grid.destroy();
+  });
+
+  it("keeps the native lazy-loading fallback when the observer API is unavailable", () => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, "IntersectionObserver")!;
+    Reflect.deleteProperty(window, "IntersectionObserver");
+    try {
+      const mount = document.createElement("div");
+      document.body.append(mount);
+      const photos = Array.from({ length: 50 }, (_, i) => photo(String(i)));
+      const grid = new PhotoGrid(mount, photos, { onOpen: () => undefined });
+      const images = [...mount.querySelectorAll("img")];
+      expect(images.map((image) => image.src)).toEqual(photos.map(item => item.galleryUrl));
+      expect(images.filter((image) => image.loading === "eager")).toHaveLength(12);
+      expect(images.filter((image) => image.loading === "lazy")).toHaveLength(38);
+      grid.destroy();
+    } finally {
+      Object.defineProperty(window, "IntersectionObserver", descriptor);
+    }
+  });
+
+  it("does not queue an unmeasured album, demote a selected photo or load stale tiles", () => {
+    const mount = document.createElement("div");
+    document.body.append(mount);
     const photos = Array.from({length:50}, (_, i)=>photo(String(i+1)));
     const observers: IntersectionObserverCallback[] = [];
     vi.stubGlobal("IntersectionObserver",class {
@@ -18,12 +106,18 @@ describe("photo grid", () => {
       expect(mount.querySelectorAll("img[src]")).toHaveLength(4);
       const images = mount.querySelectorAll("img");
       const bounds = images[6]!.getBoundingClientRect();
-      observers[0]!([{target:images[6]!, isIntersecting:true, intersectionRatio:1, time:0,
+      const intersect = (target: HTMLImageElement) => observers[0]!([{target, isIntersecting:true, intersectionRatio:1, time:0,
         rootBounds:null, boundingClientRect:bounds, intersectionRect:bounds}], new IntersectionObserver(()=>{}));
+      intersect(images[6]!);
       expect(images[6]!.src).toBe(photos[6]!.galleryUrl);
       expect(grid.imageFor(36, photos[36]!, "high")?.src).toBe(photos[36]!.galleryUrl);
+      intersect(images[36]!);
       expect(images[36]!.fetchPriority).toBe("high");
       expect(mount.querySelectorAll("img[src]")).toHaveLength(6);
+      grid.setPhotos(photos.map((item) => photo("new-" + item.id)));
+      intersect(images[40]!);
+      expect(images[40]!.hasAttribute("src")).toBe(false);
+      expect(mount.querySelectorAll("img[src]")).toHaveLength(4);
       grid.destroy();
     } finally { vi.unstubAllGlobals(); }
   });

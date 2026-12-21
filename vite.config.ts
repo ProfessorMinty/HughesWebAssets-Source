@@ -19,7 +19,9 @@ export default defineConfig({
         standalone: fileURLToPath(new URL("./apps/photo-album/index.html", import.meta.url)),
         runtime: fileURLToPath(new URL("./apps/photo-album/src/entry.ts", import.meta.url)),
       },
-      preserveEntrySignatures: "strict",
+      // Let standalone import the public runtime directly. Strict signatures
+      // introduce a re-export stub and an extra round trip on every cold visit.
+      preserveEntrySignatures: "allow-extension",
       output: {
         entryFileNames: (entry) => entry.name === "runtime" ? "assets/photo-album.js" : "assets/standalone.js",
         chunkFileNames: "assets/[name]-[hash].js",

@@ -22,9 +22,10 @@ export class MemoryCarouselV2 {
   private readonly pauseButton: HTMLButtonElement;
   private readonly slides: MemorySlide[];
   private readonly onOpen: ((photo: PhotoRecord) => void) | undefined;
-  private readonly brokenPhotoIds = new Set<string>();
   private position = 0;
   private traveling = false;
+  private waitingFor: MemoryCarouselDirection | null = null;
+  private destroyed = false;
   private timer: number | null = null;
   private transitionTimer: number | null = null;
   private userPaused = false;
@@ -73,6 +74,8 @@ export class MemoryCarouselV2 {
   }
 
   destroy(): void {
+    this.destroyed = true;
+    this.waitingFor = null;
     this.stopAutoplay();
     if (this.transitionTimer !== null) window.clearTimeout(this.transitionTimer);
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
@@ -107,8 +110,10 @@ export class MemoryCarouselV2 {
   }
 
   private readonly onVisibilityChange = (): void => {
-    if (document.hidden) this.stopAutoplay();
-    else this.startAutoplay();
+    if (document.hidden) {
+      this.waitingFor = null;
+      this.stopAutoplay();
+    } else this.startAutoplay();
   };
 
   private get current(): PhotoRecord | null {
@@ -117,12 +122,7 @@ export class MemoryCarouselV2 {
 
   private photoAtOffset(offset: number): PhotoRecord | null {
     if (this.photos.length === 0) return null;
-    const start = (this.position + offset + this.photos.length) % this.photos.length;
-    for (let step = 0; step < this.photos.length; step += 1) {
-      const candidate = this.photos[(start + step) % this.photos.length];
-      if (candidate && !this.brokenPhotoIds.has(candidate.id)) return candidate;
-    }
-    return null;
+    return this.photos[(this.position + offset + this.photos.length) % this.photos.length] ?? null;
   }
 
   private createSlide(slot: number): MemorySlide {
@@ -131,14 +131,14 @@ export class MemoryCarouselV2 {
     const image = createElement("img", "hrv-carousel__image");
     image.alt = "";
     image.decoding = "async";
-    image.loading = slot === 0 ? "eager" : "lazy";
-    image.fetchPriority = slot === 0 ? "high" : "low";
     button.append(image);
 
     const slide = { button, image, slot };
     image.addEventListener("load", () => {
+      if (this.destroyed) return;
       button.classList.remove("is-photo-error", "is-photo-loading");
       button.classList.add("is-photo-loaded");
+      if (this.waitingFor) this.move(this.waitingFor);
     });
     image.addEventListener("error", () => this.handleImageError(slide));
     this.applySlot(slide, slot);
@@ -147,22 +147,16 @@ export class MemoryCarouselV2 {
   }
 
   private renderInitialTrack(): void {
-    const hasMultiple = this.photos.length > 1;
-    for (let index = 0; index < this.slides.length; index += 1) {
-      const slide = this.slides[index];
-      const slot = hasMultiple ? INITIAL_SLOTS[index] : 0;
-      if (!slide || slot === undefined) continue;
-      this.applySlot(slide, slot);
-      const photo = this.photoAtOffset(slot);
+    // Start the focus image before its neighbors without changing the track order.
+    for (const slide of [...this.slides].sort((a, b) => Math.abs(a.slot) - Math.abs(b.slot))) {
+      const photo = this.photoAtOffset(slide.slot);
       if (photo) this.updatePhoto(slide, photo);
-      slide.button.hidden = !hasMultiple && slot !== 0;
     }
-    this.pauseButton.hidden = !hasMultiple;
     this.updateStatus();
   }
 
   private updatePhoto(slide: MemorySlide, photo: PhotoRecord): void {
-    if (slide.image.src !== photo.galleryUrl) {
+    if (slide.image.getAttribute("src") !== photo.galleryUrl) {
       slide.button.classList.remove("is-photo-loaded", "is-photo-error");
       slide.button.classList.add("is-photo-loading");
       slide.image.src = photo.galleryUrl;
@@ -171,20 +165,61 @@ export class MemoryCarouselV2 {
   }
 
   private handleImageError(slide: MemorySlide): void {
-    const photoId = slide.button.dataset.photoId;
-    if (photoId) this.brokenPhotoIds.add(photoId);
+    if (this.destroyed || !this.stage.contains(slide.button)) return;
     slide.button.classList.remove("is-photo-loading", "is-photo-loaded");
     slide.button.classList.add("is-photo-error");
-    if (slide.slot !== 0 || this.traveling || this.photos.length <= this.brokenPhotoIds.size) return;
-    window.setTimeout(() => {
-      if (!this.traveling) this.move("next");
-    }, 60);
+    if (!this.traveling) this.repairTrack();
+  }
+
+  // Keep the current photograph and reuse already mounted neighbors. A failed
+  // URL must never become the center or displace the photo opened by a click.
+  private repairTrack(): void {
+    for (const slide of this.slides) {
+      if (!slide.button.classList.contains("is-photo-error")) continue;
+      const index = this.photos.findIndex((photo) => photo.id === slide.button.dataset.photoId);
+      if (index < 0) continue;
+      this.photos.splice(index, 1);
+      if (index < this.position) this.position--;
+      if (this.position >= this.photos.length) this.position = 0;
+    }
+    if (this.photos.length < 2) {
+      this.waitingFor = null;
+      this.stopAutoplay();
+      this.root.querySelector(".hrv-carousel__controls")?.remove();
+    }
+    if (!this.photos.length) {
+      this.stage.replaceChildren(createElement("p", "hrv-empty__copy", "Featured memories are temporarily unavailable."));
+      return;
+    }
+
+    const spare = new Set(this.slides);
+    const slots = this.photos.length === 1 ? [0] : [0, -1, 1, -2, 2];
+    const track = slots.map((slot) => {
+      const photo = this.photoAtOffset(slot)!;
+      const matches = [...spare].filter((slide) => slide.button.dataset.photoId === photo.id);
+      const mounted = matches.find((slide) => slide.slot === slot)
+        ?? matches.find((slide) => slide.button.classList.contains("is-photo-loaded"))
+        ?? matches[0];
+      if (mounted) spare.delete(mounted);
+      return { slot, photo, mounted };
+    });
+    for (const { slot, photo, mounted } of track) {
+      const slide = mounted ?? spare.values().next().value!;
+      spare.delete(slide);
+      this.applySlot(slide, slot);
+      this.updatePhoto(slide, photo);
+    }
+    for (const slide of spare) slide.button.remove();
+    this.updateStatus();
+    if (this.waitingFor) this.move(this.waitingFor);
   }
 
   private applySlot(slide: MemorySlide, slot: number): void {
     slide.slot = slot;
     slide.button.dataset.slot = String(slot);
     const interactive = Math.abs(slot) <= 1;
+    slide.image.fetchPriority = slot === 0 ? "high" : interactive ? "auto" : "low";
+    slide.image.loading = interactive ? "eager" : "lazy";
     slide.button.tabIndex = interactive ? 0 : -1;
     if (!interactive) {
       slide.button.setAttribute("aria-hidden", "true");
@@ -210,7 +245,15 @@ export class MemoryCarouselV2 {
   }
 
   private move(direction: MemoryCarouselDirection): void {
-    if (this.traveling || this.photos.length < 2) return;
+    if (this.destroyed || this.traveling || this.photos.length < 2) return;
+    const incoming = this.slides.find((slide) => slide.slot === (direction === "next" ? 1 : -1));
+    if (incoming && !incoming.button.classList.contains("is-photo-loaded")) {
+      this.stopAutoplay();
+      this.waitingFor = direction;
+      incoming.image.fetchPriority = "high";
+      return;
+    }
+    this.waitingFor = null;
     this.traveling = true;
     this.stopAutoplay();
 
@@ -236,7 +279,9 @@ export class MemoryCarouselV2 {
     const outgoing = this.slides.find((slide) => slide.slot === outgoingSlot);
     const incomingPhoto = this.photoAtOffset(recycledSlot);
 
-    if (outgoing && incomingPhoto) {
+    if (this.slides.some((slide) => slide.button.classList.contains("is-photo-error"))) {
+      this.repairTrack();
+    } else if (outgoing && incomingPhoto) {
       this.updatePhoto(outgoing, incomingPhoto);
       this.applySlot(outgoing, recycledSlot);
       void outgoing.button.offsetWidth;
@@ -258,8 +303,10 @@ export class MemoryCarouselV2 {
       "aria-label",
       this.userPaused ? "Resume featured memories" : "Pause featured memories",
     );
-    if (this.userPaused) this.stopAutoplay();
-    else this.startAutoplay();
+    if (this.userPaused) {
+      this.waitingFor = null;
+      this.stopAutoplay();
+    } else this.startAutoplay();
   }
 
   private updateStatus(): void {

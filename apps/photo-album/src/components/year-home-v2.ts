@@ -35,7 +35,7 @@ function yearAlbumRoute(kind: "current" | "archive", schoolYear: string, albumId
 export class YearHomeV2 {
   private readonly carousel: MemoryCarouselV2 | null;
 
-  constructor(mount: HTMLElement, options: YearHomeOptions) {
+  constructor(private readonly mount: HTMLElement, private readonly options: YearHomeOptions) {
     const { manifest, collection, kind } = options;
     const label = yearLabel(manifest.schoolYear);
     mount.classList.add("hrv-year-home");
@@ -90,6 +90,14 @@ export class YearHomeV2 {
 
   destroy(): void {
     this.carousel?.destroy();
+  }
+
+  addArchiveLink(previousYear: PhotoYearDescriptor): void {
+    if (this.options.kind !== "current" || this.mount.querySelector(".hrv-year-doorway")) return;
+    const options = { ...this.options, previousYear };
+    this.mount.append(this.createYearDoorway(options));
+    const empty = this.mount.querySelector(".hrv-v2-memory-empty");
+    if (empty) empty.replaceWith(this.createEmptyMemory(options));
   }
 
   private createEmptyMemory(options: YearHomeOptions): HTMLElement {

@@ -7,6 +7,13 @@ import { themeForAlbumName } from "../apps/photo-album/src/domain/albums";
 const read = (path: string): string => readFileSync(resolve(process.cwd(), path), "utf8");
 
 describe("Photo Album visual completion contract", () => {
+  it("keeps artwork animated without fading in newly loaded photographs", () => {
+    const css = read("apps/photo-album/src/styles/loading-states.css");
+    expect(css).not.toMatch(/transition:[^;]*opacity/);
+    expect(css).toContain("animation: hrv-photo-loading-light");
+    expect(css).toContain("animation: hrv-memory-loading");
+  });
+
   it("maps the four synthetic visual albums deliberately and keeps unknown albums neutral", () => {
     expect(themeForAlbumName("TEST - Pumpkin Patch")).toBe("harvest");
     expect(themeForAlbumName("TEST - Science Museum")).toBe("discovery");

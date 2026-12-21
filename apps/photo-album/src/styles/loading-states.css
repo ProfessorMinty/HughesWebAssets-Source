@@ -1,4 +1,5 @@
-/* Photo loading should look intentional while the synthetic/runtime image bytes arrive. */
+/* Animate the placeholder underneath the JPEG. A loaded picture must never
+   wait on the browser's next animation tick to become visible. */
 
 .hrv-photo-card.is-photo-loading {
   background: linear-gradient(145deg, #122a31, #071a22);
@@ -22,7 +23,7 @@
   z-index: 2;
   opacity: 0;
   background: transparent !important;
-  transition: opacity 120ms ease, transform 190ms ease;
+  transition: transform 190ms ease;
 }
 
 .hrv-photo-card.is-photo-loaded .hrv-photo-card__image {
@@ -62,7 +63,6 @@
   z-index: 2;
   opacity: 0;
   background: transparent !important;
-  transition: opacity 320ms ease;
 }
 
 .hrv-carousel__slide.is-photo-loaded .hrv-carousel__image {

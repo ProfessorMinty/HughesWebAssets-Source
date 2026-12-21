@@ -363,16 +363,18 @@
 
 .hrv-carousel__slide {
   position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   top: 14%;
   width: 34%;
   height: 72%;
   padding: 0 !important;
-  overflow: hidden !important;
-  border: 7px solid #f9f2df !important;
+  overflow: visible !important;
+  border: 0 !important;
   border-radius: 10px;
-  outline: 1px solid rgb(75 58 35 / 20%);
-  background: #ddd4c1;
-  box-shadow: 0 18px 42px rgb(0 0 0 / 32%);
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
   transform-origin: center center;
   transition:
@@ -381,17 +383,17 @@
     width 820ms cubic-bezier(.18, .72, .16, 1),
     height 820ms cubic-bezier(.18, .72, .16, 1),
     opacity 620ms ease,
-    transform 820ms cubic-bezier(.18, .72, .16, 1),
-    filter 620ms ease,
-    box-shadow 820ms ease;
+    transform 820ms cubic-bezier(.18, .72, .16, 1);
 }
 
-.hrv-carousel__slide::after {
-  position: absolute;
-  inset: 0;
-  content: "";
+.hrv-carousel__slide.is-photo-loaded {
+  background: transparent;
+  /* Let clicks beside a narrow portrait reach the neighboring print. */
   pointer-events: none;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 38%);
+}
+
+.hrv-carousel__slide.is-photo-loaded:not([aria-hidden]) .hrv-carousel__image {
+  pointer-events: auto;
 }
 
 .hrv-carousel__slide[data-slot="0"] {
@@ -401,24 +403,20 @@
   width: 56%;
   height: 94%;
   opacity: 1;
-  filter: saturate(1.04) brightness(1.02);
-  transform: rotate(-.35deg) translateZ(24px);
-  box-shadow: 0 24px 58px rgb(0 0 0 / 42%), 0 0 36px rgb(89 222 205 / 10%);
+  transform: none;
 }
 
 .hrv-carousel__slide[data-slot="-1"] {
   left: -2%;
   z-index: 3;
-  opacity: .78;
-  filter: saturate(.78) brightness(.8);
+  opacity: 1;
   transform: rotate(-3.5deg) translateZ(-28px) scale(.94);
 }
 
 .hrv-carousel__slide[data-slot="1"] {
   left: 68%;
   z-index: 3;
-  opacity: .78;
-  filter: saturate(.78) brightness(.8);
+  opacity: 1;
   transform: rotate(3.5deg) translateZ(-28px) scale(.94);
 }
 
@@ -426,7 +424,6 @@
   left: -22%;
   z-index: 1;
   opacity: .24;
-  filter: saturate(.45) brightness(.58);
   transform: rotate(-6deg) translateZ(-70px) scale(.86);
 }
 
@@ -434,7 +431,6 @@
   left: 88%;
   z-index: 1;
   opacity: .24;
-  filter: saturate(.45) brightness(.58);
   transform: rotate(6deg) translateZ(-70px) scale(.86);
 }
 
@@ -456,19 +452,33 @@
   transition: none !important;
 }
 
-.hrv-carousel__image {
+/* The track animates the slots. Fit the frame to the actual photograph,
+   including tall portraits and panoramic images, inside each slot. */
+.hrv-carousel__slide .hrv-carousel__image {
   display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  object-fit: cover !important;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  object-fit: contain !important;
   object-position: center !important;
-  background: #263338;
+  image-rendering: auto;
+  border: 7px solid #f9f2df !important;
+  border-radius: 10px;
+  outline: 1px solid rgb(75 58 35 / 20%);
+  box-shadow: 0 18px 42px rgb(0 0 0 / 32%);
 }
 
-.hrv-carousel__slide:is(:hover, :focus-visible) {
-  opacity: 1;
-  filter: saturate(1.06) brightness(1.04);
+.hrv-carousel__slide[data-slot="0"] .hrv-carousel__image {
+  box-shadow: 0 24px 58px rgb(0 0 0 / 42%), 0 0 36px rgb(89 222 205 / 10%);
+}
+
+.hrv-carousel__slide:is(:hover, :focus-visible) .hrv-carousel__image {
+  outline: 3px solid #85f0e4;
 }
 
 .hrv-carousel__controls {
@@ -1662,6 +1672,9 @@ body.hrv-lightbox-open {
     top: 13%;
     width: 42%;
     height: 74%;
+  }
+
+  .hrv-carousel__slide .hrv-carousel__image {
     border-width: 6px !important;
   }
 
