@@ -7,6 +7,7 @@ import "./styles/album-motion.css";
 import "./styles/production-readiness.css";
 import { PhotoAlbumAppV2 } from "./app-v2";
 import type { PhotoAlbumOptions } from "./config";
+import type { OpeningGrid } from "./opening-grid";
 
 export interface MountedPhotoAlbum {
   destroy: () => void;
@@ -17,7 +18,7 @@ const mountedApps = new WeakMap<HTMLElement, MountedPhotoAlbum>();
 
 export function mountPhotoAlbum(
   target: Element | null,
-  options: PhotoAlbumOptions & { initialFetch?: typeof fetch } = {},
+  options: PhotoAlbumOptions & { initialFetch?: typeof fetch; openingGrid?: OpeningGrid } = {},
 ): MountedPhotoAlbum {
   if (!(target instanceof HTMLElement)) {
     throw new TypeError("Photo Album mount target must be an HTMLElement.");
@@ -28,7 +29,7 @@ export function mountPhotoAlbum(
 
   const app = new PhotoAlbumAppV2(target, options);
   const mounted: MountedPhotoAlbum = {
-    ready: app.start(options.initialFetch),
+    ready: app.start(options.initialFetch, options.openingGrid),
     destroy: () => {
       app.destroy();
       mountedApps.delete(target);

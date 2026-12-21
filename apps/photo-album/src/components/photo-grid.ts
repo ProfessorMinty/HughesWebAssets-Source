@@ -9,6 +9,12 @@ export interface PhotoGridOptions {
   emptyMessage?: string;
   images?: GridImages | null;
   currentYear?: string | null;
+  early?: { take(photo: PhotoRecord, url: string): Promise<Blob | null> | undefined };
+}
+
+interface EarlyTile {
+  url: string;
+  objectUrl?: string;
 }
 
 const NATIVE_EAGER_COUNT = 12;
@@ -28,10 +34,13 @@ export class PhotoGrid {
   private resizeTimer?: number;
   private loadMoreButton: HTMLButtonElement | null = null;
   private renderedCount = 0;
+  // Keep the protected URL for resize decisions even after the temporary
+  // object URL has been revoked. These images belong only to this grid.
+  private readonly earlyTiles = new Map<HTMLImageElement, EarlyTile>();
 
   constructor(mount: HTMLElement, photos: readonly PhotoRecord[], options: PhotoGridOptions) {
     this.photos = [...photos];
-    this.options = options;
+    this.options = { ...options };
     this.mount = mount;
     this.root = createElement("div", "hrv-photo-grid");
     this.root.setAttribute("role", "list");
@@ -72,6 +81,15 @@ export class PhotoGrid {
   // Reconcile a newly verified collection without replacing the buttons or
   // images of unchanged photos. Positions, labels and click targets can move.
   setPhotos(photos: readonly PhotoRecord[]): void {
+    delete this.options.early;
+    // Retire outstanding first-screen promises. If a retained item changes
+    // position it must still load when it next approaches the viewport.
+    for (const image of this.earlyTiles.keys()) {
+      if (!image.hasAttribute("src")) {
+        this.releaseEarly(image);
+        this.preloadObserver?.observe(image);
+      }
+    }
     const previous = this.photos;
     this.photos = [...photos];
     if (!photos.length || !this.renderedCount) return this.render();
@@ -88,7 +106,10 @@ export class PhotoGrid {
         kept.set(old.id, item);
       } else {
         const image = item.querySelector("img");
-        if (image) this.preloadObserver?.unobserve(image);
+        if (image) {
+          this.preloadObserver?.unobserve(image);
+          this.releaseEarly(image);
+        }
         item.remove();
       }
     });
@@ -152,7 +173,7 @@ export class PhotoGrid {
       if (!this.root.contains(image)) return [];
       const photo = this.photos[Number(image.parentElement?.dataset.photoIndex)];
       if (!photo) return [];
-      const current = image.getAttribute("src");
+      const current = this.earlyTiles.get(image)?.url ?? image.getAttribute("src");
       if (current && current !== photo.galleryUrl + "?tile=288" && current !== photo.galleryUrl + "?tile=576") return [];
       const preview = this.options.currentYear && previewUrl(photo, image, this.options.currentYear);
       const url = preview || photo.galleryUrl;
@@ -164,6 +185,7 @@ export class PhotoGrid {
         // Keep the displayed image while its larger replacement loads. Never
         // downgrade a tile or restart an already requested high-res image.
         if (entry.current !== entry.url && (entry.current.endsWith("?tile=288") || entry.url === entry.photo.galleryUrl)) {
+          this.releaseEarly(entry.image);
           entry.image.src = entry.url;
         }
         continue;
@@ -179,7 +201,8 @@ export class PhotoGrid {
     this.resizeTimer = window.setTimeout(() => {
       if (!this.root.isConnected) return;
       const visible: HTMLImageElement[] = [];
-      for (const image of this.root.querySelectorAll<HTMLImageElement>('.hrv-photo-card__image[src*="?tile="]')) {
+      for (const image of this.root.querySelectorAll<HTMLImageElement>(".hrv-photo-card__image")) {
+        if (!this.earlyTiles.has(image) && !image.getAttribute("src")?.includes("?tile=")) continue;
         const box = image.getBoundingClientRect();
         if (box.width && box.height && box.top < window.innerHeight && box.bottom > 0) visible.push(image);
         else this.preloadObserver?.observe(image);
@@ -192,7 +215,7 @@ export class PhotoGrid {
   imageFor(index: number, photo: PhotoRecord, priority: "high" | "low"): HTMLImageElement | null {
     if (this.photos[index] !== photo) return null;
     const image = this.root.querySelector<HTMLImageElement>(`[data-photo-index="${index}"]:not(:disabled) > img`);
-    if (!image || image.hasAttribute("srcset") || (image.currentSrc && image.currentSrc !== photo.galleryUrl) ||
+    if (!image || this.earlyTiles.has(image) || image.hasAttribute("srcset") || (image.currentSrc && image.currentSrc !== photo.galleryUrl) ||
         (image.hasAttribute("src") && image.getAttribute("src") !== photo.galleryUrl)) return null;
     this.preloadObserver?.unobserve(image);
     return this.load(image, photo, priority, photo.galleryUrl);
@@ -215,9 +238,46 @@ export class PhotoGrid {
     image.loading = "eager";
     if (!image.hasAttribute("src")) {
       image.parentElement?.classList.add("is-photo-loading");
+      if (priority !== "low" && url !== photo.galleryUrl && this.options.early &&
+          typeof URL.createObjectURL === "function" && typeof URL.revokeObjectURL === "function") {
+        try {
+          const pending = this.options.early.take(photo, url);
+          if (pending) {
+            const tile = { url };
+            this.earlyTiles.set(image, tile);
+            void this.acceptEarly(image, tile, pending);
+            return image;
+          }
+        } catch { /* Optional early delivery failed. Use the ordinary protected route. */ }
+      }
       image.src = url;
     }
     return image;
+  }
+
+  private async acceptEarly(image: HTMLImageElement, tile: EarlyTile, pending: Promise<Blob | null>): Promise<void> {
+    const blob = await pending.catch(() => null);
+    // A resize, a replacement selection or teardown can supersede this read.
+    if (this.earlyTiles.get(image) !== tile || !this.root.contains(image)) return;
+    if (blob instanceof Blob && blob.type === "image/webp" && blob.size > 0 && blob.size <= 1024 * 1024) {
+      try {
+        tile.objectUrl = URL.createObjectURL(blob);
+        image.src = tile.objectUrl;
+        return;
+      } catch { /* Fall through if the browser refuses temporary image URLs. */ }
+    }
+    this.releaseEarly(image);
+    image.src = tile.url;
+  }
+
+  private releaseEarly(image: HTMLImageElement, loaded = false): EarlyTile | undefined {
+    const tile = this.earlyTiles.get(image);
+    if (tile?.objectUrl) {
+      URL.revokeObjectURL(tile.objectUrl);
+      delete tile.objectUrl;
+    }
+    if (!loaded) this.earlyTiles.delete(image);
+    return tile;
   }
 
   focusItem(index: number): void {
@@ -228,6 +288,7 @@ export class PhotoGrid {
   }
 
   destroy(): void {
+    delete this.options.early;
     this.resizeObserver?.disconnect();
     window.removeEventListener("resize", this.scheduleUpgrade);
     window.visualViewport?.removeEventListener("resize", this.scheduleUpgrade);
@@ -241,13 +302,15 @@ export class PhotoGrid {
       const loaded = this.root.querySelectorAll<HTMLImageElement>(".is-photo-loaded:not(:disabled) > img");
       for (const image of Array.from(loaded).reverse()) {
         const photo = this.photos[Number(image.parentElement?.dataset.photoIndex)];
-        if (photo) this.options.images.keep(photo, image);
+        if (photo && !this.earlyTiles.has(image)) this.options.images.keep(photo, image);
       }
     }
+    for (const image of this.earlyTiles.keys()) this.releaseEarly(image);
     this.root.replaceChildren();
   }
 
   private render(): void {
+    for (const image of this.earlyTiles.keys()) this.releaseEarly(image);
     this.preloadObserver?.disconnect();
     this.progressiveObserver?.disconnect();
     this.removeLoadMoreButton();
@@ -308,6 +371,7 @@ export class PhotoGrid {
     image.decoding = "sync";
     image.setAttribute("fetchpriority", eager ? "auto" : "low");
     image.onload = () => {
+      this.releaseEarly(image, true);
       button.classList.remove("is-photo-loading");
       button.classList.add("is-photo-loaded");
       this.prefetch?.settled();
@@ -317,6 +381,11 @@ export class PhotoGrid {
       const failed = event.target;
       this.preloadObserver?.unobserve(failed);
       button.classList.remove("is-photo-loaded");
+      const early = this.releaseEarly(failed);
+      if (early) {
+        failed.src = early.url;
+        return;
+      }
       if (failed.getAttribute("src") !== photo.galleryUrl) {
         failed.src = photo.galleryUrl;
         return;

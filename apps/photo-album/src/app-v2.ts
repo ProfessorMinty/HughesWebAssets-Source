@@ -6,6 +6,7 @@ import { YearHomeV2 } from "./components/year-home-v2";
 import type { PhotoAlbumOptions } from "./config";
 import { DEFAULT_MANIFEST_URL, DEFAULT_YEAR_CATALOG_URL } from "./config";
 import { loadManifest } from "./data/manifest";
+import { verifiedOpening, type OpeningGrid } from "./opening-grid";
 import { fallbackCatalog, loadYearCatalog, type PhotoYearCatalog, type PhotoYearDescriptor } from "./data/year-catalog";
 import { buildAlbumCollection } from "./domain/albums";
 import { applyThemeAssets, recipeForTheme } from "./theme-recipes";
@@ -58,7 +59,10 @@ export class PhotoAlbumAppV2 {
     this.layout = options.layout ?? "viewport";
   }
 
-  async start(initialFetch?: typeof fetch): Promise<void> {
+  private opening: OpeningGrid | undefined;
+
+  async start(initialFetch?: typeof fetch, opening?: OpeningGrid): Promise<void> {
+    this.opening = this.manifestUrl === DEFAULT_MANIFEST_URL ? opening : undefined;
     this.prepareRoot();
     this.renderLoading("Gathering classroom memories…");
 
@@ -70,6 +74,7 @@ export class PhotoAlbumAppV2 {
         manifest.then(result => result.manifest)).catch(() => null);
       const loaded = await manifest;
       const route = parseRoute();
+      if (route.name !== "album" || route.albumId !== opening?.albumId) opening?.dispose();
       const currentOnly = loaded.manifest.photos.length > 0 &&
         (route.name === "home" || route.name === "all" || route.name === "album");
       const catalog = currentOnly ? null : await catalogTask;
@@ -109,6 +114,7 @@ export class PhotoAlbumAppV2 {
         }
       }
     } catch (error) {
+      opening?.dispose();
       if (!this.destroyed) {
         this.renderFatalError(error instanceof Error ? error.message : "The album could not be loaded.");
       }
@@ -116,6 +122,7 @@ export class PhotoAlbumAppV2 {
   }
 
   destroy(): void {
+    this.opening?.dispose();
     this.destroyed = true;
     window.clearTimeout(this.refreshTimer);
     this.refreshController?.abort();
@@ -233,6 +240,7 @@ export class PhotoAlbumAppV2 {
   private readonly refresh = async (): Promise<void> => {
     if (this.destroyed) return;
     if (document.hidden || !this.showingCurrentYear()) {
+      this.opening?.dispose();
       this.gridImages.clear();
       this.refreshDue = true;
       return this.scheduleRefresh();
@@ -243,6 +251,7 @@ export class PhotoAlbumAppV2 {
     this.refreshController = new AbortController();
     try {
       const { manifest } = await loadManifest(this.manifestUrl, { signal: this.refreshController.signal });
+      this.opening?.dispose();
       if (this.destroyed || !this.currentManifest) return;
       this.retryDelay = 0;
       const old = this.currentManifest;
@@ -322,6 +331,7 @@ export class PhotoAlbumAppV2 {
   private async renderRoute(route: PhotoAlbumRoute, background = false): Promise<void> {
     if (!this.main || !this.catalog) return;
     const initial = !this.route;
+    if (!initial) this.opening?.dispose();
     const startY = window.scrollY;
     this.route = route;
     if (!this.showingCurrentYear()) this.gridImages.clear();
@@ -601,7 +611,10 @@ export class PhotoAlbumAppV2 {
     const gallery = createElement("section", "hrv-gallery");
     gallery.setAttribute("aria-label", "Photos");
     applyThemeAssets(gallery, album.theme, album.savedTheme);
+    const early = this.opening && year.descriptor.kind === "current" &&
+      verifiedOpening(this.opening, album.photos, year.manifest.schoolYear);
     const grid = new PhotoGrid(gallery, album.photos, {
+      ...(early ? { early } : {}),
       emptyMessage: "This album is ready, but no photos have been published into it yet.",
       images: year.descriptor.kind === "current" ? this.gridImages : null,
       currentYear: year.descriptor.kind === "current" ? year.manifest.schoolYear : null,
