@@ -1,10 +1,10 @@
 # Edublogs Photo Album three-box contract
 
-The school-year viewer release is `2026.12.21.1`.
+The school-year viewer release is `2026.12.21.2`.
 
-Pin the immutable distribution commit `36b2f4d7cb590c5007afee9ba78f0c8e82742b43`.
+Pin the immutable distribution commit `4c69797046776a230d08f38818c8f136a98eb81e`.
 The distribution contains only the exact release tree from source commit
-`10d01763d5cc6ed138b644506ca83b30821c3773` so the CDN can serve all files within its package size limit.
+`61598634830d64a7089a909b7343edd20502af1d` so the CDN can serve all files within its package size limit.
 
 **Host requirement:** the Edublogs Photo Album Page uses the **Full Width** page template.
 
@@ -21,9 +21,9 @@ The three Edublogs boxes are intentionally tiny:
 The immutable repository bootstrap then loads:
 
 ```text
-releases/photo-album/2026.12.21.1/bootstrap.js
-releases/photo-album/2026.12.21.1/assets/photo-album.css
-releases/photo-album/2026.12.21.1/assets/photo-album.js
+releases/photo-album/2026.12.21.2/bootstrap.js
+releases/photo-album/2026.12.21.2/assets/photo-album.css
+releases/photo-album/2026.12.21.2/assets/photo-album.js
 ```
 
 Page 109 keeps its existing HTML and fallback CSS. Update only the commit and release ID in the JavaScript box. The shell uses a separate pin.
@@ -40,7 +40,9 @@ Visible current-year views recheck the public manifest after 15 seconds when emp
 
 Page 109 uses the same animated themes. The carousel fits each complete gallery JPEG in its original colors. The viewer requests visible tiles immediately, uses lower priority for nearby tiles, and shows each photo as soon as it loads. On direct album links it aligns the gallery when the first row would be offscreen, preserving restored scroll positions. The current manifest authorizes the photos independently of the optional year menu.
 
-The 91 viewer tests, TypeScript check and production build passed. All nine CDN files matched the staged release byte for byte. To roll back, restore only the commit `a8f55c0528a8a191de9b687ed91a164807f41ed9` and release `2026.12.19.2` in the JavaScript injector. Preserve the reader, shell, HTML, fallback CSS and album visibility.
+The bootstrap starts a credential-free, no-store manifest request alongside the runtime. A delayed startup discards the early response. The same manifest parser checks all responses. Retry and withdrawal checks always issue fresh requests. Visible tiles use the original gallery JPEG with synchronous decoding. The carousel waits for the incoming photo to decode before moving. Measure actual screen pixels after a hard refresh, excluding the old page and loading placeholders. Load events and opacity alone cannot demonstrate that photos are visible.
+
+The 101 viewer tests, TypeScript check and production build passed. All nine CDN files matched the staged release byte for byte. To roll back, restore only the commit `36b2f4d7cb590c5007afee9ba78f0c8e82742b43` and release `2026.12.21.1` in the JavaScript injector. Preserve the reader, shell, HTML, fallback CSS and album visibility.
 
 ## Historical verification for the August 18 candidate
 
