@@ -17,7 +17,7 @@ const mountedApps = new WeakMap<HTMLElement, MountedPhotoAlbum>();
 
 export function mountPhotoAlbum(
   target: Element | null,
-  options: PhotoAlbumOptions = {},
+  options: PhotoAlbumOptions & { initialFetch?: typeof fetch } = {},
 ): MountedPhotoAlbum {
   if (!(target instanceof HTMLElement)) {
     throw new TypeError("Photo Album mount target must be an HTMLElement.");
@@ -28,7 +28,7 @@ export function mountPhotoAlbum(
 
   const app = new PhotoAlbumAppV2(target, options);
   const mounted: MountedPhotoAlbum = {
-    ready: app.start(),
+    ready: app.start(options.initialFetch),
     destroy: () => {
       app.destroy();
       mountedApps.delete(target);

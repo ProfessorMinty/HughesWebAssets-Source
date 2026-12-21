@@ -24,7 +24,7 @@ export class MemoryCarouselV2 {
   private readonly onOpen: ((photo: PhotoRecord) => void) | undefined;
   private position = 0;
   private traveling = false;
-  private waitingFor: MemoryCarouselDirection | null = null;
+  private waitingFor: { direction: MemoryCarouselDirection; incoming: MemorySlide } | null = null;
   private destroyed = false;
   private timer: number | null = null;
   private transitionTimer: number | null = null;
@@ -130,7 +130,7 @@ export class MemoryCarouselV2 {
     button.type = "button";
     const image = createElement("img", "hrv-carousel__image");
     image.alt = "";
-    image.decoding = "async";
+    image.decoding = "sync";
     button.append(image);
 
     const slide = { button, image, slot };
@@ -138,7 +138,7 @@ export class MemoryCarouselV2 {
       if (this.destroyed) return;
       button.classList.remove("is-photo-error", "is-photo-loading");
       button.classList.add("is-photo-loaded");
-      if (this.waitingFor) this.move(this.waitingFor);
+      if (this.waitingFor?.incoming === slide) void this.move(this.waitingFor.direction);
     });
     image.addEventListener("error", () => this.handleImageError(slide));
     this.applySlot(slide, slot);
@@ -211,7 +211,7 @@ export class MemoryCarouselV2 {
     }
     for (const slide of spare) slide.button.remove();
     this.updateStatus();
-    if (this.waitingFor) this.move(this.waitingFor);
+    if (this.waitingFor) void this.move(this.waitingFor.direction);
   }
 
   private applySlot(slide: MemorySlide, slot: number): void {
@@ -244,18 +244,32 @@ export class MemoryCarouselV2 {
     }
   }
 
-  private move(direction: MemoryCarouselDirection): void {
+  private async move(direction: MemoryCarouselDirection): Promise<void> {
     if (this.destroyed || this.traveling || this.photos.length < 2) return;
     const incoming = this.slides.find((slide) => slide.slot === (direction === "next" ? 1 : -1));
-    if (incoming && !incoming.button.classList.contains("is-photo-loaded")) {
-      this.stopAutoplay();
-      this.waitingFor = direction;
+    if (!incoming) return;
+    this.stopAutoplay();
+    const request = { direction, incoming };
+    this.waitingFor = request;
+    if (!incoming.button.classList.contains("is-photo-loaded")) {
       incoming.image.fetchPriority = "high";
       return;
     }
+
+    // A load event can precede usable pixels. Keep the current photo in
+    // place during decoding. A pause, track repair or newer move supersedes
+    // this request, even if the same slide element gets reused.
+    if (typeof incoming.image.decode === "function") {
+      try {
+        await incoming.image.decode();
+      } catch {
+        if (this.waitingFor === request) this.handleImageError(incoming);
+        return;
+      }
+      if (this.waitingFor !== request) return;
+    }
     this.waitingFor = null;
     this.traveling = true;
-    this.stopAutoplay();
 
     this.position = direction === "next"
       ? (this.position + 1) % this.photos.length

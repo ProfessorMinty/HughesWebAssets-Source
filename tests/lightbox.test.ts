@@ -40,7 +40,9 @@ describe("lightbox", () => {
     const setSource = vi.spyOn(HTMLImageElement.prototype, "src", "set");
     try {
       lightbox.open(photos,0);
+      expect(root.querySelector<HTMLImageElement>(".hrv-lightbox__image")!.decoding).toBe("sync");
       lightbox.next();
+      expect(root.querySelector<HTMLImageElement>(".hrv-lightbox__image")!.decoding).toBe("sync");
       lightbox.previous();
       expect(setSource).toHaveBeenCalledTimes(2);
       lightbox.close();

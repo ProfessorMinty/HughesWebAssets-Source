@@ -55,12 +55,12 @@ export class PhotoAlbumAppV2 {
     this.layout = options.layout ?? "viewport";
   }
 
-  async start(): Promise<void> {
+  async start(initialFetch?: typeof fetch): Promise<void> {
     this.prepareRoot();
     this.renderLoading("Gathering classroom memories…");
 
     try {
-      const manifest = loadManifest(this.manifestUrl);
+      const manifest = loadManifest(this.manifestUrl, initialFetch ? { fetchImpl: initialFetch } : {});
       // Only the verified current manifest authorizes the current photos.
       // Optional archive navigation can arrive later without restarting the hero.
       const catalogTask = loadYearCatalog(this.yearCatalogUrl, this.manifestUrl,

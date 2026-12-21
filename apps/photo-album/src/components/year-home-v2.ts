@@ -177,7 +177,7 @@ export class YearHomeV2 {
       const image = createElement("img", "hrv-album-card__image");
       image.alt = "";
       image.loading = "eager";
-      image.decoding = "async";
+      image.decoding = "sync";
       image.fetchPriority = "auto";
       let coverIndex = 0;
       const loadNextCover = (): void => {

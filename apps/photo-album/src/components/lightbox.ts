@@ -69,7 +69,6 @@ export class PhotoLightbox {
     const close = createIconButton("Close photo viewer", "×", "hrv-lightbox__close hrv-icon-button");
     const media = createElement("div", "hrv-lightbox__media");
     this.image = createElement("img", "hrv-lightbox__image");
-    this.image.decoding = "async";
     const previous = createIconButton("Previous photo", "←", "hrv-lightbox__previous hrv-icon-button");
     const next = createIconButton("Next photo", "→", "hrv-lightbox__next hrv-icon-button");
     media.append(previous, this.image, next);
@@ -228,7 +227,7 @@ export class PhotoLightbox {
     const image = this.nearby.get(photo) ?? new Image();
     image.fetchPriority = priority;
     if (!image.hasAttribute("src")) {
-      image.decoding = "async";
+      image.decoding = "sync";
       image.src = photo.galleryUrl;
       this.nearby.set(photo, image);
     }

@@ -9,6 +9,15 @@ describe("Photo Album V2 memory carousel", () => {
     return mount.querySelector<HTMLImageElement>(`[data-slot="${slot}"] img`)!;
   }
 
+  function deferDecode(image: HTMLImageElement) {
+    let finish!: () => void;
+    let fail!: () => void;
+    const decoding = new Promise<void>((resolve, reject) => { finish = resolve; fail = reject; });
+    image.decode = vi.fn(() => decoding);
+    image.dispatchEvent(new Event("load"));
+    return { finish, fail };
+  }
+
   it("keeps five physical slides and moves photographs through persistent slots", () => {
     vi.useFakeTimers();
     const mount = document.createElement("div");
@@ -67,6 +76,7 @@ describe("Photo Album V2 memory carousel", () => {
     const photos = Array.from({ length: 6 }, (_, i) => photo(String(i)));
     const carousel = new MemoryCarouselV2(mount, photos);
     expect(setSrc.mock.calls.map(([src]) => src)).toEqual([0, 5, 1, 4, 2].map((i) => photos[i]!.galleryUrl));
+    for (const image of mount.querySelectorAll("img")) expect(image.decoding).toBe("sync");
     expect(imageAt(mount, 0).fetchPriority).toBe("high");
     expect(imageAt(mount, -1).loading).toBe("eager");
     const next = imageAt(mount, 1);
@@ -79,6 +89,64 @@ describe("Photo Album V2 memory carousel", () => {
     vi.advanceTimersByTime(820);
     expect(setSrc).toHaveBeenLastCalledWith(photos[3]!.galleryUrl);
     expect(setSrc).toHaveBeenCalledTimes(6);
+    carousel.destroy();
+  });
+
+  it("holds the current frame until the incoming image decodes and then continues autoplay", async () => {
+    vi.useFakeTimers();
+    const mount = document.createElement("div");
+    const carousel = new MemoryCarouselV2(mount, [photo("a"), photo("b"), photo("c")]);
+    const center = imageAt(mount, 0);
+    const next = imageAt(mount, 1);
+    const pending = deferDecode(next);
+    expect(next.decode).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(7_000);
+    imageAt(mount, 2).dispatchEvent(new Event("load"));
+    expect(next.decode).toHaveBeenCalledTimes(1);
+    expect(imageAt(mount, 0)).toBe(center);
+    pending.finish();
+    await Promise.resolve();
+    expect(imageAt(mount, 0)).toBe(next);
+    vi.advanceTimersByTime(820 + 6_800);
+    expect(imageAt(mount, 0).src).toBe(photo("c").galleryUrl);
+    carousel.destroy();
+  });
+
+  it("ignores stale decode results when reversing direction or pausing", async () => {
+    vi.useFakeTimers();
+    const mount = document.createElement("div");
+    const carousel = new MemoryCarouselV2(mount, [photo("a"), photo("b"), photo("c")]);
+    const center = imageAt(mount, 0);
+    const next = deferDecode(imageAt(mount, 1));
+    const previous = deferDecode(imageAt(mount, -1));
+    vi.advanceTimersByTime(6_800);
+    imageAt(mount, -1).click();
+    next.fail();
+    await Promise.resolve();
+    expect(imageAt(mount, 1).src).toBe(photo("b").galleryUrl);
+    mount.querySelector<HTMLButtonElement>(".hrv-carousel__pause")!.click();
+    previous.finish();
+    await Promise.resolve();
+    expect(imageAt(mount, 0)).toBe(center);
+    expect(vi.getTimerCount()).toBe(0);
+    carousel.destroy();
+  });
+
+  it("skips an undecodable incoming frame and waits for its replacement", async () => {
+    vi.useFakeTimers();
+    const mount = document.createElement("div");
+    const carousel = new MemoryCarouselV2(mount, ["a", "b", "c", "d", "e"].map(id => photo(id)));
+    const center = imageAt(mount, 0);
+    const next = deferDecode(imageAt(mount, 1));
+    const replacement = deferDecode(imageAt(mount, 2));
+    vi.advanceTimersByTime(6_800);
+    next.fail();
+    await Promise.resolve();
+    expect(imageAt(mount, 0)).toBe(center);
+    expect(mount.querySelector('[data-photo-id="b"]')).toBeNull();
+    replacement.finish();
+    await Promise.resolve();
+    expect(imageAt(mount, 0).src).toBe(photo("c").galleryUrl);
     carousel.destroy();
   });
 

@@ -33,9 +33,13 @@ describe("photo grid", () => {
     const photos = Array.from({ length: 50 }, (_, i) => photo(String(i)));
     const grid = new PhotoGrid(mount, photos, { onOpen: () => undefined });
     expect(mount.querySelector("img[src]")).toBeNull();
+    expect(mount.querySelector(".is-photo-loading")).toBeNull();
+    // Apply the decode preference before any source is assigned.
+    expect([...mount.querySelectorAll("img")].every((image) => image.decoding === "sync")).toBe(true);
     document.body.append(mount);
     const setSource = vi.spyOn(HTMLImageElement.prototype, "src", "set");
     grid.loadViewport();
+    expect(mount.querySelectorAll(".is-photo-loading")).toHaveLength(visible + nearby);
     const images = [...mount.querySelectorAll("img")];
     expect(images.slice(0, visible).every((image) => image.loading === "eager" && image.fetchPriority === "auto")).toBe(true);
     expect(images.slice(visible, visible + nearby).every((image) => image.fetchPriority === "low")).toBe(true);
@@ -82,6 +86,7 @@ describe("photo grid", () => {
       const grid = new PhotoGrid(mount, photos, { onOpen: () => undefined });
       const images = [...mount.querySelectorAll("img")];
       expect(images.map((image) => image.src)).toEqual(photos.map(item => item.galleryUrl));
+      expect(images.every((image) => image.decoding === "sync")).toBe(true);
       expect(images.filter((image) => image.loading === "eager")).toHaveLength(12);
       expect(images.filter((image) => image.loading === "lazy")).toHaveLength(38);
       grid.destroy();
@@ -132,7 +137,7 @@ describe("photo grid", () => {
     expect(images).toHaveLength(60);
     expect(images.slice(0, 4).every((image) => image.loading === "eager")).toBe(true);
     expect(images.slice(4).every((image) => image.loading === "lazy" && !image.hasAttribute("src"))).toBe(true);
-    expect(images.every((image) => image.decoding === "async")).toBe(true);
+    expect(images.every((image) => image.decoding === "sync")).toBe(true);
     expect(images.slice(0, 4).every((image) => image.src.includes("/media/derivatives/gallery/"))).toBe(true);
     expect(images.every((image) => !image.src.includes("/media/derivatives/full/"))).toBe(true);
 
@@ -142,6 +147,24 @@ describe("photo grid", () => {
     more?.click();
     expect(mount.querySelectorAll('[role="listitem"]')).toHaveLength(120);
     expect(more?.dataset.remaining).toBe("2880");
+    grid.destroy();
+  });
+
+  it("releases each loading placeholder independently and keeps failed tiles out of the lightbox", () => {
+    const mount = document.createElement("div");
+    document.body.append(mount);
+    const photos = [photo("first"), photo("second"), photo("third")];
+    const grid = new PhotoGrid(mount, photos, { onOpen: () => undefined });
+    const [first, second, third] = mount.querySelectorAll("img");
+    second!.dispatchEvent(new Event("load"));
+    expect(second!.closest(".is-photo-loaded")).not.toBeNull();
+    expect(first!.closest(".is-photo-loading")).not.toBeNull();
+    expect(third!.closest(".is-photo-loading")).not.toBeNull();
+    first!.dispatchEvent(new Event("error"));
+    expect(grid.imageFor(0, photos[0]!, "high")).toBeNull();
+    expect(grid.imageFor(1, photos[1]!, "high")).toBe(second);
+    expect(second!.decoding).toBe("sync");
+    expect(second!.src).toBe(photos[1]!.galleryUrl);
     grid.destroy();
   });
 

@@ -111,7 +111,10 @@ export class PhotoGrid {
   private load(image: HTMLImageElement, photo: PhotoRecord, priority: "high" | "auto" | "low"): void {
     image.fetchPriority = priority;
     image.loading = "eager";
-    if (!image.hasAttribute("src")) image.src = photo.galleryUrl;
+    if (!image.hasAttribute("src")) {
+      image.parentElement?.classList.add("is-photo-loading");
+      image.src = photo.galleryUrl;
+    }
   }
 
   focusItem(index: number): void {
@@ -171,7 +174,8 @@ export class PhotoGrid {
     item.setAttribute("aria-posinset", String(index + 1));
     item.setAttribute("aria-setsize", String(this.photos.length));
 
-    const button = createElement("button", "hrv-photo-card is-photo-loading");
+    // Only animate placeholders with a pending request.
+    const button = createElement("button", "hrv-photo-card");
     button.type = "button";
     button.dataset.photoIndex = String(index);
     button.dataset.photoId = photo.id;
@@ -181,7 +185,9 @@ export class PhotoGrid {
     image.alt = photo.alt;
     const eager = !this.preloadObserver && index < NATIVE_EAGER_COUNT;
     image.loading = eager ? "eager" : "lazy";
-    image.decoding = "async";
+    // Ask for the JPEG in the same paint that reveals this tile. Fetches
+    // still start separately as each row approaches the viewport.
+    image.decoding = "sync";
     image.setAttribute("fetchpriority", eager ? "auto" : "low");
     image.addEventListener("load", () => {
       button.classList.remove("is-photo-loading");
@@ -196,8 +202,10 @@ export class PhotoGrid {
 
     // Native lazy loading alone can queue an entire album before the first
     // row is visible. Defer assigning a URL until the row approaches.
-    if (!this.preloadObserver) image.src = photo.galleryUrl;
-    else this.preloadObserver.observe(image);
+    if (!this.preloadObserver) {
+      button.classList.add("is-photo-loading");
+      image.src = photo.galleryUrl;
+    } else this.preloadObserver.observe(image);
     button.append(image);
     button.addEventListener("click", () => this.options.onOpen(index, button));
     item.append(button);
