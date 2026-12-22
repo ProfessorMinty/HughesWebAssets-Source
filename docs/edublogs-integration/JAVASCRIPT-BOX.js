@@ -5,6 +5,7 @@
     "https://cdn.jsdelivr.net/gh/ProfessorMinty/HughesWebAssets-Source@" +
     "8508bbaf2110fa04ce53114fd4391fb34ddfd9f0/" +
     "releases/photo-album/2026.12.21.6/bootstrap.js";
+  var reader = "https://hrv-photo-album.drminty17.workers.dev";
 
   function injectPhotoAlbum() {
     var mount = document.getElementById("hrv-photo-album");
@@ -44,7 +45,7 @@
 
     loader.setAttribute(
       "data-manifest",
-      "https://hrv-photo-album.drminty17.workers.dev/manifest.json"
+      reader + "/manifest.json"
     );
 
     loader.setAttribute(
@@ -56,6 +57,11 @@
   }
 
   if (document.readyState === "loading" && !document.getElementById("hrv-photo-album")) {
+    var connection = document.createElement("link");
+    connection.rel = "preconnect";
+    connection.crossOrigin = "anonymous";
+    connection.href = reader;
+    document.head.appendChild(connection);
     var hint = document.createElement("link");
     hint.rel = "preload";
     hint.as = "script";

@@ -26,7 +26,7 @@ releases/photo-album/2026.12.21.6/assets/photo-album.css
 releases/photo-album/2026.12.21.6/assets/photo-album.js
 ```
 
-Page 109 keeps its existing HTML and fallback CSS. Use the checked-in JavaScript injector for this upgrade. It preloads the same immutable script while the host parser reaches the mount. A single early check can start it before footer completion. The DOMContentLoaded fallback and mount guard handle slower parsing and prevent a second launch. The shell uses a separate pin.
+Page 109 keeps its existing HTML and fallback CSS. Use the checked-in JavaScript injector for this upgrade. It preloads the same immutable script while the host parser reaches the mount. An anonymous preconnect to the existing reader origin overlaps connection setup with that download. It sends no request for a manifest or photo. A single early check can start the viewer before footer completion. The DOMContentLoaded fallback and mount guard handle slower parsing and prevent a second launch. The shell uses a separate pin.
 
 The album Worker serves these documents at https://hrv-photo-album.drminty17.workers.dev
 
