@@ -3,8 +3,8 @@
 
   var source =
     "https://cdn.jsdelivr.net/gh/ProfessorMinty/HughesWebAssets-Source@" +
-    "26c618150f5a356f636b70bd177cdc535dde26b1/" +
-    "releases/photo-album/2026.12.21.5/bootstrap.js";
+    "8508bbaf2110fa04ce53114fd4391fb34ddfd9f0/" +
+    "releases/photo-album/2026.12.21.6/bootstrap.js";
 
   function injectPhotoAlbum() {
     var mount = document.getElementById("hrv-photo-album");

@@ -1,10 +1,10 @@
 # Edublogs Photo Album three-box contract
 
-The school-year viewer release is `2026.12.21.5`.
+The school-year viewer release is `2026.12.21.6`.
 
-Pin the immutable distribution commit `26c618150f5a356f636b70bd177cdc535dde26b1`.
+Pin the immutable distribution commit `8508bbaf2110fa04ce53114fd4391fb34ddfd9f0`.
 The distribution contains only the exact release tree from source commit
-`217e24e44e035489b87b6fca7ad92da7b4506421` so the CDN can serve all files within its package size limit.
+`eb980328b9618751d16bda86837b158112910e75` so the CDN can serve all files within its package size limit.
 
 **Host requirement:** the Edublogs Photo Album Page uses the **Full Width** page template.
 
@@ -21,12 +21,12 @@ The three Edublogs boxes are intentionally tiny:
 The immutable repository bootstrap then loads:
 
 ```text
-releases/photo-album/2026.12.21.5/bootstrap.js
-releases/photo-album/2026.12.21.5/assets/photo-album.css
-releases/photo-album/2026.12.21.5/assets/photo-album.js
+releases/photo-album/2026.12.21.6/bootstrap.js
+releases/photo-album/2026.12.21.6/assets/photo-album.css
+releases/photo-album/2026.12.21.6/assets/photo-album.js
 ```
 
-Page 109 keeps its existing HTML and fallback CSS. Update only the commit and release ID in the JavaScript box. The shell uses a separate pin.
+Page 109 keeps its existing HTML and fallback CSS. Use the checked-in JavaScript injector for this upgrade. It preloads the same immutable script while the host parser reaches the mount. A single early check can start it before footer completion. The DOMContentLoaded fallback and mount guard handle slower parsing and prevent a second launch. The shell uses a separate pin.
 
 The album Worker serves these documents at https://hrv-photo-album.drminty17.workers.dev
 
@@ -42,13 +42,13 @@ Page 109 uses the same animated themes. The carousel fits each complete gallery 
 
 The bootstrap starts a credential-free, no-store manifest request alongside the runtime. A delayed startup discards the early response. The same manifest parser checks all responses. Retry and withdrawal checks always issue fresh requests. Visible tiles decode synchronously. The current grid requests lossless 288 or 576 pixel crops only when they cover the actual device pixels. Larger images, missing variants, the hero and the lightbox keep using the approved gallery JPEG. Only matching images can be reused on this page within the current manifest check interval. The carousel waits for the incoming photo to decode before moving.
 
-Once the visible photos have loaded, the viewer can prepare up to two screens in the direction of scrolling at low priority, with a limit of 20 positions per screen. The second screen accepts only protected current-year previews sized for this display. The viewer checks the next rows during continuous scrolling and raises the priority of approaching images without restarting their requests. It starts no new background requests when the page is hidden or the lightbox is open. It skips offline, data-saving, metered, cellular and slow connections when the browser reports those conditions.
+On suitable connections the viewer can prepare five nearby preview positions while the first screen loads. As soon as a visible photo is ready, it starts batches of at most ten low-priority requests roughly 60 ms apart. The limit is two screens with at most 20 positions per screen. Ordinary JPEG lookahead still waits for visible photos to finish and stops at one screen. The second screen accepts only protected current-year previews sized for this display. The viewer checks the next rows during continuous scrolling and raises the priority of approaching images without restarting their requests. It starts no new background requests when the page is hidden or the lightbox is open. It skips offline, data-saving, metered, cellular and slow connections when the browser reports those conditions.
 
 Hard refresh the album, then scroll rapidly through all 50 Pumpkin Patch photos. Measure when the photos appear in captured frames, excluding the old page and loading placeholders. Record any gaps and compare the first pass with the return scroll. Load events and opacity alone cannot demonstrate that photos are visible.
 
-Direct links to a current album can request groups of up to five previews alongside the live manifest. Only the automatic reader supports this optional path. The reader checks each group against the signed selection before and after image reads. The viewer matches the fresh manifest digest, album, order, photo ID and measured resolution before display. Temporary URLs are revoked after decoding. Slow groups, blocked URLs and mismatches fall back to the ordinary authorized tile path. This release keeps the same styles, animation assets and full-size image path. No preview bytes are saved across visits.
+Direct links to a current album can request groups of up to five previews alongside the live manifest. Only the automatic reader supports this optional path. The reader checks each group against the signed selection before and after image reads. The viewer matches the fresh manifest digest, album, order, photo ID and measured resolution before display. Temporary URLs are revoked after decoding. The opening groups can supply nearby tiles as well as visible ones. The viewer gives a slow layout up to 120 ms to report its size. A missing group falls back after 500 ms at most, subject to the original two-second freshness deadline. Blocked URLs and mismatches use the ordinary authorized tile path. Direct byte decoding and the compatibility decoder both enforce the same bounded lossless WebP checks. This release keeps the same styles, animation assets and full-size image path. No preview bytes are saved across visits.
 
-The 187 viewer tests, TypeScript check and production build passed. All 24 CDN files matched the staged release byte for byte. To roll back, restore only the commit `a520fb57363b38b9c9f99b9ce6cc34f063cea2c1` and release `2026.12.21.4` in the JavaScript injector. Preserve the reader, shell, HTML, fallback CSS and album visibility.
+The 198 viewer tests, TypeScript check and production build passed. All 24 CDN files matched the staged release byte for byte. To roll back this upgrade, restore the prior injector from source commit `bc6ecf56d533f65fb32009c4f48cce8c5076d0c7` with distribution commit `26c618150f5a356f636b70bd177cdc535dde26b1` and release `2026.12.21.5` in the JavaScript injector. Preserve the reader, shell, HTML, fallback CSS and album visibility.
 
 ## Historical verification for the August 18 candidate
 
@@ -74,7 +74,7 @@ qa/photo-album/visual-complete-2026-08-18-v8/
 ## Real-host review procedure
 
 1. Confirm the Edublogs Photo Album Page template is **Full Width**.
-2. For this Page 109 upgrade, change only the commit ID and release number in the JavaScript box. Leave the rest of the three boxes intact.
+2. For this Page 109 upgrade, compare the old injector, replace only that script with JAVASCRIPT-BOX.js and verify all other content is unchanged.
 3. Save/update the page.
 4. Open the public Photo Album in a signed-out browser and hard refresh once.
 5. Confirm the repository application replaces the tiny puppy/unavailable sign.
