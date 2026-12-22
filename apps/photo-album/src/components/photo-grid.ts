@@ -32,6 +32,8 @@ export class PhotoGrid {
   private readonly prefetch: GridPrefetch | null;
   private readonly resizeObserver?: ResizeObserver;
   private resizeTimer?: number;
+  private layoutTimer: number | undefined;
+  private layoutFrame: number | undefined;
   private loadMoreButton: HTMLButtonElement | null = null;
   private renderedCount = 0;
   // Keep the protected URL for resize decisions even after the temporary
@@ -48,7 +50,9 @@ export class PhotoGrid {
     this.preloadObserver = "IntersectionObserver" in window
       ? new IntersectionObserver((entries) => {
           const images = entries.flatMap(entry =>
-            entry.isIntersecting && entry.target instanceof HTMLImageElement ? [entry.target] : []);
+            entry.isIntersecting && entry.target instanceof HTMLImageElement &&
+            (this.layoutTimer === undefined || (entry.boundingClientRect.width && entry.boundingClientRect.height))
+              ? [entry.target] : []);
           this.requestTiles(images);
         }, { rootMargin: `${PREFETCH_PX}px 0px` })
       : null;
@@ -137,7 +141,7 @@ export class PhotoGrid {
 
   // Album routes build the grid offscreen. Measure after mounting and
   // positioning it so visible tiles never have to wait for an observer frame.
-  loadViewport(): void {
+  loadViewport(allowUnmeasured = false): void {
     if (!this.preloadObserver || !this.root.isConnected) return;
     const visible: HTMLImageElement[] = [];
     const nearby: HTMLImageElement[] = [];
@@ -155,6 +159,16 @@ export class PhotoGrid {
       if (box.top < innerHeight && box.bottom > 0) visible.push(image);
       else if (box.top < innerHeight + PREFETCH_PX && box.bottom > -PREFETCH_PX) nearby.push(image);
     }
+    if (measured || allowUnmeasured) this.cancelLayoutWait();
+    if (!measured && pending.length && this.options.early && !allowUnmeasured) {
+      // The opening rows are already in flight. A stylesheet arriving one
+      // frame later must not cause four parallel full-size JPEG downloads.
+      if (this.layoutTimer === undefined) {
+        this.layoutFrame = window.requestAnimationFrame(() => this.loadViewport());
+        this.layoutTimer = window.setTimeout(() => this.loadViewport(true), 120);
+      }
+      return;
+    }
     if (!measured) {
       // A slow stylesheet can leave every tile without a box. Give only a
       // few initial photos a head start until the observer has a real layout.
@@ -165,6 +179,12 @@ export class PhotoGrid {
     }
     this.requestTiles(visible, nearby);
     this.prefetch?.queue();
+  }
+
+  private cancelLayoutWait(): void {
+    if (this.layoutFrame !== undefined) window.cancelAnimationFrame(this.layoutFrame);
+    window.clearTimeout(this.layoutTimer);
+    this.layoutFrame = this.layoutTimer = undefined;
   }
 
   private requestTiles(
@@ -249,7 +269,9 @@ export class PhotoGrid {
     image.loading = "eager";
     if (!image.hasAttribute("src")) {
       image.parentElement?.classList.add("is-photo-loading");
-      if (priority !== "low" && url !== photo.galleryUrl && this.options.early &&
+      // A row can straddle the viewport edge. Its nearby images can consume
+      // the same verified response without opening more network requests.
+      if (url !== photo.galleryUrl && this.options.early &&
           typeof URL.createObjectURL === "function" && typeof URL.revokeObjectURL === "function") {
         try {
           const pending = this.options.early.take(photo, url);
@@ -300,6 +322,7 @@ export class PhotoGrid {
 
   destroy(): void {
     delete this.options.early;
+    this.cancelLayoutWait();
     this.resizeObserver?.disconnect();
     window.removeEventListener("resize", this.scheduleUpgrade);
     window.visualViewport?.removeEventListener("resize", this.scheduleUpgrade);

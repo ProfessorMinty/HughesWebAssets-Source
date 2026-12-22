@@ -116,7 +116,7 @@ describe("photo grid", () => {
     grid.destroy();
   });
 
-  it.each([1, 2])("prepares all 50 size-matched previews after the first screen at DPR %i", ratio => {
+  it.each([1, 2])("stages 50 size-matched previews despite a slow visible tile at DPR %i", ratio => {
     vi.useFakeTimers();
     vi.stubGlobal("innerWidth", 1920);
     vi.stubGlobal("innerHeight", 855);
@@ -133,18 +133,71 @@ describe("photo grid", () => {
     // The host aligns a deep link upwards to show the gallery heading.
     vi.stubGlobal("scrollY", 628);
     window.dispatchEvent(new Event("scroll"));
-    for (const image of images.slice(0, 14)) image.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(32);
+    expect(set).toHaveBeenCalledTimes(20);
+    // No visible progress yet. Even speculative completions must not
+    // keep extending the first band or leave a polling timer behind.
+    for (const image of images.slice(15, 20)) image.dispatchEvent(new Event("load"));
     vi.advanceTimersByTime(500);
-    expect(set).toHaveBeenCalledTimes(15);
-    images[14]!.dispatchEvent(new Event("load"));
-    // The last screen starts alongside the middle rows, even with no idle
-    // time, instead of waiting for an intermediate load or another scroll.
-    vi.advanceTimersByTime(40);
+    expect(set).toHaveBeenCalledTimes(20);
+    expect(vi.getTimerCount()).toBe(0);
+    images[0]!.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(32);
+    expect(set).toHaveBeenCalledTimes(30);
+    for (const image of images.slice(1, 14)) image.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(59);
+    expect(set).toHaveBeenCalledTimes(30);
+    vi.advanceTimersByTime(1);
+    expect(set).toHaveBeenCalledTimes(40);
+    vi.advanceTimersByTime(60);
     expect(set.mock.calls.map(args => args[0])).toEqual(photos.map(p => p.galleryUrl + "?tile=" + 288 * ratio));
     expect(images.slice(15).every(image => image.fetchPriority === "low")).toBe(true);
-    for (const image of images.slice(15)) image.dispatchEvent(new Event("load"));
+    expect(vi.getTimerCount()).toBe(0);
+    for (const image of images.slice(14)) image.dispatchEvent(new Event("load"));
     vi.advanceTimersByTime(500);
     expect(set).toHaveBeenCalledTimes(50);
+    grid.destroy();
+  });
+
+  it("bounds each batch even when visible photos finish immediately", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("innerWidth", 1920);
+    vi.stubGlobal("innerHeight", 855);
+    mockGridLayout(5, 282, 391);
+    const mount = document.createElement("div");
+    document.body.append(mount);
+    const grid = new PhotoGrid(mount, approvedPhotos(50), { currentYear, onOpen: vi.fn() });
+    for (const image of mount.querySelectorAll("img[src]")) image.dispatchEvent(new Event("load"));
+    for (const [delay, count] of [[32, 25], [60, 35], [60, 45], [60, 50]] as const) {
+      vi.advanceTimersByTime(delay);
+      expect(mount.querySelectorAll("img[src]")).toHaveLength(count);
+    }
+    expect(vi.getTimerCount()).toBe(0);
+    grid.destroy();
+  });
+
+  it("skips ineligible preview rows and only admits regular reads after visible completion", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("innerWidth", 1920);
+    vi.stubGlobal("innerHeight", 855);
+    mockGridLayout(5, 282, 391);
+    const mount = document.createElement("div");
+    document.body.append(mount);
+    const photos = approvedPhotos(50);
+    for (const p of photos.slice(15, 26)) p.galleryUrl = p.galleryUrl.replace(currentYear, "2025-2026");
+    const grid = new PhotoGrid(mount, photos, { currentYear, onOpen: vi.fn() });
+    const images = [...mount.querySelectorAll("img")];
+    for (const image of images.slice(0, 14)) image.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(250);
+    expect(images.slice(15, 26).every(image => !image.hasAttribute("src"))).toBe(true);
+    expect(images.slice(26).every(image => image.src.endsWith("?tile=288"))).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+    images[14]!.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(32);
+    expect(mount.querySelectorAll("img[src]")).toHaveLength(49);
+    vi.advanceTimersByTime(60);
+    expect(images.slice(15, 26).map(image => image.src)).toEqual(photos.slice(15, 26).map(p => p.galleryUrl));
+    expect(vi.getTimerCount()).toBe(0);
     grid.destroy();
   });
 
@@ -162,7 +215,7 @@ describe("photo grid", () => {
     const images = [...mount.querySelectorAll("img")];
     images[38]!.getBoundingClientRect = () => new DOMRect(0, 1924, 580, 435);
     for (const image of images.slice(0, 15)) image.dispatchEvent(new Event("load"));
-    vi.advanceTimersByTime(50);
+    vi.advanceTimersByTime(250);
     expect(images.slice(35).filter(image => !image.hasAttribute("src"))).toEqual([images[35], images[36], images[38]]);
     grid.destroy();
   });
@@ -184,7 +237,7 @@ describe("photo grid", () => {
     document.body.append(mount);
     const grid = new PhotoGrid(mount, approvedPhotos(50), { currentYear, onOpen: vi.fn() });
     for (const image of mount.querySelectorAll("img[src]")) image.dispatchEvent(new Event("load"));
-    vi.advanceTimersByTime(100);
+    vi.advanceTimersByTime(250);
     const target = mount.querySelectorAll("img")[35]!;
     expect(observed.has(target)).toBe(true);
     expect(target.fetchPriority).toBe("low");
@@ -217,6 +270,8 @@ describe("photo grid", () => {
       window.dispatchEvent(new Event("scroll"));
       vi.advanceTimersByTime(10);
     }
+    expect(set.mock.calls.length).toBe(10);
+    vi.advanceTimersByTime(220);
     expect(set.mock.calls.length).toBeGreaterThan(20);
     expect(set.mock.calls.length).toBeLessThanOrEqual(40);
     expect(images[0]!.hasAttribute("src")).toBe(false);
@@ -268,8 +323,21 @@ describe("photo grid", () => {
     expect(mount.querySelectorAll("img[src]")).toHaveLength(20);
     dialog.remove();
     window.dispatchEvent(new Event("scroll"));
+    vi.advanceTimersByTime(32);
+    expect(mount.querySelectorAll("img[src]")).toHaveLength(30);
+    expect(vi.getTimerCount()).toBe(1);
+    hidden.mockReturnValue(true);
+    vi.advanceTimersByTime(100);
+    expect(mount.querySelectorAll("img[src]")).toHaveLength(30);
+    expect(vi.getTimerCount()).toBe(0);
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event("visibilitychange"));
+    vi.advanceTimersByTime(32);
+    expect(mount.querySelectorAll("img[src]")).toHaveLength(40);
+    expect(vi.getTimerCount()).toBe(1);
     const set = vi.spyOn(HTMLImageElement.prototype, "src", "set");
     grid.destroy();
+    expect(vi.getTimerCount()).toBe(0);
     vi.advanceTimersByTime(100);
     expect(set).not.toHaveBeenCalled();
   });

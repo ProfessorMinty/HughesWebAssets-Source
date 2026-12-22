@@ -12,18 +12,28 @@ export interface OpeningGrid {
   dispose(): void;
 }
 
-function decode(encoded: string, width: number): Blob | null {
-  if (!encoded || encoded.length > 4 * Math.ceil(320 * 1024 / 3)) return null;
+function unpack(encoded: string): Uint8Array<ArrayBuffer> {
+  // Modern browsers decode directly into a byte buffer. Keep the same
+  // byte-level format and dimension checks for both browser paths.
+  const decoder = Uint8Array as typeof Uint8Array & { fromBase64?(text: string): Uint8Array<ArrayBuffer> };
+  if (decoder.fromBase64) return decoder.fromBase64(encoded);
   const raw = atob(encoded);
-  if (raw.length < 25 || raw.length > 320 * 1024 ||
-      raw.slice(0, 4) !== "RIFF" || raw.slice(8, 16) !== "WEBPVP8L" || raw.charCodeAt(20) !== 47) return null;
-  // A single lossless 4:3 frame at exactly the resolution selected for this
-  // device. No alternate content type, embedded metadata or trailing data.
   const bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  const data = new DataView(bytes.buffer);
+  return bytes;
+}
+
+function decode(encoded: string, width: number): Blob | null {
+  if (!encoded || encoded.length > 4 * Math.ceil(320 * 1024 / 3)) return null;
+  const bytes = unpack(encoded);
+  if (bytes.length < 25 || bytes.length > 320 * 1024 ||
+      String.fromCharCode(...bytes.subarray(0, 4)) !== "RIFF" ||
+      String.fromCharCode(...bytes.subarray(8, 16)) !== "WEBPVP8L" || bytes[20] !== 47) return null;
+  // A single lossless 4:3 frame at exactly the resolution selected for this
+  // device. No alternate content type, embedded metadata or trailing data.
+  const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const length = data.getUint32(16, true);
-  if (data.getUint32(4, true) !== raw.length - 8 || length + 20 + (length % 2) !== raw.length ||
+  if (data.getUint32(4, true) !== bytes.length - 8 || length + 20 + (length % 2) !== bytes.length ||
       data.getUint32(21, true) !== ((width - 1) | ((width * 3 / 4 - 1) << 14))) return null;
   return new Blob([bytes], { type: "image/webp" });
 }
@@ -37,7 +47,9 @@ export function verifiedOpening(source: OpeningGrid, photos: readonly PhotoRecor
   // Never turn an optional optimization into a long wait for the
   // ordinary image. A stalled group cannot block the other rows.
   const expired = new Promise<null>(resolve => {
-    const timer = window.setTimeout(() => { resolve(null); source.dispose(); }, 340);
+    // Cold rows can trail the manifest by more than 340ms. Retain the
+    // bootstrap's two-second freshness limit, even for a delayed mount.
+    const timer = window.setTimeout(() => { resolve(null); source.dispose(); }, 500);
     source.signal.addEventListener("abort", () => {
       window.clearTimeout(timer);
       resolve(null);

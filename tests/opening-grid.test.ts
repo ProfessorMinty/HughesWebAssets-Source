@@ -73,6 +73,31 @@ it("never serves a different width, album, source, route or expired read", async
   expect(verifiedOpening(source, photos, year)).toBeUndefined();
 });
 
+it.each([true, false])("checks the same bytes on fast and legacy decoders (native %s)", async native => {
+  const read = vi.fn((input: string) => new Uint8Array(Buffer.from(input, "base64")));
+  vi.stubGlobal("Uint8Array", class extends Uint8Array {
+    static fromBase64 = native ? read : undefined;
+  });
+  const value = group();
+  value.photos[1]!.webp = header(576);
+  const { provider, source } = prepare(Promise.resolve(value));
+  const valid = await provider.take(first, url);
+  expect(valid?.size).toBe(30);
+  const second = photos[1]!;
+  expect(await provider.take(second, second.galleryUrl + "?tile=288")).toBeNull();
+  expect(read).toHaveBeenCalledTimes(native ? 2 : 0);
+  source.dispose();
+});
+
+it("finishes a slow verified row without restarting individual reads", async () => {
+  vi.useFakeTimers();
+  const { provider, source } = prepare(new Promise(resolve => setTimeout(() => resolve(group()), 410)));
+  const pending = provider.take(first, url);
+  await vi.advanceTimersByTimeAsync(411);
+  expect(await pending).toBeInstanceOf(Blob);
+  source.dispose();
+});
+
 it("releases a stalled group promptly without blocking another row", async () => {
   vi.useFakeTimers();
   const { provider, source } = prepare(new Promise(() => {}));
@@ -80,7 +105,7 @@ it("releases a stalled group promptly without blocking another row", async () =>
   const hung = provider.take(first, url);
   const p = photos[5]!;
   expect(await provider.take(p, p.galleryUrl + "?tile=288")).toBeInstanceOf(Blob);
-  await vi.advanceTimersByTimeAsync(341);
+  await vi.advanceTimersByTimeAsync(501);
   expect(await hung).toBeNull();
   expect(source.signal.aborted).toBe(true);
 });

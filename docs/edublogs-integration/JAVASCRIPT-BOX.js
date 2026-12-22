@@ -1,6 +1,11 @@
 (function () {
   "use strict";
 
+  var source =
+    "https://cdn.jsdelivr.net/gh/ProfessorMinty/HughesWebAssets-Source@" +
+    "26c618150f5a356f636b70bd177cdc535dde26b1/" +
+    "releases/photo-album/2026.12.21.5/bootstrap.js";
+
   function injectPhotoAlbum() {
     var mount = document.getElementById("hrv-photo-album");
 
@@ -18,11 +23,8 @@
 
     var loader = document.createElement("script");
 
-    loader.src =
-      "https://cdn.jsdelivr.net/gh/ProfessorMinty/HughesWebAssets-Source@" +
-      "26c618150f5a356f636b70bd177cdc535dde26b1/" +
-      "releases/photo-album/2026.12.21.5/bootstrap.js";
-
+    loader.src = source;
+    loader.fetchPriority = "high";
     loader.crossOrigin = "anonymous";
 
     loader.setAttribute(
@@ -53,7 +55,15 @@
     document.head.appendChild(loader);
   }
 
-  if (document.readyState === "loading") {
+  if (document.readyState === "loading" && !document.getElementById("hrv-photo-album")) {
+    var hint = document.createElement("link");
+    hint.rel = "preload";
+    hint.as = "script";
+    hint.crossOrigin = "anonymous";
+    hint.fetchPriority = "high";
+    hint.href = source;
+    document.head.appendChild(hint);
+    setTimeout(injectPhotoAlbum, 0);
     document.addEventListener(
       "DOMContentLoaded",
       injectPhotoAlbum,

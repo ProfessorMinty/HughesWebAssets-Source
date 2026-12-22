@@ -59,7 +59,49 @@ it("uses the verified preview once, revokes it on load and never lends it to ano
   expect(revoke).toHaveBeenCalledOnce();
 });
 
-it.each([[0, year], [577, year], [282, null], [282, "2027-2028"]] as const)(
+it("lets layout settle before choosing a resolution for the opening row", async () => {
+  vi.useFakeTimers();
+  const take = vi.fn(async () => webp());
+  const { size, image } = open(take, 0);
+  expect(image.hasAttribute("src")).toBe(false);
+  expect(take).not.toHaveBeenCalled();
+  size.width = 282;
+  await vi.advanceTimersByTimeAsync(25);
+  expect(take).toHaveBeenCalledExactlyOnceWith(record, tile);
+  expect(image.src).toBe("blob:early");
+  await vi.advanceTimersByTimeAsync(200);
+  expect(image.src).toBe("blob:early");
+});
+
+it("bounds the wait for a layout and cancels pending work on teardown", async () => {
+  vi.useFakeTimers();
+  const take = vi.fn(async () => webp());
+  const { image } = open(take, 0);
+  await vi.advanceTimersByTimeAsync(121);
+  expect(take).not.toHaveBeenCalled();
+  expect(image.src).toBe(url);
+  grid.destroy();
+  const next = open(take, 0);
+  grid.destroy();
+  await vi.advanceTimersByTimeAsync(200);
+  expect(next.image.hasAttribute("src")).toBe(false);
+  expect(take).not.toHaveBeenCalled();
+});
+
+it("shares the existing verified response with an adjacent low-priority tile", async () => {
+  const take = vi.fn(async () => webp());
+  vi.stubGlobal("innerHeight", 0);
+  const { image } = open(take);
+  expect(image.fetchPriority).toBe("low");
+  vi.stubGlobal("innerHeight", 800);
+  grid.loadViewport();
+  await turn();
+  expect(take).toHaveBeenCalledExactlyOnceWith(record, tile);
+  expect(image.fetchPriority).toBe("auto");
+  expect(image.src).toBe("blob:early");
+});
+
+it.each([[577, year], [282, null], [282, "2027-2028"]] as const)(
   "never asks for an unmeasured or ineligible preview (width %s, year %s)", (width, currentYear) => {
     const take = vi.fn(async () => webp());
     const { image } = open(take, width, currentYear);
