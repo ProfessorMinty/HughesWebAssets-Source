@@ -52,7 +52,9 @@ export class PhotoGrid {
           this.requestTiles(images);
         }, { rootMargin: `${PREFETCH_PX}px 0px` })
       : null;
-    this.prefetch = this.preloadObserver ? new GridPrefetch(this.root, images => this.requestTiles([], images)) : null;
+    this.prefetch = this.preloadObserver
+      ? new GridPrefetch(this.root, (next, previews) => this.requestTiles([], next, previews))
+      : null;
     this.progressiveObserver = "IntersectionObserver" in window
       ? new IntersectionObserver((entries, observer) => {
           for (const entry of entries) {
@@ -165,23 +167,32 @@ export class PhotoGrid {
     this.prefetch?.queue();
   }
 
-  private requestTiles(visible: HTMLImageElement[], nearby: HTMLImageElement[] = []): void {
+  private requestTiles(
+    visible: HTMLImageElement[],
+    nearby: HTMLImageElement[] = [],
+    previewOnly: HTMLImageElement[] = [],
+  ): void {
     // An already queued observer callback may refer to a replaced collection
     // or a tile promoted to the lightbox between frames. Measure all preview
     // eligibility before changing any loading states.
-    const batch = [...visible, ...nearby].flatMap((image, index) => {
+    const batch = [...visible, ...nearby, ...previewOnly].flatMap((image, index) => {
       if (!this.root.contains(image)) return [];
       const photo = this.photos[Number(image.parentElement?.dataset.photoIndex)];
       if (!photo) return [];
       const current = this.earlyTiles.get(image)?.url ?? image.getAttribute("src");
-      if (current && current !== photo.galleryUrl + "?tile=288" && current !== photo.galleryUrl + "?tile=576") return [];
       const preview = this.options.currentYear && previewUrl(photo, image, this.options.currentYear);
+      if (!preview && index >= visible.length + nearby.length) return [];
       const url = preview || photo.galleryUrl;
       return [{ image, photo, visible: index < visible.length, url, current }];
     });
     for (const entry of batch) {
-      this.preloadObserver?.unobserve(entry.image);
+      // Keep pending low-priority tiles observed. Let the browser promote
+      // their existing reads on approach without assigning another URL.
+      if (entry.visible) this.preloadObserver?.unobserve(entry.image);
       if (entry.current) {
+        if (entry.visible && entry.image.fetchPriority === "low") entry.image.fetchPriority = "auto";
+        if (entry.current !== entry.photo.galleryUrl + "?tile=288" &&
+            entry.current !== entry.photo.galleryUrl + "?tile=576") continue;
         // Keep the displayed image while its larger replacement loads. Never
         // downgrade a tile or restart an already requested high-res image.
         if (entry.current !== entry.url && (entry.current.endsWith("?tile=288") || entry.url === entry.photo.galleryUrl)) {

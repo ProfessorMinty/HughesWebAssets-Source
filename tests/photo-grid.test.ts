@@ -2,6 +2,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PhotoGrid } from "../apps/photo-album/src/components/photo-grid";
 import { photo } from "./helpers";
 
+const currentYear = "2026-2027";
+function approvedPhotos(count: number) {
+  return Array.from({ length: count }, (_, i) => {
+    const id = i.toString(16).padStart(64, "0");
+    const galleryUrl = "https://hrv-photo-album.drminty17.workers.dev/media/derivatives/gallery/" + currentYear + "/" + id + ".jpg";
+    return { ...photo(id), galleryUrl };
+  });
+}
+
 function mockGridLayout(columns: number, width: number, top: number) {
   const layout = { columns, width, top };
   vi.spyOn(HTMLImageElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLImageElement) {
@@ -79,7 +88,7 @@ describe("photo grid", () => {
     grid.destroy();
   });
 
-  it("waits for the screen, then prepares at most one further screen at low priority and follows scrolling", () => {
+  it("waits for the screen and preserves the one-screen limit for regular gallery JPEGs", () => {
     vi.useFakeTimers();
     vi.stubGlobal("innerWidth", 1920);
     vi.stubGlobal("innerHeight", 911);
@@ -107,6 +116,119 @@ describe("photo grid", () => {
     grid.destroy();
   });
 
+  it.each([1, 2])("prepares all 50 size-matched previews after the first screen at DPR %i", ratio => {
+    vi.useFakeTimers();
+    vi.stubGlobal("innerWidth", 1920);
+    vi.stubGlobal("innerHeight", 855);
+    vi.stubGlobal("scrollY", 900);
+    vi.stubGlobal("devicePixelRatio", ratio);
+    mockGridLayout(5, 282, 391);
+    const mount = document.createElement("div");
+    document.body.append(mount);
+    const set = vi.spyOn(HTMLImageElement.prototype, "src", "set");
+    const photos = approvedPhotos(50);
+    const grid = new PhotoGrid(mount, photos, { currentYear, onOpen: vi.fn() });
+    const images = [...mount.querySelectorAll("img")];
+    expect(set).toHaveBeenCalledTimes(15);
+    // The host aligns a deep link upwards to show the gallery heading.
+    vi.stubGlobal("scrollY", 628);
+    window.dispatchEvent(new Event("scroll"));
+    for (const image of images.slice(0, 14)) image.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(500);
+    expect(set).toHaveBeenCalledTimes(15);
+    images[14]!.dispatchEvent(new Event("load"));
+    // The last screen starts alongside the middle rows, even with no idle
+    // time, instead of waiting for an intermediate load or another scroll.
+    vi.advanceTimersByTime(40);
+    expect(set.mock.calls.map(args => args[0])).toEqual(photos.map(p => p.galleryUrl + "?tile=" + 288 * ratio));
+    expect(images.slice(15).every(image => image.fetchPriority === "low")).toBe(true);
+    for (const image of images.slice(15)) image.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(500);
+    expect(set).toHaveBeenCalledTimes(50);
+    grid.destroy();
+  });
+
+  it("keeps ineligible, mismatched and oversized tiles out of the extra screen", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("innerWidth", 1920);
+    vi.stubGlobal("innerHeight", 855);
+    mockGridLayout(5, 282, 391);
+    const mount = document.createElement("div");
+    document.body.append(mount);
+    const photos = approvedPhotos(50);
+    photos[35]!.galleryUrl = photos[35]!.galleryUrl.replace(currentYear, "2025-2026");
+    photos[36]!.galleryUrl = photos[37]!.galleryUrl;
+    const grid = new PhotoGrid(mount, photos, { currentYear, onOpen: vi.fn() });
+    const images = [...mount.querySelectorAll("img")];
+    images[38]!.getBoundingClientRect = () => new DOMRect(0, 1924, 580, 435);
+    for (const image of images.slice(0, 15)) image.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(50);
+    expect(images.slice(35).filter(image => !image.hasAttribute("src"))).toEqual([images[35], images[36], images[38]]);
+    grid.destroy();
+  });
+
+  it("promotes a prefetched row as it approaches without a second assignment", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("innerWidth", 1920);
+    vi.stubGlobal("innerHeight", 855);
+    mockGridLayout(5, 282, 391);
+    const callbacks: IntersectionObserverCallback[] = [];
+    const observed = new Set<Element>();
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback: IntersectionObserverCallback) { callbacks.push(callback); }
+      observe(target: Element) { observed.add(target); }
+      unobserve(target: Element) { observed.delete(target); }
+      disconnect() {}
+    });
+    const mount = document.createElement("div");
+    document.body.append(mount);
+    const grid = new PhotoGrid(mount, approvedPhotos(50), { currentYear, onOpen: vi.fn() });
+    for (const image of mount.querySelectorAll("img[src]")) image.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(100);
+    const target = mount.querySelectorAll("img")[35]!;
+    expect(observed.has(target)).toBe(true);
+    expect(target.fetchPriority).toBe("low");
+    const set = vi.spyOn(HTMLImageElement.prototype, "src", "set");
+    const bounds = target.getBoundingClientRect();
+    callbacks[0]!([{ target, isIntersecting: true, intersectionRatio: 1, time: 0,
+      rootBounds: null, boundingClientRect: bounds, intersectionRect: bounds }], new IntersectionObserver(() => {}));
+    expect(target.fetchPriority).toBe("auto");
+    expect(observed.has(target)).toBe(false);
+    expect(set).not.toHaveBeenCalled();
+    grid.destroy();
+  });
+
+  it("coalesces continuous scrolling, follows direction and limits the horizon on a large album", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("innerWidth", 1920);
+    vi.stubGlobal("innerHeight", 855);
+    vi.stubGlobal("scrollY", 2628);
+    const layout = mockGridLayout(5, 282, 391 - 2628);
+    const mount = document.createElement("div");
+    document.body.append(mount);
+    const grid = new PhotoGrid(mount, approvedPhotos(300), { currentYear, onOpen: vi.fn() });
+    grid.focusItem(125);
+    const images = [...mount.querySelectorAll("img")];
+    for (const image of mount.querySelectorAll("img[src]")) image.dispatchEvent(new Event("load"));
+    const set = vi.spyOn(HTMLImageElement.prototype, "src", "set");
+    for (let n = 0; n < 8; n++) {
+      layout.top += 1;
+      vi.stubGlobal("scrollY", 2627 - n);
+      window.dispatchEvent(new Event("scroll"));
+      vi.advanceTimersByTime(10);
+    }
+    expect(set.mock.calls.length).toBeGreaterThan(20);
+    expect(set.mock.calls.length).toBeLessThanOrEqual(40);
+    expect(images[0]!.hasAttribute("src")).toBe(false);
+    expect(images[49]!.hasAttribute("src")).toBe(true);
+    expect(images[76]!.hasAttribute("src")).toBe(false);
+    const initial = set.mock.calls.length;
+    for (const image of mount.querySelectorAll("img[src]")) image.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(500);
+    expect(set).toHaveBeenCalledTimes(initial);
+    grid.destroy();
+  });
+
   it.each([{ saveData: true }, { metered: true }, { type: "cellular" }, { effectiveType: "3g" }, { downlink: 1 }])(
     "prevents speculation on a constrained connection %o", connection => {
       vi.useFakeTimers();
@@ -116,7 +238,7 @@ describe("photo grid", () => {
       mockGridLayout(5, 282, 335);
       const mount = document.createElement("div");
       document.body.append(mount);
-      const grid = new PhotoGrid(mount, Array.from({ length: 50 }, (_, i) => photo(String(i))), { onOpen: vi.fn() });
+      const grid = new PhotoGrid(mount, approvedPhotos(50), { currentYear, onOpen: vi.fn() });
       for (const image of mount.querySelectorAll("img[src]")) image.dispatchEvent(new Event("load"));
       vi.advanceTimersByTime(500);
       expect(mount.querySelectorAll("img[src]")).toHaveLength(20);
@@ -128,24 +250,28 @@ describe("photo grid", () => {
     vi.useFakeTimers();
     vi.stubGlobal("innerWidth", 1920);
     vi.stubGlobal("innerHeight", 911);
-    const idle = vi.fn(() => 93);
-    const cancel = vi.fn();
-    vi.stubGlobal("requestIdleCallback", idle);
-    vi.stubGlobal("cancelIdleCallback", cancel);
     mockGridLayout(5, 282, 335);
     const mount = document.createElement("div");
     document.body.append(mount);
-    const grid = new PhotoGrid(mount, Array.from({ length: 50 }, (_, i) => photo(String(i))), { onOpen: vi.fn() });
+    const grid = new PhotoGrid(mount, approvedPhotos(50), { currentYear, onOpen: vi.fn() });
     for (const image of mount.querySelectorAll("img[src]")) image.dispatchEvent(new Event("load"));
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
     vi.advanceTimersByTime(100);
-    expect(idle).toHaveBeenCalledOnce();
-    vi.spyOn(document, "hidden", "get").mockReturnValue(true);
-    vi.mocked(window.requestIdleCallback).mock.calls[0]![0]({ didTimeout: false, timeRemaining: () => 10 });
     expect(mount.querySelectorAll("img[src]")).toHaveLength(20);
-    window.dispatchEvent(new Event("scroll"));
+    hidden.mockReturnValue(false);
+    const dialog = document.createElement("dialog");
+    dialog.className = "hrv-lightbox";
+    dialog.open = true;
+    document.body.append(dialog);
+    document.dispatchEvent(new Event("visibilitychange"));
     vi.advanceTimersByTime(100);
+    expect(mount.querySelectorAll("img[src]")).toHaveLength(20);
+    dialog.remove();
+    window.dispatchEvent(new Event("scroll"));
+    const set = vi.spyOn(HTMLImageElement.prototype, "src", "set");
     grid.destroy();
-    expect(cancel).toHaveBeenCalledWith(93);
+    vi.advanceTimersByTime(100);
+    expect(set).not.toHaveBeenCalled();
   });
 
   it("reconciles shifted, added, withdrawn and changed records while retaining focus and corrected labels", () => {

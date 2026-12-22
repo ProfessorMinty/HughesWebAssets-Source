@@ -1,0 +1,123 @@
+{
+  "application": "hughes-room-views-photo-album",
+  "releaseId": "2026.12.21.5",
+  "manifestContract": 1,
+  "sourceRepository": "ProfessorMinty/HughesWebAssets-Source",
+  "artifacts": [
+    {
+      "path": "bootstrap.js",
+      "bytes": 6644,
+      "sha256": "5e8939dbb90fb8a96c67b048a7ac6d65f09e3d9bb9d7700728c648486df88b91"
+    },
+    {
+      "path": "index.html",
+      "bytes": 611,
+      "sha256": "4c52d2631450310484c8223cce3e4f6cf250c497b403bd4e37c51fe74b67953a"
+    },
+    {
+      "path": "assets/album-actors-apple-C9ab5Kez.webp",
+      "bytes": 88226,
+      "sha256": "bb501d5307ba4e4756d80f1c7a1cd8d5e6952f50716864f73c30e1a4baf1a9d0"
+    },
+    {
+      "path": "assets/album-actors-balloon-1lO2xhuZ.webp",
+      "bytes": 81324,
+      "sha256": "368b689307d1e3d4df06ce1a8445ff00b76e369bc2da1365179994e6d70869b9"
+    },
+    {
+      "path": "assets/album-actors-bee-B057ohmi.webp",
+      "bytes": 79620,
+      "sha256": "741f310951e9e76ec0fe9f5cadcccd1ad36ee1de573790450221e6d2f560f64d"
+    },
+    {
+      "path": "assets/album-actors-book-BeL0MbDj.webp",
+      "bytes": 94890,
+      "sha256": "25f5e96ff6ea799c408408be6f067b2ea1a0c70d07a776d11da968c30fabf941"
+    },
+    {
+      "path": "assets/album-actors-butterfly-CSEqDR6v.webp",
+      "bytes": 89768,
+      "sha256": "cc48c9023aad848c4d43b194abed3a5309a7565583377c8e7be57598034b1936"
+    },
+    {
+      "path": "assets/album-actors-firefly-DJEy-bSR.webp",
+      "bytes": 68612,
+      "sha256": "ec1495295d2e6921826f97f9fc007c07ceb8198a6e86c70b06d2012ad63be781"
+    },
+    {
+      "path": "assets/album-actors-fish-DQinJvR6.webp",
+      "bytes": 65012,
+      "sha256": "1e817e023acfcf57677f0ec916819403b271738b918d0e406fdd45aeb5cd5c1c"
+    },
+    {
+      "path": "assets/album-actors-hummingbird-TPI7VT7Q.webp",
+      "bytes": 67650,
+      "sha256": "bb4da1e4daf158bb1b0b4f6de108e8541e9ba9f5c71bf78f35a93c47dbd33e2a"
+    },
+    {
+      "path": "assets/album-actors-maple-QIH62oiX.webp",
+      "bytes": 73084,
+      "sha256": "1c3d33d122861e9b10e49df8c65429ef916eaf6ae82595453ea2a26c5941f4fb"
+    },
+    {
+      "path": "assets/album-actors-notes-xGupScy-.webp",
+      "bytes": 54110,
+      "sha256": "2a7e1e73e38248b6e91076565814959d035642941ab1e62c3a40a377c5400983"
+    },
+    {
+      "path": "assets/album-actors-petal-BRAb3hzu.webp",
+      "bytes": 66448,
+      "sha256": "127e9797f8df26642399ade24e1322f527e70d1c95f3467b40f84a445d081d8f"
+    },
+    {
+      "path": "assets/album-actors-plane-mvAErVX6.webp",
+      "bytes": 60376,
+      "sha256": "35970765a611b18287db72afda4e95fcc2ef5d7af6e223c8aed41f8e87be3936"
+    },
+    {
+      "path": "assets/album-actors-rocket-DQTidwoH.webp",
+      "bytes": 63496,
+      "sha256": "e9acfa04600d1eb830705cbae2bd9539bc003fc89cd308eef43b9c63f9e84688"
+    },
+    {
+      "path": "assets/album-actors-satellite-BAClLG1c.webp",
+      "bytes": 75970,
+      "sha256": "a3e3f1ca91416ea89f033a32264adb15dc4d07a6eeecd0965ed0afe2689c1983"
+    },
+    {
+      "path": "assets/album-actors-snow-D-uh2L7-.webp",
+      "bytes": 96618,
+      "sha256": "15d6aa9a32ee433c41f61257a07d414e43544892f1754ec63ec2eac60690aecc"
+    },
+    {
+      "path": "assets/album-actors-star-6cYQusDj.webp",
+      "bytes": 58712,
+      "sha256": "34af38312bcb9cd90605aa644899e9ef9306957aca7f01322ee5f8c7eb034782"
+    },
+    {
+      "path": "assets/photo-album.css",
+      "bytes": 93168,
+      "sha256": "f5fc8dcf3e6b1824552368aece8d2fc36adc647b09c588e62ba1e439092741a2"
+    },
+    {
+      "path": "assets/photo-album.js",
+      "bytes": 75735,
+      "sha256": "c53b822510d43c9ce6c6fbe37ee7c33c251e92a62018012eebf0c2f72919144b"
+    },
+    {
+      "path": "assets/photo-album.js.map",
+      "bytes": 222214,
+      "sha256": "d24caf4aa4df281b126022e6459f20308c41b6e634ce1a0729afc9ecaf3e8c1e"
+    },
+    {
+      "path": "assets/standalone.js",
+      "bytes": 900,
+      "sha256": "3f23a7b8e1a4f9ef18eafc3884ff0c85e3a2f389665bd7c8e6e2181a01cc9704"
+    },
+    {
+      "path": "assets/standalone.js.map",
+      "bytes": 488,
+      "sha256": "1606c7faa14d49337d5c8a214550a00c0c3b98b7831d92959241f18fc2902390"
+    }
+  ]
+}
