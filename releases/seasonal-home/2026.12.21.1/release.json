@@ -1,0 +1,72 @@
+{
+  "application": "hughes-room-views-seasonal-home",
+  "releaseId": "2026.12.21.1",
+  "manifestContract": 1,
+  "sourceRepository": "ProfessorMinty/HughesWebAssets-Source",
+  "bootstrap": "bootstrap.js",
+  "mountId": "hrv-seasonal-home",
+  "sceneContract": 1,
+  "contentSha256": "5ca4f1ee8d4497b358cb6ebdb13974f089d70d14e393469f745549557a7c5cd8",
+  "artifacts": [
+    {
+      "path": "art/album.webp",
+      "bytes": 84954,
+      "sha256": "4bf13e464b4c90de8b81c51ae99dbe76eab3dfbbc501d884002369fbfd4afd30"
+    },
+    {
+      "path": "art/calendar.webp",
+      "bytes": 74238,
+      "sha256": "a73756c8b615519e415643ee19e15a65cc996e9168e1364a8c6acdcdd8631566"
+    },
+    {
+      "path": "art/contact.webp",
+      "bytes": 69852,
+      "sha256": "d0349de41de2a86409ccc26f285729eaafdb92c7f154873fa90e0beefe23a287"
+    },
+    {
+      "path": "art/explorations.webp",
+      "bytes": 108584,
+      "sha256": "9d935b3476305cf680932016e84ab253ee31872fb52eb012fa7d95c404b06233"
+    },
+    {
+      "path": "art/library.webp",
+      "bytes": 93232,
+      "sha256": "022361cb99f7b3e69cc5a037b008fece7ee99f082820c82eb702dc59540b9682"
+    },
+    {
+      "path": "art/posts.webp",
+      "bytes": 58388,
+      "sha256": "a59c53bf3f4ec9a677ade400230e6a86dbd96999103c251661504c5ba35370fc"
+    },
+    {
+      "path": "fonts/Fraunces-OFL.txt",
+      "bytes": 4391,
+      "sha256": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b"
+    },
+    {
+      "path": "fonts/Nunito-OFL.txt",
+      "bytes": 4385,
+      "sha256": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65"
+    },
+    {
+      "path": "fonts/body.woff2",
+      "bytes": 15020,
+      "sha256": "ecf2b3738a84049ebc0c234e0818a8e2348d1551dfce0c775b9aac88d4a3d41e"
+    },
+    {
+      "path": "fonts/heading.woff2",
+      "bytes": 17028,
+      "sha256": "e154aa1fc9cd170ce8b3d5547458d700bede8e0cd0cf9277d00663c53ce7b784"
+    },
+    {
+      "path": "fonts/sub.woff2",
+      "bytes": 17612,
+      "sha256": "a56eeae6bef84edafb950e1aed983cca4d59103ded617517c7174941b26edc38"
+    },
+    {
+      "path": "bootstrap.js",
+      "bytes": 36341,
+      "sha256": "15461749404c88ac340a154385c974bb4d7a2819a3c60ad43db86a44464b156b"
+    }
+  ]
+}
